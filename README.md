@@ -1,30 +1,47 @@
 # Jittor verl
 
-[English](README.en.md)
+[English](README.en.md) · [使用文档](docs/index.md)
 
-为固定版本的 verl 提供 Jittor + jittor-compat 集成。插件通过框架公开接口适配下游私有控制流；使用者继续使用下游原有 API。
+为固定版本的 **verl** 提供 **Jittor + jittor.compat** 适配。安装并启用 Jittor 前端后，保持官方 Python API、训练入口和配置方式。
+
+## 版本与状态
 
 | 组件 | 配套版本 |
 |---|---|
-| verl | 0.9.1，启用时校验私有源码摘要 |
-| Jittor / jittor-compat | 2.0.2，安装元数据固定源码提交 |
-| 集成包 | 2.0.0.dev1 |
+| verl | 0.9.1 |
+| Jittor / jittor-compat | 2.0.2 |
+| 本 adapter | 2.0.0.dev1（开发版） |
 
-host 测试验证源码守卫、注册、所有权与 fixture 行为。设备执行、数值对拍、完整训练和性能是独立范围，目前未验证。
+现有验证覆盖 adapter 与维护工具的 **host 契约测试**，包括源码校验、注册与受控 fixture 行为。Jittor 数值执行、CPU/CUDA/ROCm/Ascend 硬件验收、完整训练及性能仍待分别验证；跳过项不计为通过。详见[功能与芯片支持](docs/support.md)。
 
-- [安装与使用](docs/quickstart.md)
-- [功能与芯片支持](docs/support.md)
-- [测试与维护](docs/development.md)
-- [固定版本官方文档和示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b)
+## 开始使用
 
-`jittor_verl/` 保存运行实现；`tests/` 保存 fixtures 与契约；`support/` 保存当前机器可读支持记录；`tools/` 保存测试和打包检查。原始日志、缓存和模型放在仓外。
+1. 按[安装与运行](docs/quickstart.md)安装配套依赖并启用 Jittor 前端。核心与 compat 通过依赖安装，无需手动打补丁。
+2. 使用[固定版本的官方教程](docs/upstream-guide.md)，保留官方 API 和使用方式。
+3. 按[测试指南](docs/testing.md)核验目标功能，再按[测速指南](docs/benchmarks.md)测量GRPO/GAE 计算。
 
-## 验证与维护入口
+## 文档
 
-[文档导航](docs/index.md)
+| 我要做什么 | 入口 |
+|---|---|
+| 安装并尝试运行 | [安装与运行](docs/quickstart.md) |
+| 查询某功能、某芯片是否支持 | [功能与芯片支持](docs/support.md) |
+| 运行测试、查看当前验收 | [测试与验证](docs/testing.md) |
+| 比较延迟与吞吐 | [测速](docs/benchmarks.md) |
+| 升级适配或创建其他库的 adapter | [开发与维护](docs/development.md) |
 
-- [官方教程与能力目录](docs/upstream-guide.md)
-- [官方测试与验收](docs/testing.md)
-- [常见任务测速](docs/benchmarks.md)
+## 仓库结构
 
-`upstream/` 保存带许可证和哈希锁的官方测试输入；`support/upstream-catalog.json` 是可再生成的功能发现索引，`scope.json` 是验收范围，`results.json` 是已执行主机证据，`case.template.json` 供新增用例。它们用途不同，不是重复报告。`examples/` 只保留最小官方 API 接入例子；完整教程直接链接官方。
+```text
+jittor_verl/        verl 专属适配代码
+upstream/           固定版本的官方测试与来源校验
+tests/              adapter 自身测试
+examples/           最小接入示例
+support/            功能范围、当前证据与场景模板
+tools/              测试、测速和维护工具
+docs/               面向使用者与维护者的文档
+```
+
+每个下游项目独立维护一个仓库；通用计算能力修回 Jittor，Torch 公共语义修回 compat。本仓只维护 verl 专属适配。目录职责与维护方式可作为其他 adapter 的参考，支持声明必须由各项目自己的测试产生。
+
+[许可证](LICENSE.txt) · [官方 verl](https://github.com/verl-project/verl)
