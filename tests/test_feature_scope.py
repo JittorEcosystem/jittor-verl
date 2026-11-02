@@ -113,11 +113,12 @@ def test_bilingual_pages_keep_official_features_after_test_details():
     results = json.loads((ROOT/'support/results.json').read_text())
     for english in (False, True):
         text = support_matrix.render(scope, results, english)
-        for row in scope['upstream_features']:
+        for row in (item for item in scope['upstream_features'] if item['group'] == 'examples'):
             assert row['sources'][0] in text
             assert row['description_en' if english else 'description_zh'].replace('|','/') in text
         assert '### Adapter' not in text
-        assert text.index('## Official tests' if english else '## 官方测试') < text.index('## Official examples' if english else '## 官方示例')
+        assert '| [Unit tests](testing.en.md)' in text if english else '| [单测](testing.md)' in text
+        assert '## Official tests' not in text and '## 官方测试' not in text
 
 
 @pytest.mark.parametrize('english', [False, True])
@@ -125,9 +126,41 @@ def test_official_feature_limits_are_visible_in_both_languages(english):
     scope = json.loads((ROOT/'support/scope.json').read_text())
     results = json.loads((ROOT/'support/results.json').read_text())
     compatibility = json.loads((ROOT/'compatibility.json').read_text())
-    row = scope['upstream_features'][0]
+    row = next(item for item in scope['upstream_features'] if item['group'] == 'examples')
     row['backends']['cuda'] = 'unsupported'
     row['limitations'] = 'requires additional kernel | device constraint'
     support_matrix.validate(scope, results, compatibility)
     text = support_matrix.render(scope, results, english)
     assert 'requires additional kernel / device constraint' in text
+
+
+@pytest.mark.parametrize('statuses, expected', [
+    ([], 'unverified'),
+    (['unverified', 'unverified'], 'unverified'),
+    (['supported', 'unverified'], 'partial'),
+    (['supported', 'supported'], 'partial'),
+    (['partial', 'unsupported'], 'partial'),
+    (['unsupported', 'unverified'], 'unverified'),
+    (['unsupported', 'unsupported'], 'unsupported'),
+    (['not_applicable', 'not_applicable'], 'not_applicable'),
+])
+def test_aggregate_does_not_turn_bounded_module_passes_into_full_support(statuses, expected):
+    rows = [dict(backends={'cuda': status}) for status in statuses]
+    assert support_matrix.aggregate_tests(rows, 'cuda') == expected
+
+
+def test_unit_tests_and_examples_share_one_table_without_module_rows():
+    scope = json.loads((ROOT/'support/scope.json').read_text())
+    results = json.loads((ROOT/'support/results.json').read_text())
+    examples = [row for row in scope['upstream_features'] if row['group'] == 'examples']
+    tests = [row for row in scope['upstream_features'] if row['group'] == 'tests']
+    before = copy.deepcopy(scope)
+    for english in (False, True):
+        lines = support_matrix.feature_sections(scope, results, english)
+        table = [line for line in lines if line.startswith('| ')]
+        assert len(table) == len(examples) + 2  # header plus aggregate plus examples
+        assert ('[Unit tests](testing.en.md)' if english else '[单测](testing.md)') in table[1]
+        assert all(row['sources'][0] not in '\n'.join(lines) for row in tests)
+        assert all(row['sources'][0] in '\n'.join(lines) for row in examples)
+        assert all(word not in table[1] for word in ('supported', '已验收'))
+    assert scope == before

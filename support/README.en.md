@@ -19,3 +19,5 @@ Run `python tools/check_support.py`, then `python tools/support_matrix.py --upda
 `cases` retains local adapter/tool contracts for maintainers and remains subject to evidence validation, but is not rendered as duplicate user-facing support rows. Existing results are retained unchanged; this reorganization grants no device support.
 
 Run `python tools/upstream_inventory.py --write-catalog`, then `python tools/support_matrix.py --update`. Newly discovered targets start unverified. Existing evidence is retained; removed targets require explicit review. CI rejects missing rows and stale bilingual pages. API exports, registrations and other discovery axes remain maintenance metadata, not support claims.
+
+The public table aggregates `group=tests` into one Unit tests row; per-module status/evidence stays in this record. Examples remain separate rows in the same table. Accepted subsets aggregate to partial, never whole-suite supported, and host/oracle-only successes do not count.

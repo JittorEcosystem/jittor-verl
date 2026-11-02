@@ -93,36 +93,54 @@ def refresh_features(scope, catalog, paths):
     return result
 
 
+def aggregate_tests(rows, device):
+    """Module evidence is bounded by recorded nodes, never a full-suite pass."""
+    statuses = [row['backends'][device] for row in rows]
+    if any(status in ('supported', 'partial') for status in statuses):
+        return 'partial'
+    if statuses and all(status == 'not_applicable' for status in statuses):
+        return 'not_applicable'
+    if statuses and all(status == 'unsupported' for status in statuses):
+        return 'unsupported'
+    return 'unverified'
+
+
 def feature_sections(scope, results, english):
-    from feature_inventory import GROUP_TITLES
     lock = json.loads((ROOT/'upstream/lock.json').read_text())
     base = lock['repository'] + '/blob/' + lock['commit'] + '/'
     labels = {'unverified':'未验证','supported':'已验收','partial':'部分','unsupported':'不支持','not_applicable':'不适用'}
-    lines = []
-    for group, titles in GROUP_TITLES.items():
-        rows = [row for row in scope.get('upstream_features', []) if row['group'] == group]
-        lines += ['## ' + titles['en' if english else 'zh'], '']
-        if group == 'tests':
-            lines += [(f'{len(rows)} original test modules. Each row is a test target, not evidence that every parameterized node or device has passed.' if english else f'{len(rows)} 个原始测试模块。每行是测试目标，不表示其中所有参数化节点或设备均已通过。'), '']
-        else:
-            lines += [(f'{len(rows)} original example/tutorial scripts with execution entries. Follow each pinned source for dependencies, assets and launch arguments; source discovery does not prove a successful run. Configuration files, helpers and documentation are not standalone acceptance rows.' if english else f'{len(rows)} 个具有执行入口的官方示例/教程脚本。依赖、资源和启动参数以固定原件为准；发现入口不代表已经运行成功。配置、辅助模块与普通文档不单列为验收项。'), '']
-        lines += ['| ' + ('Test / example and original path' if english else '测试 / 示例及原始路径') + ' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
-        for row in rows:
-            source = row['sources'][0]
-            title = '[' + source + '](' + base + source + ')'
-            if '/experimental/' in source:
-                title += ' (' + ('experimental' if english else '实验性') + ')'
-            if row.get('limitations'):
-                title += '<br>' + row['limitations'].replace('|','/').replace('\n',' ')
-            cells = []
-            for device in BACKENDS:
-                status = row['backends'][device]
-                value = status if english else labels[status]
-                if status in ('supported','partial'):
-                    value += ' (' + results['runtime_runs'][row['runtime_evidence'][device]]['hardware'] + ')'
-                cells.append(value.replace('|','/'))
-            lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
-        lines.append('')
+    rows = scope.get('upstream_features', [])
+    tests = [row for row in rows if row['group'] == 'tests']
+    examples = [row for row in rows if row['group'] == 'examples']
+    suffix = '.en' if english else ''
+    lines = ['## ' + ('Tests and examples' if english else '测试与示例'), '',
+             ('Unit tests are aggregated into one row; each executable example follows in the same table. Source discovery is not runtime acceptance.' if english else '单测汇总为一行，具体可执行示例在同一表内逐项列出。发现入口不代表运行验收。'), '',
+             '| ' + ('Test / example' if english else '测试 / 示例') + ' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
+    cells = []
+    for device in BACKENDS:
+        status = aggregate_tests(tests, device)
+        value = status if english else labels[status]
+        if status == 'partial':
+            covered = sum(row['backends'][device] in ('supported', 'partial') for row in tests)
+            value += (' (bounded evidence in %s/%s modules)' if english else '（%s/%s 个模块有有限证据）') % (covered, len(tests))
+        cells.append(value)
+    lines.append('| [' + ('Unit tests' if english else '单测') + '](testing' + suffix + '.md) | ' + ' | '.join(cells) + ' |')
+    for row in examples:
+        source = row['sources'][0]
+        title = '[' + source + '](' + base + source + ')'
+        if '/experimental/' in source:
+            title += ' (' + ('experimental' if english else '实验性') + ')'
+        if row.get('limitations'):
+            title += '<br>' + row['limitations'].replace('|','/').replace('\n',' ')
+        cells = []
+        for device in BACKENDS:
+            status = row['backends'][device]
+            value = status if english else labels[status]
+            if status in ('supported','partial'):
+                value += ' (' + results['runtime_runs'][row['runtime_evidence'][device]]['hardware'] + ')'
+            cells.append(value.replace('|','/'))
+        lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
+    lines += ['', ('Unit-test evidence remains bounded by its recorded nodes and hardware. Any accepted subset is partial here, even when every module has some evidence; a full-suite pass requires complete collection and execution evidence. Module/node mappings and limitations are linked from the testing guide. Host tests and native PyTorch runs never promote this row.' if english else '单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。'), '']
     return lines
 
 

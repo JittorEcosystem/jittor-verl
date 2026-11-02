@@ -14,7 +14,7 @@ def test_acceptance_order_and_depth():
     results = json.loads((ROOT/'support/results.json').read_text())
     for english in (False, True):
         text = render(scope, results, english)
-        headings = ('Unit tests and current acceptance', 'Acceptance criteria', 'Official tests') if english else ('单测与当前验收', '验收标准', '官方测试')
+        headings = ('Unit tests and current acceptance', 'Acceptance criteria', 'Tests and examples') if english else ('单测与当前验收', '验收标准', '测试与示例')
         assert text.index('## '+headings[0]) < text.index('## '+headings[1]) < text.index('## '+headings[2])
         for token in ('L1', 'L2', 'L3', 'L4', 'atol/rtol', 'NaN/Inf', 'fallback', 'checkpoint'):
             assert token in text
