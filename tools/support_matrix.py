@@ -139,11 +139,12 @@ def render(scope, results, english):
              ('This is the sole support matrix, generated from scope and evidence. Official capability discovery is not acceptance or a support-rate denominator.' if english else '这是唯一支持范围表，由范围与证据生成。官方能力发现目录不是验收结果，目录数量也不是支持率分母。'), '',
              ('Host contracts: %s passed, %s skipped; no tensor/device execution. Missing external oracle bootstrap remains an explicit skip.' if english else '主机契约：%s 通过、%s 跳过；没有张量/设备执行。缺少外部独立 oracle bootstrap 的项目保持明确跳过。') % (results['passed'],results['skipped']), '',
              '| '+('Capability | Host evidence' if english else '能力 | 主机证据')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|---|']
-    # The original adapter contracts are a separate maintenance appendix.
-    lines = lines[:4] + feature_sections(scope, results, english) + [
-        '## '+('Adapter and tooling contracts' if english else 'Adapter 与工具契约'), '',
+    from acceptance_text import current_tests, acceptance
+    overview = current_tests(results, english)
+    lines = lines[:4] + overview[:2] + [lines[6], ''] + overview[2:] + [
+        '### '+('Adapter and tooling contracts' if english else 'Adapter 与工具契约'), '',
         ('These are the existing local checks, not the full upstream feature list. Fixture success does not accept an end-to-end workflow.' if english else '以下保留已有本仓检查，不代表上游功能全集。fixture 通过不能提升完整工作流的支持状态。'), '',
-    ] + lines[6:]
+    ] + lines[8:]
     for case in scope['cases']:
         title=case.get('description_en',case['description']) if english else case.get('description_zh',case['description'])
         cells=[]
@@ -161,6 +162,7 @@ def render(scope, results, english):
             lines.append('')
             lines.append(title+': '+case['limitations'])
             lines.append('')
+    lines += ['', *acceptance(english, tensor_container=False), *feature_sections(scope, results, english)]
     suffix='.en' if english else ''
     lines += ['', ('Each accepted cell requires matching framework/integration/upstream identity, physical platform, zero fallback delta, full successful lifecycle of every required node and a separate PyTorch oracle with reviewed numerical assertions. Hardware-specific exceptions remain scoped.' if english else '每个已验收单元格都要求框架/集成/上游源码匹配、真实平台、零 fallback 增量、每个要求节点完整通过，以及独立 PyTorch 对照和数值断言审查。单卡结论不能扩展为整个芯片家族。'), '',
               f'[Testing / 测试](testing{suffix}.md) · [Capability discovery / 能力目录](upstream-guide{suffix}.md) · [Benchmarks / 测速](benchmarks{suffix}.md)', '',

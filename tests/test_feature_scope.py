@@ -91,7 +91,7 @@ def test_official_feature_cannot_reuse_host_success_as_device_acceptance():
         support_matrix.validate(scope, {'runtime_runs': {}}, {})
 
 
-def test_bilingual_pages_link_each_official_feature_before_adapter_details():
+def test_bilingual_pages_keep_official_features_after_test_details():
     scope = json.loads((ROOT/'support/scope.json').read_text())
     results = json.loads((ROOT/'support/results.json').read_text())
     for english in (False, True):
@@ -99,7 +99,7 @@ def test_bilingual_pages_link_each_official_feature_before_adapter_details():
         for row in scope['upstream_features']:
             assert row['sources'][0] in text
             assert row['description_en' if english else 'description_zh'].replace('|','/') in text
-        assert text.index('## Official capability' if english else '## 官方能力') < text.index('## Adapter')
+        assert text.index('### Adapter') < text.index('## Official capability' if english else '## 官方能力')
 
 
 @pytest.mark.parametrize('english', [False, True])
