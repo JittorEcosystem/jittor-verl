@@ -9,7 +9,7 @@
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "e31576172df4bbb2c341e9f1ab87b16d4d9ebad15dfd8d17cce236dc5fa4d72e",
+  "raw_log_sha256": "49d5fd9abc2d23d1fcef2d083022d1f5e17ffe6d35d705b66df99de798472f61",
   "runtime_source_sha256": {
     "jittor_verl/fsdp2_resident_reference.py": "526704c34097a6f0c6ff48234aca0624ce16705440baa72b95e5cbb31469387d",
     "jittor_verl/hf_async_rollout.py": "dc23d0088884393fb4217fe164c59ead6a8992a9b985c04002a58083ec39cd6f",
@@ -28,9 +28,9 @@
     "tests/_npu_initializer_fixture.py": "eaaa73674bb6e17f3a881f4ec7e42e92fa4a53198479122ee8f853da573b3b2a",
     "tests/_verl_v091_fixture.py": "71d79b6dd390d18f8d8f858031891dab70a3ddc23220dd4e763eb7bd1129d79e"
   },
-  "validation_scope": "Host adapter fixtures and maintenance/tool contracts on the synchronized isolated worktree; no official tensor, device or benchmark acceptance.",
+  "validation_scope": "Host adapter fixtures and maintenance/tool contracts.",
   "workflow_tool_sha256": {
-    "tests/test_feature_scope.py": "64da02da720012bd1e5b9ab0e965462d226a8369b971057c91110675b96e623c",
+    "tests/test_feature_scope.py": "2094a177960049bfafadb01614ac4557e00488d7effadb13e36ee3607360030a",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tools/benchmark.py": "b5aec7711ea501dd6355b4eea6dc3ae4caf311b5c67a3092ada03002ae5001bb",
@@ -42,7 +42,7 @@
     "tools/runtime_context.py": "8768f409492d0836e6ec678f96008967930ad63f2f590dcd3719094b2eb63622",
     "tools/support_matrix.py": "c7adca2e518f315c8785e16cb7e4222993128097969ff05fe87e262b02d5c54f",
     "tools/upstream_inventory.py": "054eb7a82ebe79c10a7711dc77378691dc1ae48f34c607ec865932a03d3f9b08",
-    "tools/acceptance_text.py": "7b9ff9c6e253885fc594be86e8cf52e16694692986b4ba17e941d33e67be2499",
+    "tools/acceptance_text.py": "62bc877518ab9693629a16f9187384ee08ce5541d1baa4455757140b11c765e4",
     "tests/test_acceptance_text.py": "d96d972bfd6f2bd627d2d4b01cd2ba1481e313f7f28ba6f42206ceab50db2ed6",
     "tools/validation_report.py": "08b4751a7cea15bed30f8680576da1958b2b8ee26b2fcddb56d37f41bb7b2f5b",
     "tests/test_validation_report.py": "29128d378820c61c2c8e535570be7a24ed7a78027ce57ef813a714d2122852d2"

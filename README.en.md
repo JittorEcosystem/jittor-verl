@@ -16,7 +16,7 @@ Host contracts have passed. Official runtime and chip acceptance remain pending;
 
 ## Getting started
 
-1. Follow [installation and usage](docs/quickstart.en.md) to install dependencies and activate the Jittor frontend. Core and compat arrive through dependencies without manual patches.
+1. Follow [installation and usage](docs/quickstart.en.md) to install dependencies and activate the Jittor frontend. Core and compat are installed as dependencies.
 2. Follow the [pinned official tutorials](docs/upstream-guide.en.md), retaining upstream APIs and usage patterns.
 3. Validate the intended functionality using the [testing guide](docs/testing.en.md), then measure GRPO/GAE computations with the [benchmark guide](docs/benchmarks.en.md).
 

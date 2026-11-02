@@ -16,7 +16,7 @@
 
 ## 开始使用
 
-1. 按[安装与运行](docs/quickstart.md)安装配套依赖并启用 Jittor 前端。核心与 compat 通过依赖安装，无需手动打补丁。
+1. 按[安装与运行](docs/quickstart.md)安装配套依赖并启用 Jittor 前端。核心与 compat 随依赖安装。
 2. 使用[固定版本的官方教程](docs/upstream-guide.md)，保留官方 API 和使用方式。
 3. 按[测试指南](docs/testing.md)核验目标功能，再按[测速指南](docs/benchmarks.md)测量GRPO/GAE 计算。
 

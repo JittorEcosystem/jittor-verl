@@ -210,12 +210,10 @@ def test_grouped_example_never_uses_partial_without_execution_evidence():
 
 
 
-def test_representative_acceptance_does_not_require_every_variant():
+def test_representative_acceptance_records_selected_configuration():
     english = (ROOT/'docs/testing.en.md').read_text()
     chinese = (ROOT/'docs/testing.md').read_text()
-    assert 'does not require every script' in english
-    assert 'remain unverified and are not failures' in english
-    assert '无需跑完该目录所有脚本' in chinese
-    assert '“部分”表示覆盖范围有限' in chinese
+    assert 'Acceptance covers the selected configuration; other configurations remain unverified' in english
+    assert '验收范围为选定配置；其余配置记为未验证' in chinese
     for token in ('checkpoint', 'dtype', 'device', 'tolerances'):
         assert token in english

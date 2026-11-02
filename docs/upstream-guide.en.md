@@ -9,17 +9,8 @@ Link to the fixed upstream commit `1876b06d0a3e4e71e06230be10af14492ca8a75b`:
 - [Algorithm implementation](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py)
 - [Configuration entries](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config)
 
-This repository documents only Jittor installation, source guards and device evidence requirements. Upstream examples can require models, distributed services or other integrations. A verl training stack may additionally require separately installed and validated TensorDict, Transformers and vLLM integrations.
+Follow the example requirements for models, datasets and distributed services. Install the TensorDict, Transformers and vLLM integrations required by the chosen training stack.
 
-`support/upstream-catalog.json` is reproducible discovery data: official test files, API modules, tutorials/examples, advantage/policy-loss registrations and Hydra configs. Actual parametrized pytest nodes are recorded only during collection.
+Minimal integration example: [examples/minimal.py](../examples/minimal.py). Run `python examples/minimal.py` in the deployed Jittor environment.
 
-```bash
-python tools/upstream_inventory.py
-python tools/upstream_inventory.py --write-catalog
-```
-
-`upstream/lock.json` pins version, commit and every snapshot file hash. The snapshot carries the complete official test directory, original example/tutorial scripts and license, not the full project source. Default suites select only a subset. Validation rejects changed, missing and added files. On upgrade, reimport a reviewed commit; do not refresh hashes merely to suppress an integrity failure.
-
-Minimal API example: [examples/minimal.py](../examples/minimal.py). Run `python examples/minimal.py` inside the dedicated deployed frontend environment.
-
-The [support page](support.en.md) places a single aggregated Unit tests row first, followed by example task directories in the same table; flat tutorials retain individual topics. YAML configurations, API declarations and ordinary documentation remain reference material, not separate acceptance targets.
+[Task support](support.en.md) · [Testing](testing.en.md) · [Source records](sources.en.md) · [Snapshot maintenance](../support/README.en.md)

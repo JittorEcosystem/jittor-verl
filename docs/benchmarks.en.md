@@ -10,8 +10,8 @@ python tools/benchmark.py --backend jittor --device cpu --task grpo --batch 32 -
 python tools/benchmark.py --backend torch --device cpu --task grpo --batch 32 --width 128 --warmup 5 --iterations 20 --output "$STATE/grpo-oracle.json"
 ```
 
-Reports include verified backend identity, real device probe, synchronization each iteration, warmup, seed, input shape, pinned version and raw timings. GRPO uses four responses per prompt and requires batch divisibility by four. Throughput means input rows/s. Initialization/input generation are outside timing; completion synchronization is inside. Output placement is checked each iteration. CUDA rejects ROCm ambiguity. Only new external report files are allowed; failed execution cannot produce a successful timing record.
+Reports include verified backend identity, real device probe, synchronization each iteration, warmup, seed, input shape, pinned version and raw timings. GRPO uses four responses per prompt and requires batch divisibility by four. Throughput means input rows/s. Timing covers the operation through completion synchronization. Output placement is checked each iteration. CUDA rejects ROCm ambiguity. Reports use new external files and include execution status.
 
-Match shapes, threads/hardware, versions and iteration counts, establish numerical agreement first, then compare medians and raw samples. No real device benchmark score is published; CI validates parameters and negative controls only.
+Match shapes, threads/hardware, versions and iteration counts, establish numerical agreement first, then compare medians and raw samples. Device benchmark results are pending.
 
 Use the [fixed training protocol](testing.en.md) for complete gradients and three-step numerical acceptance.

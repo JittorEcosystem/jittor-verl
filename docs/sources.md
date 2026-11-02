@@ -6,4 +6,4 @@
 
 上游来源为 [verl 0.9.1](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b)。TensorDict/verl 共用的 axis-2 契约分别保留在两个仓库。固定主仓基线不包含外部 oracle bootstrap。
 
-`upstream/snapshot/` 保存固定提交的未修改官方测试目录，与 adapter fixture 分开；上游许可证位于快照根目录，逐文件 SHA256 位于 `upstream/lock.json`。导入范围、缺失外部资产和执行规则见[上游指南](upstream-guide.md)。
+`upstream/snapshot/` 保存固定提交的未修改官方测试目录，与 adapter fixture 分开；上游许可证位于快照根目录，逐文件 SHA256 位于 `upstream/lock.json`。导入范围见[快照维护](../support/README.md)，执行规则见[测试指南](testing.md)。
