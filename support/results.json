@@ -4,7 +4,7 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 298,
+  "passed": 304,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
@@ -30,20 +30,20 @@
   },
   "validation_scope": "Adapter fixture contracts and workflow negative controls; no official tensor test or benchmark execution.",
   "workflow_tool_sha256": {
-    "tests/test_feature_scope.py": "22f710272570f5df5187f852355429f62686a0733060f158bf3e459e4739ddd3",
+    "tests/test_feature_scope.py": "2d2ffc93c570346cab1c434aa11d5439163b3e1d24f5a45731ca449ca57f1c8c",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tools/benchmark.py": "b5aec7711ea501dd6355b4eea6dc3ae4caf311b5c67a3092ada03002ae5001bb",
     "tools/check_package.py": "f3d141bf10f20f38f775f751b44440a236cfe3bcf09b2893f5c9a11d8ae324d6",
     "tools/check_support.py": "d042b56110a59b5beca44d6db328de6a5484cb6a321289142114bc56e5fbee64",
-    "tools/feature_inventory.py": "303f28927a90e84ca103811400c068f0bc1606c2aeee0dc1c7ae17f8d135cad6",
+    "tools/feature_inventory.py": "5ee21a8abebde19cec6a503a3859047db759a2c39845af5000af74ea42398dd8",
     "tools/run_host_tests.py": "aed9822092f5b62fc973328e7caed90b615399d39d7de033a8ef48a4c4b34175",
     "tools/run_upstream_tests.py": "e047c1cfe439bbb2e6102dd790fbc55ea06c083ddafcc4483d2943f9dcd7c8c2",
     "tools/runtime_context.py": "8768f409492d0836e6ec678f96008967930ad63f2f590dcd3719094b2eb63622",
-    "tools/support_matrix.py": "06faf5753d875baeffe62fde92a011f2d4013bfe4d930567cb68228382ecdd78",
-    "tools/upstream_inventory.py": "b8a52d1ce8b49a88a345f9ebfb6e3e80b78121971ecffe2d3843a9e9302c6f69",
+    "tools/support_matrix.py": "ab2b2cf5530a4cf1bb1af8431c6e7427f5f01e92c6b6597a055f6901a8b06b9a",
+    "tools/upstream_inventory.py": "054eb7a82ebe79c10a7711dc77378691dc1ae48f34c607ec865932a03d3f9b08",
     "tools/acceptance_text.py": "63ddf602ba575337eca466c71859c840c7f29f1d8f8bdc84fd546d52e64af333",
-    "tests/test_acceptance_text.py": "eabb045bf58eeb868dafaf290f48821e7d56998dd5579087bf349f1ecd59746a"
+    "tests/test_acceptance_text.py": "9813173b9e86082fd8c03270205af787825b393fe9b4a9ed6bbb3b5ecdf45d35"
   },
   "runtime_runs": {}
 }

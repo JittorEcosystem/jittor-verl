@@ -18,6 +18,8 @@ python tools/upstream_inventory.py
 python tools/upstream_inventory.py --write-catalog
 ```
 
-`upstream/lock.json` pins version, commit and every snapshot file hash. The snapshot carries the complete official test directory and license, not the full project source. Default suites select only a subset. Validation rejects changed, missing and added files. On upgrade, reimport a reviewed commit; do not refresh hashes merely to suppress an integrity failure.
+`upstream/lock.json` pins version, commit and every snapshot file hash. The snapshot carries the complete official test directory, original example/tutorial scripts and license, not the full project source. Default suites select only a subset. Validation rejects changed, missing and added files. On upgrade, reimport a reviewed commit; do not refresh hashes merely to suppress an integrity failure.
 
 Minimal API example: [examples/minimal.py](../examples/minimal.py). Run `python examples/minimal.py` inside the dedicated deployed frontend environment. This attempts real execution and is not a host CI acceptance result.
+
+The [support page](support.en.md) lists official tests first, then executable examples. YAML configurations, API declarations and ordinary documentation remain reference material, not separate acceptance targets. Script discovery checks entry points only; dependencies and actual runtime behavior still require validation.

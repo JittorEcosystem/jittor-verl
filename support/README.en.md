@@ -12,8 +12,10 @@ A supported/partial claim requires kind=official-tests, backend=jittor, device/p
 
 Run `python tools/check_support.py`, then `python tools/support_matrix.py --update` to regenerate the unique bilingual matrix. CI rejects drift. Keep full raw reports externally; commit only reviewed compact evidence.
 
-## Two scopes
+## Official tests and examples
 
-`scope.json.upstream_features` discovers user-facing capabilities from pinned algorithm registrations, training/rollout entry points and official feature guides. `cases` retains adapter and tooling contracts. They appear in separate sections of one matrix and cannot borrow acceptance from each other. Newly discovered entries start unverified and use the same per-device evidence checks.
+`scope.json.upstream_features` contains only official test modules and executable example/tutorial scripts. IDs retain the complete source path, so similarly named files remain distinct. Original scripts are preserved byte-for-byte in the snapshot; `runnable_examples` is derived from execution entries, not YAML/config files or declarations. Source discovery is not runtime acceptance.
 
-After reviewing an upstream upgrade, run `python tools/upstream_inventory.py --write-catalog` and `python tools/support_matrix.py --update`. Stable IDs preserve reviewed evidence; removed entries require explicit review. CI rejects missing rows and stale generated pages. Algorithm primitives and full training workflows are different acceptance units, not one library-wide support percentage.
+`cases` retains local adapter/tool contracts for maintainers and remains subject to evidence validation, but is not rendered as duplicate user-facing support rows. Existing results are retained unchanged; this reorganization grants no device support.
+
+Run `python tools/upstream_inventory.py --write-catalog`, then `python tools/support_matrix.py --update`. Newly discovered targets start unverified. Existing evidence is retained; removed targets require explicit review. CI rejects missing rows and stale bilingual pages. API exports, registrations and other discovery axes remain maintenance metadata, not support claims.

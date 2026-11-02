@@ -4,30 +4,11 @@
 
 ## 单测与当前验收
 
-主机契约：298 通过、9 跳过；没有张量/设备执行。缺少外部独立 oracle bootstrap 的项目保持明确跳过。
-
 已记录 Jittor 官方测试运行：0 份；完整通过的节点/硬件组合：0 个。这是执行记录，不自动等于数值验收；原生 PyTorch 烟测和历史运行不计入当前 Jittor 运行。
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-### Adapter 与工具契约
-
-以下保留已有本仓检查，不代表上游功能全集。fixture 通过不能提升完整工作流的支持状态。
-
-| 能力 | 主机证据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|---|
-| TensorDict 私有叶节点分派 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 轴 2 position_ids 构造 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 优化器状态卸载 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 设备探针控制流 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 原生 NPU 初始化 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| NPU worker 上下文 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| HF 异步 rollout | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| value head 注意力适配 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 常驻 reference 模型 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
-| GRPO 分组优势计算 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
-| GAE 优势与回报 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
-| 精选官方算法测试 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
+本仓主机契约测试：304 通过、9 跳过；不代表张量或设备执行。
 
 ## 验收标准
 
@@ -44,229 +25,375 @@
 
 状态含义：**已验收**受链接证据范围限制；**部分**必须说明限制；**不支持**需有已知不兼容依据；**阻塞**表示记录中的前置条件或未解决失败，不是通过（解决前保留待验收并说明限制）；**不适用**必须说明原因。L1–L4 是验收定义，不是本次新增的通过徽章。
 
-## 官方能力范围
+## 官方测试
 
-固定上游：[verl 0.9.1 @ 1876b06d0a3e](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/README.md)。
+229 个原始测试模块。每行是测试目标，不表示其中所有参数化节点或设备均已通过。
 
-按固定源码展开 13 类、145 个能力条目。算法算子、完整训练流程与可选后端分开列出，存在交叉；条目数不是支持率，也不表示任意组合均可运行。
-
-每行链接到固定版本的官方实现、配置、示例或指南。扩展指南和 experimental 路径保留其扩展/实验性质。“待验收”表示尚无 Jittor 验收证据，不表示上游没有该能力。
-
-这是从官方入口发现的验收清单，不是所有行为的完整规格。具体模型、精度、并行策略、worker 进程和硬件组合仍需分别验收。配置、源码模块和测试文件的完整发现目录见[上游指南](upstream-guide.md)。
-
-### 训练流程与任务入口
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
+| 测试 / 示例及原始路径 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
-| [独立模型评估入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/evaluation.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/main_eval.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [CISPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DPPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GDPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gdpo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GMPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gmpo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GPG 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GRPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GSPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [MTP 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [On-policy distillation 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [OTB 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/otb_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [PPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [REINFORCE++ 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/reinforce_plus_plus_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [REMAX 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RLOO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rloo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SAPO 官方训练示例入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer/README.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [完全异步训练与 rollout 分离（实验入口）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/fully_async_policy/fully_async_main.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/fully_async_policy/fully_async_trainer.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [One-step-off 异步流水线（实验入口）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/one_step_off_policy/main_ppo.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [PPO/GRPO 训练主流程与 actor/critic/reference 协作](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/examples/ppo_code_architecture.rst) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/main_ppo.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/ray_trainer.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [监督微调 SFT（含多轮数据）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/sft_trainer_engine.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/sft_trainer.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/sft_trainer_ray.py) | 待验收 | 待验收 | 待验收 | 待验收 |
+| [tests/checkpoint_engine/test_block_placement.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_block_placement.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_correctness_on_gpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_correctness_on_gpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_correctness_on_npu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_correctness_on_npu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_fsdp_lora_only_checkpoint_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_fsdp_lora_only_checkpoint_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_global_steps_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_global_steps_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_sglang_fusion_bucketing_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_sglang_fusion_bucketing_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_sglang_loader.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_sglang_loader.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_sharded_delta.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_sharded_delta.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_special_server_adapter.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_special_server_adapter.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/checkpoint_engine/test_utils.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/checkpoint_engine/test_utils.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_agent_loop_extra_fields_schema_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_agent_loop_extra_fields_schema_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_audio_server_contract_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_audio_server_contract_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_basic_agent_loop.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_basic_agent_loop.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_call_tool_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_call_tool_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_gpt_oss_tool_parser.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_gpt_oss_tool_parser.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_multi_modal.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_multi_modal.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_multimodal_position_ids_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_multimodal_position_ids_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_qwen3_tool_parser_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_qwen3_tool_parser_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_standalone_rollout.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_standalone_rollout.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/agent_loop/test_tool_call_id_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_tool_call_id_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/fully_async_policy/test_async_genrm_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/fully_async_policy/test_async_genrm_config_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_agent_reward_loop_colocate.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_agent_reward_loop_colocate.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_agent_reward_loop_standalone.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_agent_reward_loop_standalone.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_async_token_bucket_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_async_token_bucket_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_math_verify.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_math_verify.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_rate_limited_reward_manager_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_rate_limited_reward_manager_on_cpu.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_reward_model_disrm.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_reward_model_disrm.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/reward_loop/test_reward_model_genrm.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_reward_model_genrm.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/experimental/vla/test_sim_envs.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/vla/test_sim_envs.py) (实验性) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/model_merger/test_fsdp_merge_non_dtensor_shards_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/model_merger/test_fsdp_merge_non_dtensor_shards_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/model_merger/test_output_validation_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/model_merger/test_output_validation_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_engine.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_engine.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_fsdp_no_padding_on_gpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_fsdp_no_padding_on_gpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_fused_kernels_ulysses_sp_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_fused_kernels_ulysses_sp_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_liger_vl_compat.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_liger_vl_compat.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_model_forward_fused.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_model_forward_fused.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_moe_zloss_per_token_loss.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_moe_zloss_per_token_loss.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_tiled_mlp_accuracy.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_tiled_mlp_accuracy.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_transformer.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_transformer.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/models/test_transformers_ulysses.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_transformers_ulysses.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/plugin/test_platform_abstraction.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/plugin/test_platform_abstraction.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/base/test_decorator.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/base/test_decorator.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_auto_padding_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_auto_padding_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_colocated_workers.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_colocated_workers.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_colocated_workers_fused.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_colocated_workers_fused.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_data_transfer.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_data_transfer.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_decorator_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_decorator_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_device_mesh_register.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_device_mesh_register.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_driverfunc_to_worker.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_driverfunc_to_worker.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_fused_workers_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_fused_workers_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_get_set_dispatch_collect_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_get_set_dispatch_collect_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_high_level_scheduling_api.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_high_level_scheduling_api.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_nested_worker.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_nested_worker.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_ray_collectives.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_ray_collectives.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_ray_local_envs_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_ray_local_envs_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_ray_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_ray_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_rvdz.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_rvdz.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_split_resource_pool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_split_resource_pool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_worker_group_basics.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_worker_group_basics.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/single_controller/test_worker_group_torch.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/single_controller/test_worker_group_torch.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_fsdp2_cpu_offload_state_dict.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_fsdp2_cpu_offload_state_dict.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_fsdp2_pinned_model_transfer.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_fsdp2_pinned_model_transfer.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_fsdp_ckpt.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_fsdp_ckpt.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_fused_kernels_ulysses_sp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_fused_kernels_ulysses_sp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_mcore_config_converter.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_mcore_config_converter.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_mcore_probe_differential.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_mcore_probe_differential.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_megatron_dynamic_cp_features.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_megatron_dynamic_cp_features.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_qwen35_linear_attention_ulysses_sp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_qwen35_linear_attention_ulysses_sp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_router_replay_empty_pp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_router_replay_empty_pp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_sglang_delta_loop.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_sglang_delta_loop.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_sharded_delta_gather.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_sharded_delta_gather.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_tensor_dict.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_tensor_dict.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_distributed/test_torch_functional.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_distributed/test_torch_functional.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_sanity/test_check_example_naming.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_sanity/test_check_example_naming.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_sanity/test_config_docs.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_sanity/test_config_docs.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_sanity/test_import.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_sanity/test_import.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/special_standalone/test_memory_buffers.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/special_standalone/test_memory_buffers.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/test_base_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/test_base_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/test_protocol_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/test_protocol_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/test_protocol_v2_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/test_protocol_v2_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/tools/test_function_tool_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/tools/test_function_tool_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/tools/test_mixed_tools_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/tools/test_mixed_tools_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_core_algos_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_core_algos_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_dynamic_policy_losses_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_dynamic_policy_losses_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_loss_aggregation_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_loss_aggregation_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_metric_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_metric_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_reinforce_pp_multiturn_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_reinforce_pp_multiturn_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_rollout_corr.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_rollout_corr.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_rollout_corr_integration.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_rollout_corr_integration.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_rollout_moe_lb_metrics_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_rollout_moe_lb_metrics_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_spec_decode_metrics_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_spec_decode_metrics_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/test_value_loss_normalization_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/test_value_loss_normalization_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_agent_loop_tq_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_agent_loop_tq_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_checkpoint_callback_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_checkpoint_callback_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_compute_reward_colocate_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_compute_reward_colocate_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_metrics_aggregator_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_metrics_aggregator_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_reissue_inflight_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_reissue_inflight_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_replay_buffer_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_replay_buffer_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_rollout_profiling_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_rollout_profiling_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_separate_async_step_switch_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_separate_async_step_switch_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_streaming_feed_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_streaming_feed_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_trainer_base_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_trainer_base_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_v1_async_alignment_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_v1_async_alignment_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/ppo/v1/test_v1_async_warmup_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/ppo/v1/test_v1_async_warmup_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/test_constants_ppo_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/test_constants_ppo_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/trainer/test_multi_trajectories_advantage_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/trainer/test_multi_trajectories_advantage_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/ckpt/test_checkpoint_cleanup_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/ckpt/test_checkpoint_cleanup_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/ckpt/test_esi_save_ckpt_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/ckpt/test_esi_save_ckpt_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/ckpt/test_lora_custom_object_save_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/ckpt/test_lora_custom_object_save_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/ckpt/test_megatron_checkpoint_manager_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/ckpt/test_megatron_checkpoint_manager_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/dataset/test_multiturn_sft_dataset_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/dataset/test_multiturn_sft_dataset_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/dataset/test_rl_collate_fn_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/dataset/test_rl_collate_fn_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/dataset/test_rl_dataset_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/dataset/test_rl_dataset_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/debug/test_metrics.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/debug/test_metrics.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_muon_layerwise_bridge_ddp_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_muon_layerwise_bridge_ddp_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_muon_optim_realcfg_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_muon_optim_realcfg_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_muon_optim_wiring_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_muon_optim_wiring_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_optimizer.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_optimizer.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_optimizer_offload_and_load.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_optimizer_offload_and_load.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_pipeline_parallel.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_pipeline_parallel.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/megatron/test_router_replay_model_walk_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/megatron/test_router_replay_model_walk_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/reward_score/reward_score/test_sandbox_fusion_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/reward_score/reward_score/test_sandbox_fusion_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/reward_score/test_sandbox_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/reward_score/test_sandbox_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_activation_offload.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_activation_offload.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_audio_input_support_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_audio_input_support_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_bucketed_weight_transfer.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_bucketed_weight_transfer.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_check_ipc_version_support_on_npu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_check_ipc_version_support_on_npu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_check_profiler_output.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_check_profiler_output.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_config_router_replay_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_config_router_replay_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_continuous_token_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_continuous_token_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_dynamic_cp_scheduler.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_dynamic_cp_scheduler.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_experimental_torch_functional_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_experimental_torch_functional_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_flops_counter.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_flops_counter.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_fs_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_fs_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_fsdp2_model_transfer_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_fsdp2_model_transfer_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_fsdp2_peft_wrapping.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_fsdp2_peft_wrapping.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_fsdp_lora_merge.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_fsdp_lora_merge.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_fsdp_wrap_policy_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_fsdp_wrap_policy_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_groupwise.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_groupwise.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_import_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_import_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_linear_cross_entropy.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_linear_cross_entropy.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_megatron_bshd_preprocess.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_megatron_bshd_preprocess.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_megatron_mtp_dcp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_megatron_mtp_dcp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_megatron_router_replay_dcp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_megatron_router_replay_dcp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_megatron_utils_nested_config.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_megatron_utils_nested_config.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_mlflow_key_sanitization.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_mlflow_key_sanitization.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_model_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_model_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_normalize_peft_param_name.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_normalize_peft_param_name.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_normalize_peft_param_name_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_normalize_peft_param_name_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_npu_vllm_patch_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_npu_vllm_patch_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_nvtx_profile.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_nvtx_profile.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_padding_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_padding_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_precision_debugger_profile.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_precision_debugger_profile.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_prepare_micro_batches_with_group_size.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_prepare_micro_batches_with_group_size.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_rl_insight_logger_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_rl_insight_logger_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_rollout_trace_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_rollout_trace_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_seqlen_balancing.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_seqlen_balancing.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_server_profiler.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_server_profiler.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_sglang_fp8_utils.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_sglang_fp8_utils.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_shared_memory.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_shared_memory.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_special_adapter_path_integration.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_special_adapter_path_integration.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_special_linear_cross_entropy_tp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_special_linear_cross_entropy_tp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_special_megatron_kl_loss_tp.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_special_megatron_kl_loss_tp.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_special_mstx_profile.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_special_mstx_profile.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_temp_env_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_temp_env_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_timeout_decorator_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_timeout_decorator_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_tokenizer_normalize_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_tokenizer_normalize_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_torch_functional.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_torch_functional.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_torch_memory_profile.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_torch_memory_profile.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_torch_profile.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_torch_profile.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_tracking_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_tracking_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_transferqueue_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_transferqueue_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_turn_separator_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_turn_separator_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_utils_skip.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_utils_skip.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_vllm_quant_utils_moe_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_vllm_quant_utils_moe_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/test_vllm_weight_name_normalization_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_vllm_weight_name_normalization_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/veomni/test_moe_param_export_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/veomni/test_moe_param_export_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/veomni/test_router_replay_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/veomni/test_router_replay_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/utils/veomni/test_special_export_unfused_experts.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/veomni/test_special_export_unfused_experts.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_actor_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_actor_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_actor_router_replay_sync_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_actor_router_replay_sync_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_critic_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_critic_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_engine_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_engine_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_model_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_model_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/config/test_optim_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/config/test_optim_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/engine/megatron/test_router_replay_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/engine/megatron/test_router_replay_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/reward_manager/test_dapo_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/reward_manager/test_dapo_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/reward_manager/test_naive_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/reward_manager/test_naive_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/reward_manager/test_registry_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/reward_manager/test_registry_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_sglang/test_http_server_engine.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_sglang/test_http_server_engine.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_sglang/test_lora_merge_mode_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_sglang/test_lora_merge_mode_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_sglang/test_lora_sleep_level.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_sglang/test_lora_sleep_level.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_trtllm/test_adapter.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_trtllm/test_adapter.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_trtllm/test_async_server.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_trtllm/test_async_server.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_trtllm/test_inter_node_rollout.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_trtllm/test_inter_node_rollout.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_trtllm/test_trtllm_abort.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_trtllm/test_trtllm_abort.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_trtllm/test_trtllm_rollout_utils.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_trtllm/test_trtllm_rollout_utils.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_vllm/test_batch_invariant_ops_on_npu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_vllm/test_batch_invariant_ops_on_npu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_vllm/test_mtp_hybrid_sleep_acceptance_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_vllm/test_mtp_hybrid_sleep_acceptance_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_vllm/test_submitter_gate_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_vllm/test_submitter_gate_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_vllm/test_vllm_abort.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_vllm/test_vllm_abort.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/rollout_vllm/test_vllm_generation_determinism.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/rollout_vllm/test_vllm_generation_determinism.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_hf_rollout.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_hf_rollout.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_llm_server_response_length_cap_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_llm_server_response_length_cap_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_llm_server_routed_experts_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_llm_server_routed_experts_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_pd_disaggregation.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_pd_disaggregation.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_router_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_router_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_sglang_async_rollout_multimodal_delta.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_sglang_async_rollout_multimodal_delta.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_sglang_rollout_sharding_manager.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_sglang_rollout_sharding_manager.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_vision_placeholder_tokens_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_vision_placeholder_tokens_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_vllm_cli_args_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_vllm_cli_args_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_vllm_moe_param_converter_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_vllm_moe_param_converter_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_vllm_pd_disaggregation_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_vllm_pd_disaggregation_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/rollout/test_vllm_weight_update_utils_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_chunked_topk_log_probs_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_chunked_topk_log_probs_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_distillation_topk_symmetry_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_distillation_topk_symmetry_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_engine_detach_tree_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_engine_detach_tree_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_engine_forward_step_detach_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_engine_forward_step_detach_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_engine_return_model_output_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_engine_return_model_output_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_engine_workers_lora_sync.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_engine_workers_lora_sync.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_engine_workers_mini_batch_trace_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_engine_workers_mini_batch_trace_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_fsdp_gradient_accumulation_sync_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_fsdp_gradient_accumulation_sync_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_fsdp_temperature_scaling_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_fsdp_temperature_scaling_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_megatron_ddp_config_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_megatron_ddp_config_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_megatron_distillation_only_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_megatron_distillation_only_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_megatron_value_head_cp_layout_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_megatron_value_head_cp_layout_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_packed_pad_to_length_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_packed_pad_to_length_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tests/workers/test_router_replay_engine_helpers_on_cpu.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/workers/test_router_replay_engine_helpers_on_cpu.py) | 未验证 | 未验证 | 未验证 | 未验证 |
 
-### 优势估计算子
+## 官方示例
 
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
+126 个具有执行入口的官方示例/教程脚本。依赖、资源和启动参数以固定原件为准；发现入口不代表已经运行成功。配置、辅助模块与普通文档不单列为验收项。
+
+| 测试 / 示例及原始路径 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
-| [GAE 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GDPO 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GPG 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GRPO 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GRPO_PASSK 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GRPO_VECTORIZED 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [OPO 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [OPTIMAL_TOKEN_BASELINE 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [REINFORCE_PLUS_PLUS 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [REINFORCE_PLUS_PLUS_BASELINE 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [REMAX 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RLOO 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RLOO_VECTORIZED 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [TIR_OPTIMAL_TOKEN_BASELINE 优势估计](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
+| [examples/ascend_extras/grpo_trainer/run_glm5_2_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_glm5_2_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/grpo_trainer/run_qwen3_235b_256k_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_235b_256k_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/grpo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/grpo_trainer/run_qwen3_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/grpo_trainer/run_qwen3_5_122b_a10b_32k_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_5_122b_a10b_32k_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/grpo_trainer/run_qwen3_next_80b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_next_80b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ascend_extras/ppo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/cispo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/aime2024_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/aime2024_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/dapo_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/dapo_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/full_hh_rlhf.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/full_hh_rlhf.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/geo3k.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/geo3k.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/geo3k_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/geo3k_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/gsm8k.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/gsm8k_multiturn_sft.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_multiturn_sft.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/gsm8k_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/gsm8k_tool_agent_loop.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_tool_agent_loop.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/hellaswag.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/hellaswag.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/math_dataset.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/math_dataset.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/multiturn.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/multiturn.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/openr1mm.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/openr1mm.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/pokemon.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/pokemon.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/preprocess_search_r1_dataset.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/preprocess_search_r1_dataset.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/data_preprocess/tinyllava_video_r1.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/tinyllava_video_r1.py) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/dppo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gdpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gdpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/generation/run_deepseek_llm_7b.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/generation/run_deepseek_llm_7b.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gmpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gmpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gpg_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gpg_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_deepseek_v3_671b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v3_671b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_deepseek_v4_flash_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v4_flash_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_deepseek_v4_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v4_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_glm4_1v_9b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_glm4_1v_9b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_gpt_oss_20b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_gpt_oss_20b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_gpt_oss_20b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_gpt_oss_20b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_hy_v3_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_hy_v3_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_kimi_k2_6_glm5_1_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_kimi_k2_6_glm5_1_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_minicpm_o_2_6_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_minicpm_o_2_6_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_mistral_nemo_12b_skyworkrm_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_mistral_nemo_12b_skyworkrm_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_moonlight_16b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_moonlight_16b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_nemotron_nano_v3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_nemotron_nano_v3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen2-7b_math_megatron_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2-7b_math_megatron_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen2_5_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen2_5_vl_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_vl_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen2_5_vl_7b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_vl_7b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_235b_a22b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_235b_a22b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_30b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_4b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_4b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5-122b-a10b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5-122b-a10b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_122b_a10b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_122b_a10b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_27b_fsdp_turbo.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_27b_fsdp_turbo.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_2b_openr1_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_2b_openr1_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_2b_video_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_2b_video_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_35b_a3b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_a3b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_35b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_35b_fsdp_turbo.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_fsdp_turbo.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_35b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_35b_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_5_397b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_397b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_next_80b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_next_80b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_235b_a22b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_235b_a22b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_30b_moe_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_moe_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_qwen3_vl_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/grpo_trainer/run_seed_oss_36b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_seed_oss_36b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gspo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/gspo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/mtp_trainer/run_mimo_7b_mtp_fully_async_megatron_multinode.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_fully_async_megatron_multinode.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/mtp_trainer/run_mimo_7b_mtp_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/mtp_trainer/run_mimo_7b_mtp_rl_vllm_sgl_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_rl_vllm_sgl_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_0.6b_opd_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_0.6b_opd_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_5_4b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_5_4b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/on_policy_distillation_trainer/run_qwen3_vl_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_vl_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/otb_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/otb_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ppo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/ppo_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/prefix_grouper/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/prefix_grouper/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/profile/run_qwen2_5_7b_torch_profile.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen2_5_7b_torch_profile.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/profile/run_qwen2_5_vl_7b_torch_memory.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen2_5_vl_7b_torch_memory.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/profile/run_qwen3_8b_npu_profile_discrete.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen3_8b_npu_profile_discrete.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/profile/run_qwen3_8b_npu_profile_e2e.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen3_8b_npu_profile_e2e.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/remax_trainer/run_qwen2.5_math_7b_sync_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer/run_qwen2.5_math_7b_sync_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/remax_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/rloo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rloo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/rollout_correction/run_qwen2_5_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction/run_qwen2_5_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/rollout_correction/run_qwen2_5_7b_fsdp_multi_rs.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction/run_qwen2_5_7b_fsdp_multi_rs.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/router_replay/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/router_replay/run_qwen3_5_35b_a3b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay/run_qwen3_5_35b_a3b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sapo_trainer/run_qwen3_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer/run_qwen3_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sapo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_deepseek_coder_6_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_deepseek_coder_6_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_deepseek_v4_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_deepseek_v4_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_gemma_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_gemma_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_gemma_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_gemma_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_nemotron_nano_v3_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_nemotron_nano_v3_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen2_5_0_5b_automodel.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen2_5_0_5b_automodel.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen3_30b_automodel.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_30b_automodel.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen3_5_397b_a17b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_5_397b_a17b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_qwen_megatron_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen_megatron_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/gsm8k/run_seed_oss_36b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_seed_oss_36b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/sft/vlm/run_qwen3_vl_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/vlm/run_qwen3_vl_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/lora/run_qwen2_5_vl_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen2_5_vl_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/lora/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/lora/run_qwen3_8b_from_adapter_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_from_adapter_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/lora/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/lora/run_qwen3_8b_merge_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_merge_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/scaling/run_qwen2_5_32b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling/run_qwen2_5_32b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [examples/tuning/scaling/run_qwen2_5_72b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling/run_qwen2_5_72b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
 
-### 策略损失算子
+本仓 adapter/工具契约与证据字段保留在[维护记录](../support/README.md)，不据此提升官方测试或示例的支持状态。
 
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [BYPASS_MODE 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [CISPO 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [CLIP_COV 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DPPO_KL 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DPPO_TV 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DRO 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GEO_MEAN 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GPG 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GSPO 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [KL_COV 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SAPO 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [VANILLA 策略损失](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/core_algos.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 训练引擎
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [AutoModel 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/automodel.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/automodel/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FSDP / FSDP2 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/fsdp.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/fsdp/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FSDP Turbo 训练引擎接入](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/fsdp/fsdp_turbo_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Megatron 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/megatron.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/megatron/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [MindSpeed 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/mindspeed/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [TorchTitan 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/torchtitan.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/torchtitan/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [VeOmni 训练引擎接入候选](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/veomni.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/engine/veomni/transformer_impl.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 采样与生成后端
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [Hugging Face 采样/生成后端](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/hf_rollout.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Naive 采样/生成后端](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/naive/naive_rollout.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SGLang 采样/生成后端](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/sglang_rollout/sglang_rollout.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [TensorRT-LLM 采样/生成后端](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/trtllm_rollout/trtllm_rollout.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [vLLM 采样/生成后端](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/vllm_rollout/vllm_rollout.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SGLang prefill/decode 分离入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/sglang_rollout/sglang_pd_replica.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [vLLM prefill/decode 分离入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/workers/rollout/vllm_rollout/vllm_pd_replica.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### Agent 与多模态
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [自定义工具注册与函数工具](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/tools/function_tool.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/tools/tool_registry.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [单轮 Agent rollout](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/agent_loop/single_turn_agent_loop.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [多轮 Agent 工具调用与解析](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/agent_loop/tool_agent_loop.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/agent_loop/tool_parser.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [音频输入/服务契约（由官方测试发现）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_audio_server_contract_on_cpu.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/utils/test_audio_input_support_on_cpu.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [视觉多模态数据与位置编码](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_multi_modal.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/agent_loop/test_multimodal_position_ids_on_cpu.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/dataset/vision_utils.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 奖励计算与服务
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [代码执行与沙箱奖励](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/prime_code/testing_util.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/sandbox_fusion/utils.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [自定义奖励函数接口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/preparation/reward_function.rst) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/ppo/reward.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [数学题规则奖励](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/geo3k.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/gsm8k.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/reward_score/math_verify.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [判别式/生成式奖励模型入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_reward_model_disrm.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/experimental/reward_loop/test_reward_model_genrm.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/reward_loop/reward_model.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [远程奖励服务与限流](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/reward_loop/reward_manager/limited.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/experimental/reward_loop/reward_manager/remote.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 并行策略与调度
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [张量/流水线/专家/上下文并行配置](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/megatron.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Ray worker 分组与分布式调度](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/single_controller.rst) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/single_controller/ray/base.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Ulysses 序列并行](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/models/test_transformers_ulysses.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/ulysses.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 显存优化与精度
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [按 token 预算动态批处理](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/actor/actor.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/rollout/rollout.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [模型参数/优化器状态卸载配置](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/fsdp.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/megatron.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [梯度检查点与去 padding 配置](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/model/hf_model.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [BF16/FP16 混合精度配置](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/automodel.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/engine/fsdp.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 断点、权重同步与导出
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [训练 checkpoint 保存/恢复](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/checkpoint/checkpoint_manager.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/checkpoint/fsdp_checkpoint_manager.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/checkpoint/megatron_checkpoint_manager.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FSDP/Megatron 权重合并与导出](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/model_merger/__main__.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/model_merger/fsdp_model_merger.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/model_merger/megatron_model_merger.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DELTA 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/delta_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [HCCL 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/hccl_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [KIMI 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/kimi_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [MOONCAKE 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/mooncake_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [NCCL 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/nccl_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [NIXL 训练/rollout 权重同步引擎](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/checkpoint_engine/nixl_checkpoint_engine.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 数据与模型接入
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [DataProto 与 TensorDict 批次交换](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/tests/test_protocol_on_cpu.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/protocol.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RL/SFT 数据预处理与数据集](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/preparation/prepare_data.rst) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/dataset/multiturn_sft_dataset.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/utils/dataset/rl_dataset.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [LLM/VLM 模型注册与 HF 权重接入](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/models/registry.py) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/models/weight_loader_registry.py) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/config/model/hf_model.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 部署与可观测性
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [官方 Ascend 部署/平台指南（可选）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/ascend_tutorial/zh/feature_support/ascend_backend_features.md) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/ascend_tutorial/zh/get_start/quick_start.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [官方 CUDA 容器部署示例](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docker/Dockerfile.stable.sglang) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docker/Dockerfile.stable.trtllm) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docker/Dockerfile.stable.vllm) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [官方 AMD/ROCm 部署指南（可选）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/amd_tutorial/amd_quick_start.rst) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/amd_tutorial/amd_vllm_page.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SkyPilot 集群启动示例](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tutorial/skypilot/verl-grpo.yaml) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tutorial/skypilot/verl-ppo.yaml) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Slurm 多节点启动示例](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tutorial/slurm/ray_on_slurm.slurm) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [独立生成服务入口](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/verl/trainer/main_generation_server.py) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [训练/rollout 性能剖析指南（可选）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/perf/nsight_profiling.md) [2](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/perf/torch_profiling.md) / [3](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/perf/verl_profiler_system.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-### 官方文档中的可选功能与扩展
-
-| 能力 / 官方依据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
-|---|---|---|---|---|
-| [Agent 循环扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/agent_loop.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [异步在线蒸馏（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/async-on-policy-distill.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [注意力实现选择（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/attention_implementation.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [checkpoint 使用指南（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/checkpoint.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DeepSeek V4 接入（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/deepseek_v4_integration.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [增量权重同步（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/delta_weight_sync.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [确定性与复现配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/determinism.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DPO 扩展示例（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/dpo_extension.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [动态上下文并行（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/dynamic_context_parallel.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [异步训练动态资源调度（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/dynamic_schedule.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FSDP 自定义扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/fsdp_extension.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FSDP Turbo 配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/fsdp_turbo_backend.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [完全异步训练配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/fully_async.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Grafana/Prometheus 监控（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/grafana_prometheus.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Megatron 自定义扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/megatron_extension.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [Megatron Lite 配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/megatron_lite_backend.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [多 token 预测 MTP（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/mtp.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [One-step-off 配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/one_step_off.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [训练/rollout 资源放置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/placement.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [PPO/GRPO LoRA 微调（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/ppo_lora.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [奖励循环扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/reward_loop.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RL 指标诊断（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/rl_insight.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [rollout 轨迹追踪（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/rollout_trace.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [RoPE 位置编码配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/rope.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [训练步骤跳过管理（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/skip_manager.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [V1 异步 trainer（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/advance/v1_async_trainer.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [算法基线对照（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/baseline.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DAPO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/dapo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DPPO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/dppo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [DRO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/dro.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [熵正则配置（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/entropy.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GPG 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/gpg.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [GRPO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/grpo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [在线策略蒸馏（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/opd.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [OPO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/opo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [最优 token baseline（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/otb.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [PPO 算法（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/ppo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [rollout 策略偏差修正（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/rollout_corr.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [rollout 策略修正数学说明（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/rollout_corr_math.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SPIN 扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/spin.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SPPO 扩展（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/algo/sppo.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [训练数据传输队列（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/data/transfer_queue.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [视觉多模态训练示例（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/examples/multi_modal_example.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [FP8 低精度（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/low_precision/fp8.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [NVFP4 量化感知训练（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/low_precision/nvfp4_qat.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [rollout KV cache 卸载（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/perf/rollout_kv_offload.md) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SGLang 多轮交互（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/sglang_multiturn/multiturn.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [SGLang 沙箱工具交互（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/sglang_multiturn/sandbox_fusion.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [搜索工具调用示例（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/sglang_multiturn/search_tool_example.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-| [多节点训练部署（官方可选功能指南）](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/docs/start/multinode.rst) | 待验收 | 待验收 | 待验收 | 待验收 |
-
-
-每个已验收单元格都要求框架/集成/上游源码匹配、真实平台、零 fallback 增量、每个要求节点完整通过，以及独立 PyTorch 对照和数值断言审查。单卡结论不能扩展为整个芯片家族。
-
-[Testing / 测试](testing.md) · [Capability discovery / 能力目录](upstream-guide.md) · [Benchmarks / 测速](benchmarks.md)
-
-先更新范围和真实证据，再执行 `python tools/support_matrix.py --update`。主机通过不自动提升设备状态；字段格式见 support 记录说明。
+[Testing / 测试](testing.md) · [Official guides / 官方教程](upstream-guide.md) · [Benchmarks / 测速](benchmarks.md)

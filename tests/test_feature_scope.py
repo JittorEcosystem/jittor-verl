@@ -17,40 +17,57 @@ def inputs():
             json.loads((ROOT/'upstream/snapshot/source-tree.json').read_text()))
 
 
-def test_official_discovery_has_valid_unique_sources():
+def test_discovery_contains_only_tests_and_runnable_examples():
     catalog, paths = inputs()
     rows = feature_inventory.discover(catalog, paths)
     assert len({row['id'] for row in rows}) == len(rows)
+    assert {row['sources'][0] for row in rows if row['group'] == 'tests'} == set(catalog['official_test_files'])
+    assert {row['sources'][0] for row in rows if row['group'] == 'examples'} == set(catalog['runnable_examples'])
     assert all(row['sources'] and set(row['sources']) <= set(paths) for row in rows)
     assert all(row['description_zh'] and row['description_en'] for row in rows)
-    for prefix in ('verl/workers/engine/', 'verl/workers/rollout/',
-                   'docs/advance/', 'docs/low_precision/', 'examples/'):
-        assert any(any(source.startswith(prefix) for source in row['sources']) for row in rows)
+    assert all(row['group'] in ('tests', 'examples') for row in rows)
+    assert all(row['sources'][0].endswith(('.py', '.sh')) for row in rows)
 
 
-def test_new_registered_algorithm_gets_pending_row_not_implicit_acceptance():
+def test_new_test_creates_pending_row_without_borrowing_evidence():
     catalog, paths = inputs()
     scope = support_matrix.refresh_features({'cases': []}, catalog, paths)
     changed = copy.deepcopy(catalog)
-    changed['algorithm_registrations'].append({
-        'function': 'compute_future_algorithm',
-        'registration': 'register_adv_est(AdvantageEstimator.FUTURE)',
-    })
-    updated = support_matrix.refresh_features(scope, changed, paths)
-    added = [row for row in updated['upstream_features']
-             if row['id'] not in {old['id'] for old in scope['upstream_features']}]
-    assert len(added) == 1
-    assert set(added[0]['backends'].values()) == {'unverified'}
-    assert not added[0]['test_nodes'] and not added[0]['runtime_evidence']
-    assert len(scope['upstream_features']) + 1 == len(updated['upstream_features'])
+    source = 'tests/test_future.py'
+    changed['official_test_files'].append(source)
+    refreshed = support_matrix.refresh_features(scope, changed, paths + [source])
+    new = [row for row in refreshed['upstream_features'] if row['id'] not in {old['id'] for old in scope['upstream_features']}]
+    assert len(new) == 1 and set(new[0]['backends'].values()) == {'unverified'}
+    assert not new[0]['test_nodes'] and not new[0]['runtime_evidence']
 
 
-def test_new_official_feature_document_is_not_silently_omitted():
+def test_configuration_api_and_documentation_do_not_create_support_rows():
     catalog, paths = inputs()
-    scope = support_matrix.refresh_features({'cases': []}, catalog, paths)
-    updated = support_matrix.refresh_features(scope, catalog, paths+['docs/advance/future_feature.md'])
-    assert any('docs/advance/future_feature.md' in row['sources'] for row in updated['upstream_features'])
-    assert updated != scope
+    before = feature_inventory.discover(catalog, paths)
+    assert feature_inventory.discover(catalog, paths + ['examples/config.yaml', 'docs/feature.md', 'library/trainer.py']) == before
+
+
+@pytest.mark.parametrize('source, expected', [
+    ('# moved elsewhere\n', False),
+    ('def helper():\n    return 1\n', False),
+    ('logger = get_logger(__name__)\n', False),
+    ('if __name__ == "__main__":\n    main()\n', True),
+    ('trainer.train()\n', True),
+])
+def test_python_script_entry_excludes_helpers_and_placeholders(tmp_path, source, expected):
+    from upstream_inventory import runnable_script
+    path = tmp_path/'example.py'
+    path.write_text(source)
+    assert runnable_script(path) is expected
+
+
+def test_shell_launcher_array_is_an_execution_entry(tmp_path):
+    from upstream_inventory import runnable_script
+    path = tmp_path/'run.sh'
+    path.write_text('LAUNCH=(python3)\nPYTHONUNBUFFERED=1 "${LAUNCH[@]}" -m verl.trainer.main_ppo\n')
+    assert runnable_script(path)
+    path.write_text('# python main.py\nMODEL=example\n')
+    assert not runnable_script(path)
 
 
 def test_refresh_preserves_reviewed_evidence_without_mutating_input():
@@ -99,7 +116,8 @@ def test_bilingual_pages_keep_official_features_after_test_details():
         for row in scope['upstream_features']:
             assert row['sources'][0] in text
             assert row['description_en' if english else 'description_zh'].replace('|','/') in text
-        assert text.index('### Adapter') < text.index('## Official capability' if english else '## 官方能力')
+        assert '### Adapter' not in text
+        assert text.index('## Official tests' if english else '## 官方测试') < text.index('## Official examples' if english else '## 官方示例')
 
 
 @pytest.mark.parametrize('english', [False, True])

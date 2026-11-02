@@ -12,8 +12,10 @@
 
 执行 `python tools/check_support.py` 后 `python tools/support_matrix.py --update` 生成唯一双语支持表；CI 检查生成表没有漂移。真实硬件证据保留原始外部报告，Git 只保留审查后的精简记录。
 
-## 两种范围
+## 官方测试与示例
 
-`scope.json.upstream_features` 从固定的算法注册、训练/rollout 入口和官方功能指南发现用户层能力；`cases` 保留本仓 adapter 与工具契约。两者分别显示在同一张支持表，不能相互借用验收状态。新发现的能力默认待验收，沿用相同的逐芯片证据门禁。
+`scope.json.upstream_features` 只列官方测试模块与有执行入口的示例/教程脚本。稳定 id 包含完整源码路径，避免同名文件混淆。原始脚本逐字节保留在快照中；`runnable_examples` 根据执行入口生成，不把 YAML、配置与声明当成可执行示例。发现入口不代表运行验收。
 
-修改固定上游后运行 `python tools/upstream_inventory.py --write-catalog`，再执行 `python tools/support_matrix.py --update`。已有证据按稳定 id 保留；删除过的入口必须显式复核。CI 拒绝漏行与过期生成页面。算法算子和完整训练流程是不同验收单元，不能合计为一个整库支持率。
+`cases` 保留维护者需要的本仓 adapter/工具契约并继续校验证据，但不在用户支持页重复展开。现有执行记录原样保留，本次整理不提升任何设备状态。
+
+运行 `python tools/upstream_inventory.py --write-catalog`，再运行 `python tools/support_matrix.py --update`。新目标默认未验证；既有证据保留，消失的目标须显式审查。CI 拒绝遗漏或过期的双语表。API 导出、算法注册等其它发现维度仅为维护元数据，不作为支持声明。
