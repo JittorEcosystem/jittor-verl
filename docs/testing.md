@@ -21,4 +21,6 @@ python tools/run_upstream_tests.py --backend torch --device cpu --suite algorith
 
 支持页将官方测试汇总为一行 **单测**。完整模块路径、逐设备状态、节点映射与限制保留在 [`scope.json` 的 `upstream_features`（`group=tests`）](../support/scope.json)，执行证据保留在 [`results.json` 的 `runtime_runs`](../support/results.json)。可用 `--node` 选择模块或参数化节点；模块内有已验收节点不代表其完整收集范围均通过。
 
-示例大项按 `examples/` 下第一级任务目录分组，例如 `examples/gdpo_trainer`；更深层的模型/设备变体仍归入该任务。完整脚本清单和逐脚本证据保留在 `scope.json.upstream_features` 的 `group=examples` 项中，公开目录链接固定到上游提交。
+示例按任务目录分组：`gdpo_trainer`、`sft/gsm8k`、`sft/multiturn`、`sft/vlm`、`tuning/lora` 分别列项。`sft`、`tuning`、`ascend_extras` 是任务集合，展开一层；任务内模型/后端子目录仍归作变体。完整脚本身份与证据保留在 `scope.json.upstream_features` 的 `group=examples` 项中，链接固定到上游提交。
+
+验收前为每个任务选择可运行的代表脚本/配置，记录脚本、模型/checkpoint 修订与规模、dtype、真实 device、数值容差和目标等级（L1–L4）；与同配置的独立原生 PyTorch 参考对拍，仅记录实测范围及相关输出/梯度/状态。无需跑完该目录所有脚本或模型变体；未选变体、现有硬件无法运行的模型（如 DeepSeek V4）保持未验证，不算失败。任务单元格标“部分”表示覆盖范围有限，不表示已验收代表配置失败，也不能外推到其它模型、脚本或芯片。纯容器教程无需模型 checkpoint：应明确注明不适用，并记录数据形状与操作范围。
