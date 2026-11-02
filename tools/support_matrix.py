@@ -105,6 +105,22 @@ def aggregate_tests(rows, device):
     return 'unverified'
 
 
+def example_groups(rows):
+    """Keep real upstream task directories; flat tutorials remain individual tasks."""
+    groups = {}
+    for row in rows:
+        source = row['sources'][0]
+        parts = source.split('/')
+        # Sphinx-gallery stores unrelated runnable tutorials in one flat directory.
+        # That packaging directory is not a user task, so do not collapse them all.
+        flat = len(parts) == 2 or parts[:2] == ['tutorials', 'sphinx_tuto']
+        target = source if flat else '/'.join(parts[:2])
+        group = groups.setdefault(target, dict(target=target, kind='blob' if flat else 'tree',
+                                               title=Path(source).stem if flat else parts[1], rows=[]))
+        group['rows'].append(row)
+    return [groups[key] for key in sorted(groups)]
+
+
 def feature_sections(scope, results, english):
     lock = json.loads((ROOT/'upstream/lock.json').read_text())
     base = lock['repository'] + '/blob/' + lock['commit'] + '/'
@@ -114,7 +130,7 @@ def feature_sections(scope, results, english):
     examples = [row for row in rows if row['group'] == 'examples']
     suffix = '.en' if english else ''
     lines = ['## ' + ('Tests and examples' if english else '测试与示例'), '',
-             ('Unit tests are aggregated into one row; each executable example follows in the same table. Source discovery is not runtime acceptance.' if english else '单测汇总为一行，具体可执行示例在同一表内逐项列出。发现入口不代表运行验收。'), '',
+             ('Unit tests are aggregated into one row; example tasks follow in the same table, grouped by their upstream task directory. Source discovery is not runtime acceptance.' if english else '单测汇总为一行，示例按上游任务目录聚合，在同一表内列出大项。发现入口不代表运行验收。'), '',
              '| ' + ('Test / example' if english else '测试 / 示例') + ' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
     cells = []
     for device in BACKENDS:
@@ -125,21 +141,21 @@ def feature_sections(scope, results, english):
             value += (' (bounded evidence in %s/%s modules)' if english else '（%s/%s 个模块有有限证据）') % (covered, len(tests))
         cells.append(value)
     lines.append('| [' + ('Unit tests' if english else '单测') + '](testing' + suffix + '.md) | ' + ' | '.join(cells) + ' |')
-    for row in examples:
-        source = row['sources'][0]
-        title = '[' + source + '](' + base + source + ')'
-        if '/experimental/' in source:
-            title += ' (' + ('experimental' if english else '实验性') + ')'
-        if row.get('limitations'):
-            title += '<br>' + row['limitations'].replace('|','/').replace('\n',' ')
+    for group in example_groups(examples):
+        title = '[' + group['title'] + '](' + lock['repository'] + '/' + group['kind'] + '/' + lock['commit'] + '/' + group['target'] + ')'
+        limits = sorted({row['limitations'] for row in group['rows'] if row.get('limitations')})
+        if limits:
+            title += '<br>' + '; '.join(limits).replace('|','/').replace('\n',' ')
         cells = []
         for device in BACKENDS:
-            status = row['backends'][device]
+            status = aggregate_tests(group['rows'], device)
             value = status if english else labels[status]
-            if status in ('supported','partial'):
-                value += ' (' + results['runtime_runs'][row['runtime_evidence'][device]]['hardware'] + ')'
+            if status == 'partial':
+                covered = sum(row['backends'][device] in ('supported', 'partial') for row in group['rows'])
+                value += (' (bounded evidence in %s/%s scripts)' if english else '（%s/%s 个脚本有有限证据）') % (covered, len(group['rows']))
             cells.append(value.replace('|','/'))
         lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
+    lines += ['', ('Example task rows link to pinned upstream directories. Flat tutorials without separate task directories remain individual topics. Script identities, evidence and limitations remain in the [testing records](testing.en.md). A passing variant does not accept every script, model or hardware combination in the task.' if english else '示例任务行链接到固定版本的上游目录。没有独立任务目录的平铺教程保留为各自主题。脚本身份、证据与限制保留在[测试记录](testing.md)中；某个变体通过不代表该任务下全部脚本、模型或硬件组合通过。'), '']
     lines += ['', ('Unit-test evidence remains bounded by its recorded nodes and hardware. Any accepted subset is partial here, even when every module has some evidence; a full-suite pass requires complete collection and execution evidence. Module/node mappings and limitations are linked from the testing guide. Host tests and native PyTorch runs never promote this row.' if english else '单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。'), '']
     return lines
 

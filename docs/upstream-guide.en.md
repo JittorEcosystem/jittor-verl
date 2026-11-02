@@ -22,4 +22,4 @@ python tools/upstream_inventory.py --write-catalog
 
 Minimal API example: [examples/minimal.py](../examples/minimal.py). Run `python examples/minimal.py` inside the dedicated deployed frontend environment. This attempts real execution and is not a host CI acceptance result.
 
-The [support page](support.en.md) places a single aggregated Unit tests row first, followed by executable examples in the same table. YAML configurations, API declarations and ordinary documentation remain reference material, not separate acceptance targets. Script discovery checks entry points only; dependencies and actual runtime behavior still require validation.
+The [support page](support.en.md) places a single aggregated Unit tests row first, followed by example task directories in the same table; flat tutorials retain individual topics. YAML configurations, API declarations and ordinary documentation remain reference material, not separate acceptance targets. Script discovery checks entry points only; dependencies and actual runtime behavior still require validation.

@@ -20,3 +20,5 @@ python tools/run_upstream_tests.py --backend torch --device cpu --suite algorith
 当前 9 项仍因独立 oracle bootstrap 缺失而跳过，设置 `JITTOR_VERL_ORACLE_BOOTSTRAP` 指向经过审查的外部 bootstrap 才能补验；不能删除 skip 或算作通过。TensorDict CUDA 重建测试以 `--runtime` 显式启用。CPU/CUDA 执行器已提供，但未运行；ROCm/Ascend 仅列待验收，不提供伪装 CUDA 的执行入口。
 
 支持页将官方测试汇总为一行 **单测**。完整模块路径、逐设备状态、节点映射与限制保留在 [`scope.json` 的 `upstream_features`（`group=tests`）](../support/scope.json)，执行证据保留在 [`results.json` 的 `runtime_runs`](../support/results.json)。可用 `--node` 选择模块或参数化节点；模块内有已验收节点不代表其完整收集范围均通过。
+
+示例大项按 `examples/` 下第一级任务目录分组，例如 `examples/gdpo_trainer`；更深层的模型/设备变体仍归入该任务。完整脚本清单和逐脚本证据保留在 `scope.json.upstream_features` 的 `group=examples` 项中，公开目录链接固定到上游提交。

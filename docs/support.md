@@ -8,7 +8,7 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：313 通过、9 跳过；不代表张量或设备执行。
+本仓主机契约测试：315 通过、9 跳过；不代表张量或设备执行。
 
 ## 验收标准
 
@@ -27,137 +27,38 @@
 
 ## 测试与示例
 
-单测汇总为一行，具体可执行示例在同一表内逐项列出。发现入口不代表运行验收。
+单测汇总为一行，示例按上游任务目录聚合，在同一表内列出大项。发现入口不代表运行验收。
 
 | 测试 / 示例 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
 | [单测](testing.md) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_glm5_2_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_glm5_2_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_qwen3_235b_256k_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_235b_256k_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_qwen3_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_qwen3_5_122b_a10b_32k_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_5_122b_a10b_32k_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/grpo_trainer/run_qwen3_next_80b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer/run_qwen3_next_80b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer/run_qwen3_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ascend_extras/ppo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/cispo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/aime2024_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/aime2024_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/dapo_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/dapo_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/full_hh_rlhf.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/full_hh_rlhf.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/geo3k.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/geo3k.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/geo3k_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/geo3k_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/gsm8k.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/gsm8k_multiturn_sft.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_multiturn_sft.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/gsm8k_multiturn_w_tool.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_multiturn_w_tool.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/gsm8k_tool_agent_loop.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/gsm8k_tool_agent_loop.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/hellaswag.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/hellaswag.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/math_dataset.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/math_dataset.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/multiturn.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/multiturn.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/openr1mm.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/openr1mm.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/pokemon.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/pokemon.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/preprocess_search_r1_dataset.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/preprocess_search_r1_dataset.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/data_preprocess/tinyllava_video_r1.py](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess/tinyllava_video_r1.py) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/dppo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gdpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gdpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/generation/run_deepseek_llm_7b.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/generation/run_deepseek_llm_7b.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gmpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gmpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gpg_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gpg_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_deepseek_v3_671b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v3_671b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_deepseek_v4_flash_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v4_flash_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_deepseek_v4_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_deepseek_v4_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_glm4_1v_9b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_glm4_1v_9b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_gpt_oss_20b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_gpt_oss_20b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_gpt_oss_20b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_gpt_oss_20b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_hy_v3_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_hy_v3_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_kimi_k2_6_glm5_1_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_kimi_k2_6_glm5_1_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_minicpm_o_2_6_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_minicpm_o_2_6_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_mistral_nemo_12b_skyworkrm_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_mistral_nemo_12b_skyworkrm_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_moonlight_16b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_moonlight_16b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_nemotron_nano_v3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_nemotron_nano_v3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen2-7b_math_megatron_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2-7b_math_megatron_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen2_5_32b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_32b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen2_5_vl_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_vl_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen2_5_vl_7b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen2_5_vl_7b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_235b_a22b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_235b_a22b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_30b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_30b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_4b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_4b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5-122b-a10b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5-122b-a10b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_122b_a10b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_122b_a10b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_27b_fsdp_turbo.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_27b_fsdp_turbo.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_2b_openr1_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_2b_openr1_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_2b_video_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_2b_video_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_35b_a3b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_a3b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_35b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_35b_fsdp_turbo.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_fsdp_turbo.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_35b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_35b_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_35b_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_5_397b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_5_397b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_next_80b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_next_80b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_235b_a22b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_235b_a22b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_30b_moe_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_30b_moe_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_qwen3_vl_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_qwen3_vl_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/grpo_trainer/run_seed_oss_36b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer/run_seed_oss_36b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gspo_trainer/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/gspo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/mtp_trainer/run_mimo_7b_mtp_fully_async_megatron_multinode.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_fully_async_megatron_multinode.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/mtp_trainer/run_mimo_7b_mtp_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/mtp_trainer/run_mimo_7b_mtp_rl_vllm_sgl_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer/run_mimo_7b_mtp_rl_vllm_sgl_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_0.6b_opd_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_0.6b_opd_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_5_4b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_5_4b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_8b_mopd_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/on_policy_distillation_trainer/run_qwen3_vl_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer/run_qwen3_vl_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/otb_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/otb_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ppo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/ppo_trainer/run_qwen3_8b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer/run_qwen3_8b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/prefix_grouper/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/prefix_grouper/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/profile/run_qwen2_5_7b_torch_profile.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen2_5_7b_torch_profile.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/profile/run_qwen2_5_vl_7b_torch_memory.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen2_5_vl_7b_torch_memory.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/profile/run_qwen3_8b_npu_profile_discrete.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen3_8b_npu_profile_discrete.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/profile/run_qwen3_8b_npu_profile_e2e.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile/run_qwen3_8b_npu_profile_e2e.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/remax_trainer/run_qwen2.5_math_7b_sync_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer/run_qwen2.5_math_7b_sync_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/remax_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/rloo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rloo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/rollout_correction/run_qwen2_5_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction/run_qwen2_5_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/rollout_correction/run_qwen2_5_7b_fsdp_multi_rs.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction/run_qwen2_5_7b_fsdp_multi_rs.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/router_replay/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/router_replay/run_qwen3_5_35b_a3b_veomni.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay/run_qwen3_5_35b_a3b_veomni.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sapo_trainer/run_qwen3_30b_a3b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer/run_qwen3_30b_a3b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sapo_trainer/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_deepseek_coder_6_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_deepseek_coder_6_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_deepseek_v4_megatron_lite.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_deepseek_v4_megatron_lite.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_gemma_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_gemma_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_gemma_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_gemma_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_nemotron_nano_v3_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_nemotron_nano_v3_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen2_5_0_5b_automodel.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen2_5_0_5b_automodel.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen3_30b_automodel.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_30b_automodel.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen3_5_397b_a17b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_5_397b_a17b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_qwen_megatron_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_qwen_megatron_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/gsm8k/run_seed_oss_36b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k/run_seed_oss_36b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/sft/vlm/run_qwen3_vl_2b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/vlm/run_qwen3_vl_2b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/lora/run_qwen2_5_vl_7b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen2_5_vl_7b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/lora/run_qwen3_30b_a3b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_30b_a3b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/lora/run_qwen3_8b_from_adapter_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_from_adapter_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/lora/run_qwen3_8b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/lora/run_qwen3_8b_merge_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora/run_qwen3_8b_merge_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/scaling/run_qwen2_5_32b_megatron.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling/run_qwen2_5_32b_megatron.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [examples/tuning/scaling/run_qwen2_5_72b_fsdp.sh](https://github.com/verl-project/verl/blob/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling/run_qwen2_5_72b_fsdp.sh) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [ascend_extras](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [cispo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [data_preprocess](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [dppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [gdpo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gdpo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [generation](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/generation) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [gmpo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gmpo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [gpg_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gpg_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [grpo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [gspo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [mtp_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/mtp_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [on_policy_distillation_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/on_policy_distillation_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [otb_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/otb_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [ppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [prefix_grouper](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/prefix_grouper) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [profile](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/profile) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [reinforce_plus_plus_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/reinforce_plus_plus_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [remax_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/remax_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [rloo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rloo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [rollout_correction](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [router_replay](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [sapo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [sft](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tuning](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning) | 未验证 | 未验证 | 未验证 | 未验证 |
+
+示例任务行链接到固定版本的上游目录。没有独立任务目录的平铺教程保留为各自主题。脚本身份、证据与限制保留在[测试记录](testing.md)中；某个变体通过不代表该任务下全部脚本、模型或硬件组合通过。
+
 
 单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。
 

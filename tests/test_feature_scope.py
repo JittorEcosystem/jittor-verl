@@ -114,8 +114,8 @@ def test_bilingual_pages_keep_official_features_after_test_details():
     for english in (False, True):
         text = support_matrix.render(scope, results, english)
         for row in (item for item in scope['upstream_features'] if item['group'] == 'examples'):
-            assert row['sources'][0] in text
-            assert row['description_en' if english else 'description_zh'].replace('|','/') in text
+            assert support_matrix.example_groups([row])[0]['target'] in text
+            assert support_matrix.example_groups([row])[0]['title'] in text
         assert '### Adapter' not in text
         assert '| [Unit tests](testing.en.md)' in text if english else '| [单测](testing.md)' in text
         assert '## Official tests' not in text and '## 官方测试' not in text
@@ -158,9 +158,43 @@ def test_unit_tests_and_examples_share_one_table_without_module_rows():
     for english in (False, True):
         lines = support_matrix.feature_sections(scope, results, english)
         table = [line for line in lines if line.startswith('| ')]
-        assert len(table) == len(examples) + 2  # header plus aggregate plus examples
+        assert len(table) == len(support_matrix.example_groups(examples)) + 2  # header plus aggregate plus examples
         assert ('[Unit tests](testing.en.md)' if english else '[单测](testing.md)') in table[1]
         assert all(row['sources'][0] not in '\n'.join(lines) for row in tests)
-        assert all(row['sources'][0] in '\n'.join(lines) for row in examples)
+        assert all(group['target'] in '\n'.join(lines) for group in support_matrix.example_groups(examples))
         assert all(word not in table[1] for word in ('supported', '已验收'))
     assert scope == before
+
+
+
+def test_example_task_grouping_retains_variants_and_flat_topics():
+    rows = [dict(sources=[source]) for source in (
+        'examples/gdpo_trainer/run_a.sh',
+        'examples/gdpo_trainer/cuda/run_b.sh',
+        'examples/grpo_trainer/run_a.sh',
+        'tutorials/sphinx_tuto/tensordict_memory.py',
+        'tutorials/sphinx_tuto/tensordict_keys.py',
+        'examples/standalone.py',
+    )]
+    before = copy.deepcopy(rows)
+    groups = support_matrix.example_groups(rows)
+    grouped = {group['target']: group for group in groups}
+    assert len(groups) == 5
+    assert len(grouped['examples/gdpo_trainer']['rows']) == 2
+    assert grouped['examples/gdpo_trainer']['kind'] == 'tree'
+    assert grouped['tutorials/sphinx_tuto/tensordict_memory.py']['kind'] == 'blob'
+    assert grouped['examples/standalone.py']['title'] == 'standalone'
+    assert rows == before
+
+
+def test_grouped_example_uses_partial_for_bounded_variant_evidence():
+    scope = json.loads((ROOT/'support/scope.json').read_text())
+    results = json.loads((ROOT/'support/results.json').read_text())
+    row = next(row for row in scope['upstream_features'] if row['group'] == 'examples')
+    row['backends']['cuda'] = 'supported'
+    target = support_matrix.example_groups([row])[0]['target']
+    for english in (False, True):
+        lines = support_matrix.feature_sections(scope, results, english)
+        line = next(line for line in lines if line.startswith('| [') and target + ')' in line)
+        assert ('partial' if english else '部分') in line
+        assert ('supported' if english else '已验收') not in line

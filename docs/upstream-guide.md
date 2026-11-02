@@ -22,4 +22,4 @@ python tools/upstream_inventory.py --write-catalog
 
 最小接入例子：[examples/minimal.py](../examples/minimal.py)。在已部署 frontend 的专用环境中执行 `python examples/minimal.py`；这同样属于待验收的真实执行，不是 host CI。
 
-[支持页](support.md) 在同一表内先列汇总的“单测”一行，再列具有执行入口的示例。YAML 配置、API 声明和普通文档保留为参考资料，不单列为验收目标。脚本发现只检查入口，依赖和实际执行行为仍需验证。
+[支持页](support.md) 在同一表内先列汇总的“单测”一行，再列示例任务目录；平铺教程保留各自主题。YAML 配置、API 声明和普通文档保留为参考资料，不单列为验收目标。脚本发现只检查入口，依赖和实际执行行为仍需验证。

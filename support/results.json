@@ -4,12 +4,12 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 313,
+  "passed": 315,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "4baa625b167bcdaad8fd9970dcebc6048ef447dcacea43719d2d6f9482601d2f",
+  "raw_log_sha256": "e6db90cdb9eda96257baccf18333d322349f8b9b185d3637da46bafa58138e06",
   "runtime_source_sha256": {
     "jittor_verl/fsdp2_resident_reference.py": "526704c34097a6f0c6ff48234aca0624ce16705440baa72b95e5cbb31469387d",
     "jittor_verl/hf_async_rollout.py": "dc23d0088884393fb4217fe164c59ead6a8992a9b985c04002a58083ec39cd6f",
@@ -30,7 +30,7 @@
   },
   "validation_scope": "Host adapter fixture contracts and workflow checks only; no official tensor or benchmark execution. Committed repository inputs verified in an isolated copy; unrelated uncommitted files excluded.",
   "workflow_tool_sha256": {
-    "tests/test_feature_scope.py": "6e4ea052d283bf4b05d8fc1e2712836c75277b0d9501507c84ac271ec3b081ac",
+    "tests/test_feature_scope.py": "e99aebd54b4c67047ebe2fe6cf5693a73e58f6a3367ac28f350f1a1adcf7f4a0",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tools/benchmark.py": "b5aec7711ea501dd6355b4eea6dc3ae4caf311b5c67a3092ada03002ae5001bb",
@@ -40,7 +40,7 @@
     "tools/run_host_tests.py": "aed9822092f5b62fc973328e7caed90b615399d39d7de033a8ef48a4c4b34175",
     "tools/run_upstream_tests.py": "e047c1cfe439bbb2e6102dd790fbc55ea06c083ddafcc4483d2943f9dcd7c8c2",
     "tools/runtime_context.py": "8768f409492d0836e6ec678f96008967930ad63f2f590dcd3719094b2eb63622",
-    "tools/support_matrix.py": "65c9d52a9652944af7fabe4d2b45e34cbb8521ea3110d8409f9502b9b2985c54",
+    "tools/support_matrix.py": "b377fb3a0f6bc466ca877516dde978cc447d57b5b9b624ca5b07e145091a687a",
     "tools/upstream_inventory.py": "054eb7a82ebe79c10a7711dc77378691dc1ae48f34c607ec865932a03d3f9b08",
     "tools/acceptance_text.py": "63ddf602ba575337eca466c71859c840c7f29f1d8f8bdc84fd546d52e64af333",
     "tests/test_acceptance_text.py": "81462b0f491ccf9c88279101c7eac774ab3995a9dd26d5f4d428bb58071a7a01"
