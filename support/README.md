@@ -23,3 +23,13 @@
 公开表将 `group=tests` 聚合为“单测”一行，逐模块状态与证据仍保留在记录中；示例在同一表内按上游任务目录聚合，平铺教程保留各自主题。已验收子集汇总为“部分”，不能推导整套单测已支持，host 或仅原生 PyTorch 成功不计入。
 
 执行前选定代表配置，任务验收不要求跑完目录所有脚本。在现有审查证据及限制中写明脚本、checkpoint/规模（或明确不适用）、dtype、device、容差和目标等级。未选或硬件不可运行的变体保持未验证，不算失败；“部分”描述任务覆盖边界，不表示已验收代表配置失败。
+
+<a id="validation-template"></a>
+
+## 支持与验证模板
+
+`docs/support*.md` 与 `docs/validation*.md` 由 `scope.json`、`results.json`、`tasks.json` 一起生成：运行 `python tools/support_matrix.py --update`。禁止手改生成页或另建日期报告。任务名称只维护在 `tasks.json`，按源码任务标识保留稳定锚点，中英文同步。检查模式拒绝过期页面，现有 CI 已执行不带 `--update` 的命令。
+
+支持页只保留简短说明、文档链接和一张矩阵，芯片状态链接到验证页固定任务章节。验证页固定使用“设备 / 选定范围 / 结果 / 证据 / 未覆盖范围”列和可读执行摘要。JSON、日志哈希属于维护输入，不作为面向用户的证据展示。
+
+可选代表配置计划保存在现有范围行的 `selection.<device>`：填写 `reason`、`target_level`（Host 或 L1–L4）、`command`、`reference_command`；用可选 `model`、`input`、`dtype`、`atol`、`rtol` 字段记录模型/checkpoint、输入、精度和容差。计划不是执行；失败运行也保留 `runtime_evidence.<device>` 引用，阻塞/失败/不适用须写清 `limitations`。supported/partial 仍通过原有数值、源码与设备证据门禁；已验收子集只汇总为部分验证，单个负面记录不能把整个任务判为不支持，没有执行证据不能制造部分验证。

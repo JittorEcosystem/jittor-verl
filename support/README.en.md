@@ -23,3 +23,13 @@ Run `python tools/upstream_inventory.py --write-catalog`, then `python tools/sup
 The public table aggregates `group=tests` into one Unit tests row; per-module status/evidence stays in this record. Examples are aggregated by upstream task directory in the same table; flat tutorials retain individual topics. Accepted subsets aggregate to partial, never whole-suite supported, and host/oracle-only successes do not count.
 
 Choose representative configurations before execution; task acceptance does not require every directory script. Record the script, checkpoint/size (or explicit non-applicability), dtype, device, tolerances and target level in the existing reviewed evidence and limitations. Unselected or hardware-unavailable variants stay unverified rather than failed. Partial describes the task coverage boundary, not failure of an accepted representative configuration.
+
+<a id="validation-template"></a>
+
+## Support and validation template
+
+`docs/support*.md` and `docs/validation*.md` are generated together from `scope.json`, `results.json` and `tasks.json` by `python tools/support_matrix.py --update`. Do not hand-edit these pages or create dated reports. Keep task names in `tasks.json`, stable source-based task anchors, and Chinese/English pages paired. The check mode rejects stale generated content; CI already runs this command without `--update`.
+
+The support page contains a short explanation, documentation links and one matrix. Each device status links to the task's fixed validation heading. Validation records use Device / Selected scope / Result / Evidence / Not covered columns and readable execution summaries. Raw JSON and log hashes remain maintenance inputs, not the user-facing evidence view.
+
+For an optional representative plan, add `selection.<device>` to the existing scope row with `reason`, `target_level` (Host or L1–L4), `command` and `reference_command`; record model/checkpoint, input, dtype and tolerances in the optional `model`, `input`, `dtype`, `atol`, `rtol` fields. Plans are not executions. Preserve `runtime_evidence.<device>` links even for failed runs, and explain blocked/failed/not-applicable states in `limitations`. Existing numerical/source/device gates still control supported/partial claims. Any accepted subset aggregates to partially verified; a lone negative record never makes the whole task unsupported. No execution evidence means no fabricated partial status.

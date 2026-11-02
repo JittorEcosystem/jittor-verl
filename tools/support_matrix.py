@@ -62,11 +62,11 @@ def validate(scope, results, compatibility):
         if set(case['backends']) != set(BACKENDS):
             raise ValueError('All four hardware families required')
         for device, status in case['backends'].items():
-            if status not in ('unverified','supported','partial','unsupported','not_applicable'):
+            if status not in ('unverified','supported','partial','unsupported','not_applicable','blocked','failed','planned'):
                 raise ValueError('Unknown support status')
             if status in ('supported','partial'):
                 validate_claim(case, device, results, compatibility)
-            if status in ('unsupported','not_applicable','partial') and not case.get('limitations'):
+            if status in ('unsupported','not_applicable','partial','blocked','failed') and not case.get('limitations'):
                 raise ValueError('Qualified support status requires a documented limitation')
 
 def refresh_features(scope, catalog, paths):
@@ -93,18 +93,6 @@ def refresh_features(scope, catalog, paths):
     return result
 
 
-def aggregate_tests(rows, device):
-    """Module evidence is bounded by recorded nodes, never a full-suite pass."""
-    statuses = [row['backends'][device] for row in rows]
-    if any(status in ('supported', 'partial') for status in statuses):
-        return 'partial'
-    if statuses and all(status == 'not_applicable' for status in statuses):
-        return 'not_applicable'
-    if statuses and all(status == 'unsupported' for status in statuses):
-        return 'unsupported'
-    return 'unverified'
-
-
 def example_groups(rows):
     """Keep real upstream task directories; flat tutorials remain individual tasks."""
     groups = {}
@@ -123,57 +111,28 @@ def example_groups(rows):
     return [groups[key] for key in sorted(groups)]
 
 
-def feature_sections(scope, results, english):
+def tasks(scope):
+    from validation_report import make_tasks
     lock = json.loads((ROOT/'upstream/lock.json').read_text())
-    base = lock['repository'] + '/blob/' + lock['commit'] + '/'
-    labels = {'unverified':'未验证','supported':'已验收','partial':'部分','unsupported':'不支持','not_applicable':'不适用'}
-    rows = scope.get('upstream_features', [])
-    tests = [row for row in rows if row['group'] == 'tests']
-    examples = [row for row in rows if row['group'] == 'examples']
-    suffix = '.en' if english else ''
-    lines = ['## ' + ('Tests and examples' if english else '测试与示例'), '',
-             ('Unit tests are aggregated into one row; example tasks follow in the same table, grouped by their upstream task directory. Source discovery is not runtime acceptance.' if english else '单测汇总为一行，示例按上游任务目录聚合，在同一表内列出大项。发现入口不代表运行验收。'), '',
-             '| ' + ('Test / example' if english else '测试 / 示例') + ' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
-    cells = []
-    for device in BACKENDS:
-        status = aggregate_tests(tests, device)
-        value = status if english else labels[status]
-        if status == 'partial':
-            covered = sum(row['backends'][device] in ('supported', 'partial') for row in tests)
-            value += (' (bounded evidence in %s/%s modules)' if english else '（%s/%s 个模块有有限证据）') % (covered, len(tests))
-        cells.append(value)
-    lines.append('| [' + ('Unit tests' if english else '单测') + '](testing' + suffix + '.md) | ' + ' | '.join(cells) + ' |')
-    for group in example_groups(examples):
-        title = '[' + group['title'] + '](' + lock['repository'] + '/' + group['kind'] + '/' + lock['commit'] + '/' + group['target'] + ')'
-        limits = sorted({row['limitations'] for row in group['rows'] if row.get('limitations')})
-        if limits:
-            title += '<br>' + '; '.join(limits).replace('|','/').replace('\n',' ')
-        cells = []
-        for device in BACKENDS:
-            status = aggregate_tests(group['rows'], device)
-            value = status if english else labels[status]
-            if status == 'partial':
-                value += (' (recorded configurations only)' if english else '（仅记录的配置范围）')
-            cells.append(value.replace('|','/'))
-        lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
-    lines += ['', ('Example task rows link to pinned upstream directories. Flat tutorials without separate task directories remain individual topics. Script identities, evidence and limitations remain in the [testing records](testing.en.md). A passing variant does not accept every script, model or hardware combination in the task.' if english else '示例任务行链接到固定版本的上游目录。没有独立任务目录的平铺教程保留为各自主题。脚本身份、证据与限制保留在[测试记录](testing.md)中；某个变体通过不代表该任务下全部脚本、模型或硬件组合通过。'), '']
-    lines += [('For each task, select a runnable representative configuration before testing and record its script, checkpoint/model size, dtype, device, tolerances and target acceptance level. Compare Jittor with an independent native reference under the same configuration. Acceptance does not require every script in the directory. Unselected variants or hardware-unavailable large models remain unverified, not failed; partial describes limited coverage, not failure of an accepted representative configuration.' if english else '每个任务先选择可运行的代表配置，记录脚本、checkpoint/模型规模、dtype、device、容差与目标验收等级，再与同配置的独立原生参考对拍。验收不要求跑完目录内所有脚本；未选变体或硬件无法运行的大模型保持未验证，不算失败。“部分”表示覆盖范围有限，不表示已验收的代表配置失败。'), '']
-    lines += ['', ('Unit-test evidence remains bounded by its recorded nodes and hardware. Any accepted subset is partial here, even when every module has some evidence; a full-suite pass requires complete collection and execution evidence. Module/node mappings and limitations are linked from the testing guide. Host tests and native PyTorch runs never promote this row.' if english else '单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。'), '']
-    return lines
+    names = json.loads((ROOT/'support/tasks.json').read_text())
+    return make_tasks(scope, lock, names, example_groups)
+
+
+def feature_sections(scope, results, english):
+    from validation_report import render_support
+    return render_support(tasks(scope), results, english).splitlines()
 
 
 def render(scope, results, english):
-    from acceptance_text import current_tests, acceptance
-    lines = ['# ' + ('Feature and hardware support' if english else '功能与芯片支持'), '',
-             '[中文](support.md) · [English](support.en.md)', '',
-             *current_tests(results, english),
-             (("Local host contracts: %s passed, %s skipped; no tensor/device execution." if english else "本仓主机契约测试：%s 通过、%s 跳过；不代表张量或设备执行。") % (results['passed'], results['skipped'])), '',
-             *acceptance(english, tensor_container=False),
-             *feature_sections(scope, results, english)]
-    suffix = '.en' if english else ''
-    lines += [('Local adapter/tool contracts and evidence schemas belong in the [maintenance record](../support/README.en.md). They do not grant support to official tests or examples.' if english else '本仓 adapter/工具契约与证据字段保留在[维护记录](../support/README.md)，不据此提升官方测试或示例的支持状态。'), '',
-              f'[Testing / 测试](testing{suffix}.md) · [Official guides / 官方教程](upstream-guide{suffix}.md) · [Benchmarks / 测速](benchmarks{suffix}.md)', '']
-    return '\n'.join(lines)
+    from validation_report import render_support
+    return render_support(tasks(scope), results, english)
+
+
+def render_validation(scope, results, english):
+    from validation_report import render
+    lock = json.loads((ROOT/'upstream/lock.json').read_text())
+    return render(tasks(scope), results, lock, english)
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--update',action='store_true');a=p.parse_args()
@@ -193,5 +152,8 @@ def main():
         path=ROOT/'docs'/('support.en.md' if english else 'support.md');text=render(scope,results,english)
         if a.update:path.write_text(text)
         elif path.read_text()!=text:raise ValueError('Stale support matrix; run --update')
+        path=ROOT/'docs'/('validation.en.md' if english else 'validation.md');text=render_validation(scope,results,english)
+        if a.update:path.write_text(text)
+        elif not path.exists() or path.read_text()!=text:raise ValueError('Stale validation records; run --update')
     print('Validated support evidence and bilingual matrix')
 if __name__=='__main__':main()

@@ -10,3 +10,5 @@
 - [Development and maintenance](development.en.md)
 
 Maintainer reference: [source ownership and licenses](sources.en.md).
+
+- [Validation records](validation.en.md)

@@ -9,16 +9,18 @@ from support_matrix import render
 from acceptance_text import current_tests
 
 
-def test_acceptance_order_and_depth():
+def test_acceptance_rules_live_in_testing_not_the_support_table():
     scope = json.loads((ROOT/'support/scope.json').read_text())
     results = json.loads((ROOT/'support/results.json').read_text())
     for english in (False, True):
         text = render(scope, results, english)
-        headings = ('Unit tests and current acceptance', 'Acceptance criteria', 'Tests and examples') if english else ('单测与当前验收', '验收标准', '测试与示例')
-        assert text.index('## '+headings[0]) < text.index('## '+headings[1]) < text.index('## '+headings[2])
+        suffix = '.en' if english else ''
+        rules = (ROOT/('docs/testing'+suffix+'.md')).read_text()
+        assert '#acceptance-criteria' in text
+        assert 'atol/rtol' not in text and '## ' not in text
         for token in ('L1', 'L2', 'L3', 'L4', 'atol/rtol', 'NaN/Inf', 'fallback', 'checkpoint'):
-            assert token in text
-        assert ('not automatically L2 or L3' if english else '不自动授予 L2/L3') in text
+            assert token in rules
+        assert ('not automatically L2 or L3' if english else '不自动授予 L2/L3') in rules
 
 
 def test_execution_summary_excludes_skip_and_oracle():

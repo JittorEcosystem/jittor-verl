@@ -7,3 +7,5 @@
 - Use installed jittor-compat or explicit JITTOR_COMPAT_SOURCE; never infer a sibling checkout.
 - Run host tests and wheel/sdist checks. Exclude real device tests unless explicitly configured.
 - Keep raw logs, caches, models and artifacts outside the repository. Stage task files only.
+
+- Support/validation template: read `support/README.md#validation-template`. Generate `docs/support*.md` and `docs/validation*.md` together with `tools/support_matrix.py`; do not hand-edit generated states or create dated reports. Names belong in `support/tasks.json`, evidence in scope/results. Preserve stable task anchors, bilingual pages and negative evidence. Run generation and host regression checks.

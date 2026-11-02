@@ -10,3 +10,5 @@
 - [开发与维护](development.md)
 
 维护者参考：[源码与许可证](sources.md)。
+
+- [验证记录](validation.md)

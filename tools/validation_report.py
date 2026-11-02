@@ -1,0 +1,217 @@
+"""Render task-level support and a stable evidence ledger from the same records."""
+import re
+from collections import Counter
+
+DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
+DEVICE_LABELS = ('CPU', 'NVIDIA / CUDA', 'AMD / ROCm', 'Ascend')
+
+
+def anchor(value):
+    return re.sub(r'[^a-z0-9]+', '-', value.lower()).strip('-')
+
+
+def inline(value, empty='—'):
+    if value is None or value == '' or value == []:
+        return empty
+    if isinstance(value, (list, tuple)):
+        value = ', '.join(str(item) for item in value)
+    if isinstance(value, dict):
+        value = '; '.join(str(key) + ': ' + str(item) for key, item in value.items())
+    return str(value).replace('|', '/').replace('\n', ' ').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def make_tasks(scope, lock, names, group_examples):
+    rows = scope.get('upstream_features', [])
+    groups = group_examples([row for row in rows if row['group'] == 'examples'])
+    if set(names) != {group['target'] for group in groups}:
+        raise ValueError('Task names must exactly cover example targets')
+    tasks = [dict(id='unit-tests', title={'zh':'单测', 'en':'Unit tests'}, url=None,
+                  cases=[row for row in rows if row['group'] == 'tests'] +
+                  [row for row in scope.get('cases', []) if row.get('test_nodes')])]
+    for group in groups:
+        title = names[group['target']]
+        if (not isinstance(title, dict) or set(title) != {'zh', 'en'}
+                or any(not isinstance(v, str) or not v.strip() or len(v) > 80
+                       or any(c in v for c in '\n|[]<>_/') for v in title.values())):
+            raise ValueError('Task names require readable plain Chinese and English titles')
+        tasks.append(dict(id=group['target'], title=title, cases=group['rows'],
+                          url=lock['repository']+'/'+group['kind']+'/'+lock['commit']+'/'+group['target']))
+    ids = [anchor(task['id']) for task in tasks]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Validation task anchors collide')
+    return tasks
+
+
+def plan(case, device):
+    return case.get('selection', {}).get(device, {})
+
+
+def registered(case, device):
+    return (case['backends'][device] != 'unverified' or plan(case, device)
+            or case.get('runtime_evidence', {}).get(device))
+
+
+def validate_records(tasks, results):
+    for task in tasks:
+        for case in task['cases']:
+            for device in DEVICES:
+                selection = plan(case, device)
+                if selection:
+                    required = ('reason', 'target_level', 'command', 'reference_command')
+                    if not isinstance(selection, dict) or any(not isinstance(selection.get(k), str) or not selection[k].strip() for k in required):
+                        raise ValueError('Selection requires reason, target_level and both commands')
+                    if selection['target_level'] not in ('Host', 'L1', 'L2', 'L3', 'L4'):
+                        raise ValueError('Unknown target acceptance level')
+                state = case['backends'][device]
+                if state == 'planned' and not selection:
+                    raise ValueError('Planned state requires a representative selection')
+                run_id = case.get('runtime_evidence', {}).get(device)
+                if run_id:
+                    run = results.get('runtime_runs', {}).get(run_id)
+                    if not run or run.get('backend') != 'jittor' or run.get('device') != device:
+                        raise ValueError('Missing or mismatched candidate execution evidence')
+                if state in ('blocked', 'failed', 'unsupported', 'not_applicable') and not case.get('limitations'):
+                    raise ValueError('Qualified state requires a limitation or reason')
+
+
+def has_pass(case, device, results):
+    """A recorded label alone, host fixtures and native-reference runs cannot pass."""
+    if case['backends'][device] not in ('supported', 'partial'):
+        return False
+    run = results.get('runtime_runs', {}).get(case.get('runtime_evidence', {}).get(device), {})
+    nodes = case.get('test_nodes', [])
+    if (run.get('backend') != 'jittor' or run.get('kind') != 'official-tests'
+            or run.get('device') != device or run.get('exit_code') != 0
+            or run.get('collection_errors') or not nodes
+            or not set(nodes) <= set(run.get('collected', []))):
+        return False
+    for node in nodes:
+        phases = [report for report in run.get('reports', []) if report.get('nodeid') == node]
+        if {report.get('when') for report in phases} != {'setup', 'call', 'teardown'}:
+            return False
+        if any(report.get('outcome') != 'passed' or report.get('wasxfail') for report in phases):
+            return False
+    return True
+
+
+def status(cases, device, results):
+    if any(has_pass(case, device, results) for case in cases):
+        return 'partial'
+    states = {case['backends'][device] for case in cases}
+    if len(states) == 1 and next(iter(states)) in ('blocked', 'failed', 'not_applicable', 'planned'):
+        return next(iter(states))
+    return 'unverified'
+
+
+def label(state, english):
+    return ({'supported':'Partially verified', 'partial':'Partially verified', 'unverified':'Unverified',
+             'planned':'Planned', 'blocked':'Blocked', 'failed':'Failed run', 'unsupported':'Unsupported',
+             'not_applicable':'Not applicable'} if english else
+            {'supported':'部分验证', 'partial':'部分验证', 'unverified':'未验证', 'planned':'已计划',
+             'blocked':'阻塞', 'failed':'运行失败', 'unsupported':'未支持', 'not_applicable':'不适用'})[state]
+
+
+def cell(task, device, results, english):
+    suffix = '.en' if english else ''
+    state = status(task['cases'], device, results)
+    return '['+label(state, english)+'](validation'+suffix+'.md#'+anchor(task['id'])+')'
+
+
+def render_support(tasks, results, english):
+    suffix = '.en' if english else ''
+    lines = ['# '+('Feature and hardware support' if english else '功能与芯片支持'), '',
+             '[中文](support.md) · [English](support.en.md)', '',
+             ('Partially verified covers recorded configurations only; unverified means evidence is insufficient. Click a device status for details. Choose representative examples; running every script is not required.' if english else '部分验证仅覆盖已记录配置；未验证表示暂无充分证据。点击芯片状态查看详情。示例选取代表配置验证，不要求跑完所有脚本。'), '',
+             ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
+             '| '+('Task' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
+    for task in tasks:
+        url = task['url'] or 'testing'+suffix+'.md'
+        title = '['+task['title']['en' if english else 'zh']+']('+url+')'
+        lines.append('| '+title+' | '+' | '.join(cell(task, device, results, english) for device in DEVICES)+' |')
+    return '\n'.join(lines)+'\n'
+
+
+def run_title(run_id, run, english):
+    backend = 'Jittor' if run.get('backend') == 'jittor' else 'PyTorch'
+    return backend+' — '+run_id.replace('_', ' ').replace('-', ' ')
+
+
+def execution_sections(results, lock, english):
+    from acceptance_text import current_tests
+    missing = 'Not recorded' if english else '未记录'
+    lines = ['<a id="execution-results"></a>', '', '## '+('Execution summaries' if english else '执行摘要'), '',
+             *current_tests(results, english)[2:],
+             ('Local host contracts: %s passed, %s skipped. No official tensor/device acceptance is implied.' if english else '本仓主机契约测试：%s 通过、%s 跳过；不代表官方张量或设备验收。') % (results['passed'], results['skipped']), '',
+             ('Existing records are summaries, not new executions. Native-reference and candidate counts are separate, never additive coverage.' if english else '以下为已有记录摘要，不是新执行。原生参考与候选结果分别计数，不能相加作为覆盖。'), '']
+    runs = results.get('runtime_runs', {})
+    ids = [anchor(key) for key in runs]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Execution anchors collide')
+    if not runs:
+        lines += [('No official runtime execution evidence has been recorded.' if english else '尚未登记官方运行验收证据。'), '']
+    for run_id, run in runs.items():
+        reports = run.get('reports', [])
+        nodes = set(run.get('collected', []))
+        passed = sum(all(any(p.get('nodeid') == node and p.get('when') == phase and p.get('outcome') == 'passed' and not p.get('wasxfail') for p in reports) for phase in ('setup','call','teardown')) for node in nodes)
+        failed = len({p.get('nodeid') for p in reports if p.get('outcome') == 'failed'})
+        skipped = len({p.get('nodeid') for p in reports if p.get('outcome') == 'skipped' or p.get('wasxfail')})
+        lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
+                  '| '+('Passed | Failed | Skipped or xfailed | Exit code' if english else '通过 | 失败 | 跳过或预期失败 | 退出码')+' |', '|---|---|---|---|',
+                  '| '+f'{passed} | {failed} | {skipped} | '+inline(run.get('exit_code'),missing)+' |', '',
+                  ('Device: ' if english else '设备：')+inline(run.get('hardware'),missing)+'; '+inline(run.get('device'),missing), '',
+                  ('Versions: ' if english else '版本：')+'; '.join(k+': '+inline(run.get(k),missing) for k in ('library_version','jittor_version','compat_version','torch_version')), '']
+        for key, title in [('upstream_commit', 'Upstream' if english else '上游'), ('framework_source_commit', 'Jittor/compat')]:
+            if run.get(key):lines += [title+': `'+inline(run[key])+'`', '']
+        comparison = run.get('comparison', {})
+        if comparison:
+            lines += [('Comparison: ' if english else '对照：')+inline(comparison.get('description'),missing)+'; atol='+inline(comparison.get('atol'),missing)+'; rtol='+inline(comparison.get('rtol'),missing), '']
+        if run.get('oracle_run_id') in runs:
+            oracle_id = run['oracle_run_id'];lines += [('Reference: ' if english else '参考：')+'['+run_title(oracle_id, runs[oracle_id], english)+'](#execution-'+anchor(oracle_id)+')', '']
+        files = Counter(node.split('::',1)[0] for node in nodes)
+        if files:
+            lines += ['| '+('Original test file | Selected nodes' if english else '官方测试文件 | 选定节点数')+' |', '|---|---|']
+            for source, count in sorted(files.items()):
+                lines.append('| ['+source+']('+lock['repository']+'/blob/'+run.get('upstream_commit',lock['commit'])+'/'+source+') | '+str(count)+' |')
+            lines.append('')
+    return lines
+
+
+def render(tasks, results, lock, english):
+    validate_records(tasks, results)
+    missing = 'Not recorded' if english else '未记录'
+    lines = ['# '+('Validation records' if english else '验证记录'), '', '[中文](validation.md) · [English](validation.en.md)', '',
+             ('Generated with the support table from the same records. Each task has one stable heading. Select runnable representative configurations; unselected configurations remain unverified.' if english else '与支持表从同一份记录生成，每个任务固定一个标题。选择可运行的代表配置验证；未选配置保持未验证。'), '',
+             ('Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contract](../support/README.en.md#validation-template). Do not hand-edit generated statuses or create dated reports.' if english else '验收规则见[测试说明](testing.md#acceptance-criteria)，更新方式见[维护约定](../support/README.md#validation-template)。不手改生成状态，不另建日期报告。'), '']
+    for task in tasks:
+        lines += ['<a id="'+anchor(task['id'])+'"></a>', '', '## '+task['title']['en' if english else 'zh'], '']
+        if task['url']:lines += ['['+('Official examples' if english else '官方示例')+']('+task['url']+')', '']
+        lines += ['| '+('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围')+' |', '|---|---|---|---|---|']
+        details = []
+        for device, device_name in zip(DEVICES, DEVICE_LABELS):
+            records = [case for case in task['cases'] if registered(case, device)]
+            if not records:
+                lines.append('| '+device_name+' | '+('No configuration recorded' if english else '尚未登记配置')+' | '+label(status(task['cases'],device,results),english)+' | — | '+('Unverified' if english else '未验证')+' |')
+                continue
+            for case in records:
+                selection = plan(case,device)
+                run_id = case.get('runtime_evidence',{}).get(device)
+                run = results.get('runtime_runs',{}).get(run_id,{})
+                state = case['backends'][device]
+                if run and (run.get('exit_code') != 0 or run.get('collection_errors') or any(p.get('outcome') == 'failed' for p in run.get('reports',[]))):state='failed'
+                elif state in ('supported','partial'):state='partial' if has_pass(case,device,results) else 'unverified'
+                elif selection and state=='unverified':state='planned'
+                sources = case.get('test_nodes') or case.get('sources') or [case['id']]
+                scope = inline(sources)
+                if run.get('hardware'):scope += '; '+inline(run['hardware'])
+                evidence = '['+run_title(run_id,run,english)+'](#execution-'+anchor(run_id)+')' if run else '—'
+                limits = inline(case.get('limitations'), 'Other configurations and devices' if english else '其他配置与设备')
+                lines.append('| '+device_name+' | '+scope+' | '+label(state,english)+' | '+evidence+' | '+limits+' |')
+                if selection:
+                    details += ['', ('Selected configuration: ' if english else '选定配置：')+inline(selection.get('reason'))+'; '+selection['target_level'], '',
+                              ('Candidate command: ' if english else '候选命令：')+'`'+inline(selection['command'])+'`', '',
+                              ('Reference command: ' if english else '参考命令：')+'`'+inline(selection['reference_command'])+'`', '',
+                              ('Model / input / dtype / tolerance: ' if english else '模型 / 输入 / 精度 / 容差：')+'; '.join(key+'='+inline(selection.get(key),missing) for key in ('model','input','dtype','atol','rtol')), '']
+        lines.extend(details)
+        lines.append('')
+    lines.extend(execution_sections(results,lock,english))
+    return '\n'.join(lines).rstrip()+'\n'
