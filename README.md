@@ -21,6 +21,8 @@ host 测试验证源码守卫、注册、所有权与 fixture 行为。设备执
 
 ## 验证与维护入口
 
+[文档导航](docs/index.md)
+
 - [官方教程与能力目录](docs/upstream-guide.md)
 - [官方测试与验收](docs/testing.md)
 - [常见任务测速](docs/benchmarks.md)

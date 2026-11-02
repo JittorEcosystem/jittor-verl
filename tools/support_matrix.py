@@ -1,9 +1,15 @@
 """Validate evidence-backed device claims and generate the sole bilingual matrix."""
 import argparse
 import json
+import math
 from pathlib import Path
 from upstream_inventory import ROOT
 BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend')
+
+def valid_tolerance(value):
+    # bool is an int subclass; accept actual numeric values only.
+    return ((type(value) is int and value >= 0) or
+            (type(value) is float and math.isfinite(value) and value >= 0))
 
 def lifecycle(run, nodes):
     if run.get('exit_code') != 0 or run.get('collection_errors') or not nodes or not set(nodes) <= set(run.get('collected', [])):
@@ -47,7 +53,7 @@ def validate_claim(case, device, results, compatibility):
     comparison = run.get('comparison', {})
     if comparison.get('kind') != 'official_assertions' or not set(nodes) <= set(comparison.get('reviewed_nodes', [])):
         raise ValueError('Numerical assertion review does not cover claimed nodes')
-    if not comparison.get('description') or not isinstance(comparison.get('atol'), (int,float)) or not isinstance(comparison.get('rtol'), (int,float)) or min(comparison['atol'], comparison['rtol']) < 0:
+    if not comparison.get('description') or not valid_tolerance(comparison.get('atol')) or not valid_tolerance(comparison.get('rtol')):
         raise ValueError('Missing numerical comparison scope/tolerances')
 
 def validate(scope, results, compatibility):

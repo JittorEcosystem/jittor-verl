@@ -4,7 +4,7 @@
 
 This is the sole support matrix, generated from scope and evidence. Official capability discovery is not acceptance or a support-rate denominator.
 
-Host contracts: 268 passed, 9 skipped; no tensor/device execution. Missing external oracle bootstrap remains an explicit skip.
+Host contracts: 286 passed, 9 skipped; no tensor/device execution. Missing external oracle bootstrap remains an explicit skip.
 
 | Capability | Host evidence | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|---|

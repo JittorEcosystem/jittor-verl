@@ -53,3 +53,11 @@ def test_generated_matrix_is_current():
     for english in (False,True):
         path=ROOT/'docs'/('support.en.md' if english else 'support.md')
         assert path.read_text()==support_matrix.render(scope,results,english)
+
+
+@pytest.mark.parametrize('field', ['atol','rtol'])
+@pytest.mark.parametrize('value', [float('nan'),float('inf'),float('-inf'),True,False,-1,'0',None])
+def test_invalid_numerical_tolerance_rejected(field,value):
+    scope,results,compatibility=fixture()
+    results['runtime_runs']['candidate']['comparison'][field]=value
+    with pytest.raises(ValueError):support_matrix.validate(scope,results,compatibility)

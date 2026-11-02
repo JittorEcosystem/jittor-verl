@@ -4,7 +4,6 @@ import importlib.metadata
 import sys
 import platform
 import importlib.util
-import hashlib
 import json
 from pathlib import Path
 
@@ -56,8 +55,8 @@ def runtime(backend, device, library, version):
             record['integration_version'] = importlib.metadata.version('jittor-' + library)
             package = 'jittor_' + library
             origin = Path(importlib.util.find_spec(package).origin).parent
-            record['runtime_source_sha256'] = {package+'/'+p.relative_to(origin).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                                               for p in sorted(origin.rglob('*.py'))}
+            from check_support import runtime_inventory
+            record['runtime_source_sha256'] = runtime_inventory(origin.parent, package)
             direct = importlib.metadata.distribution('jittor').read_text('direct_url.json')
             declared = json.loads((Path(__file__).resolve().parents[1]/'compatibility.json').read_text())['framework_source_commit']
             record['framework_source_commit'] = declared if direct and declared in json.loads(direct).get('url', '') else None

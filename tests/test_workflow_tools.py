@@ -99,3 +99,17 @@ def test_relocated_checkout_tools(tmp_path):
     result=subprocess.run([sys.executable,str(checkout/'tools/benchmark.py'),'--help'],env=env,capture_output=True,text=True)
     assert result.returncode==0,result.stderr
     assert ','.join(benchmark.TASKS) in result.stdout
+
+
+@pytest.mark.parametrize('mutation', ['add','delete'])
+def test_runtime_inventory_rejects_added_deleted_files(tmp_path,mutation):
+    package=json.loads((ROOT/'compatibility.json').read_text())['package'].replace('-','_')
+    for folder in ('support','tests','tools',package):
+        shutil.copytree(ROOT/folder,tmp_path/folder,ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy2(ROOT/'compatibility.json',tmp_path/'compatibility.json')
+    if mutation=='add':
+        (tmp_path/package/'unexpected_runtime.bin').write_bytes(b'untracked runtime')
+    else:
+        (tmp_path/package/'__init__.py').unlink()
+    with pytest.raises(ValueError,match='Runtime inventory differs'):
+        check_support.validate(tmp_path)

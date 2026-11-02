@@ -21,6 +21,8 @@ Host tests validate source guards, registration, ownership and fixture behavior.
 
 ## Validation and maintenance
 
+[Documentation index](docs/index.en.md)
+
 - [Official guides and capability discovery](docs/upstream-guide.en.md)
 - [Official tests and acceptance](docs/testing.en.md)
 - [Common-task benchmarks](docs/benchmarks.en.md)

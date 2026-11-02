@@ -5,11 +5,28 @@ import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
+def runtime_inventory(root, package):
+    inventory = {}
+    for path in sorted((root/package).rglob('*')):
+        if path.is_symlink():
+            raise ValueError('Runtime inventory differs: symlink is not allowed')
+        if not path.is_file():
+            continue
+        if path.parent.name == '__pycache__' and path.suffix == '.pyc':
+            source = path.parent.parent / (path.name.split('.')[0] + '.py')
+            if source.is_file():
+                continue
+        inventory[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return inventory
+
 def validate(root=ROOT):
     scope = json.loads((root / 'support/scope.json').read_text())
     result = json.loads((root / 'support/results.json').read_text())
     from support_matrix import validate as validate_runtime
     validate_runtime(scope, result, json.loads((root/'compatibility.json').read_text()))
+    package = json.loads((root/'compatibility.json').read_text())['package'].replace('-', '_')
+    if runtime_inventory(root, package) != result['runtime_source_sha256']:
+        raise ValueError('Runtime inventory differs: changed, added or missing files')
     ids = [case['id'] for case in scope['cases']]
     if len(ids) != len(set(ids)):
         raise ValueError('Duplicate case ids')
@@ -31,6 +48,6 @@ def validate(root=ROOT):
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    print('Validated %d support cases; all device acceptance remains unverified' % validate())
+    print('Validated %d support cases and their evidence' % validate())
 if __name__ == '__main__':
     main()
