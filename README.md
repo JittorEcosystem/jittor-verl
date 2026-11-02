@@ -12,7 +12,7 @@
 | Jittor / jittor-compat | 2.0.2 |
 | 本 adapter | 2.0.0.dev1（开发版） |
 
-现有验证覆盖 adapter 与维护工具的 **host 契约测试**，包括源码校验、注册与受控 fixture 行为。Jittor 数值执行、CPU/CUDA/ROCm/Ascend 硬件验收、完整训练及性能仍待分别验证；跳过项不计为通过。详见[功能与芯片支持](docs/support.md)。
+主机契约检查已通过，官方运行与芯片验收待验证。详见[支持范围](docs/support.md)与[验证记录](docs/validation.md)。
 
 ## 开始使用
 
@@ -42,6 +42,6 @@ tools/              测试、测速和维护工具
 docs/               面向使用者与维护者的文档
 ```
 
-每个下游项目独立维护一个仓库；通用计算能力修回 Jittor，Torch 公共语义修回 compat。本仓只维护 verl 专属适配。目录职责与维护方式可作为其他 adapter 的参考，支持声明必须由各项目自己的测试产生。
+每个下游项目独立维护一个仓库；通用计算能力修回 Jittor，Torch 公共语义修回 compat。本仓只维护 verl 专属适配。目录职责与维护方式可作为其他 adapter 的参考。
 
 [许可证](LICENSE.txt) · [官方 verl](https://github.com/verl-project/verl)

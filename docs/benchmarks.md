@@ -2,7 +2,7 @@
 
 [English](benchmarks.en.md) · [README](../README.md)
 
-提供 GRPO 分组优势计算、GAE 优势/回报，任务名见 `python tools/benchmark.py --help`。保留官方调用路径；没有训练或端到端吞吐承诺。
+提供 GRPO 分组优势计算、GAE 优势/回报，任务名见 `python tools/benchmark.py --help`。使用官方 API 测量这些操作的吞吐。
 
 ```bash
 python tools/benchmark.py --backend jittor --device cpu --task grpo --batch 32 --width 128 --warmup 5 --iterations 20 --output "$STATE/grpo-candidate.json"

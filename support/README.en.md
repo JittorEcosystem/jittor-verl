@@ -1,35 +1,32 @@
 # Support records
 
-`scope.json` lists feature/device claims; `results.json` records current host verification; `case.template.json` starts new scenarios. Host passes never auto-promote hardware support. Historical changes live in Git.
+| File | Purpose |
+|---|---|
+| `scope.json` | Tests, examples and per-device status |
+| `results.json` | Host results and `runtime_runs` execution evidence |
+| `tasks.json` | Chinese and English task names |
+| `upstream-catalog.json` | Official files and execution entry points |
+| `upstream-suites.json` | Selected official test files |
+| `case.template.json` | Fields for a new scenario |
 
-`upstream-catalog.json` is generated official capability discovery; `upstream-suites.json` defines selected test files. Discovery is not support: `scope.json` alone owns scope. Run `python tools/upstream_inventory.py` and `python tools/check_support.py` for consistency. Start new cases from `case.template.json`, then supply tests and evidence before considering device promotion.
+## Execution evidence
 
-## Runtime evidence schema
+A scope row selects `test_nodes` and references a stable run ID through `runtime_evidence.<device>`. Partial, failed, blocked, unsupported and not-applicable states require `limitations`.
 
-`results.json.runtime_runs` maps stable run IDs to records; it is empty until execution. Each scope case declares `test_nodes` and references run IDs through `runtime_evidence.<device>`. Backend status is unverified/supported/partial/unsupported/not_applicable; qualified statuses require `limitations`.
+supported/partial claims pass `tools/check_support.py`: record actual Jittor execution, chip and hardware, the device probe, zero fallback delta, and upstream/framework/compat/adapter versions and source identities. Every selected node must pass setup/call/teardown; skips and xfails are excluded. `oracle_run_id` references independent PyTorch on the same platform, hardware and upstream revision. `comparison` provides `kind=official_assertions`, `reviewed_nodes`, `description`, `atol` and `rtol`. Source identity requires traceable installation evidence. Raw logs and artifacts stay outside the repository.
 
-A supported/partial claim requires kind=official-tests, backend=jittor, device/platform_family, hardware, probe_device, fallback_before/after, upstream_commit/library_version, framework_source_commit/compat_source_commit, jittor_version/integration_version/compat_version, runtime_source_sha256, collected/reports/collection_errors/exit_code. Every required node must pass setup/call/teardown; skips and xfails fail validation. `oracle_run_id` references independent torch evidence on the same platform/hardware/upstream. `comparison` supplies kind=official_assertions, reviewed_nodes, description, atol/rtol for reviewed numerical assertions. Runners provide raw records; attach oracle associations and assertion review only after review, never by inventing outcomes. Unverifiable installed source identity stays null until a traceable installation supplies evidence.
+Select representative configurations using the [acceptance criteria](../docs/testing.en.md#acceptance-criteria). A plan uses `selection.<device>` fields `reason`, `target_level` (Host or L1–L4), `command` and `reference_command`; optional `model`, `input`, `dtype`, `atol` and `rtol` describe the checkpoint, input, precision and tolerances. Retain run references and reasons for failed executions.
 
-Run `python tools/check_support.py`, then `python tools/support_matrix.py --update` to regenerate the unique bilingual matrix. CI rejects drift. Keep full raw reports externally; commit only reviewed compact evidence.
+## Scope and updates
 
-## Official tests and examples
+`upstream_features` holds official test modules and executable scripts, identified by full source paths; `cases` holds local adapter/tool contracts. The support table aggregates tests into Unit tests and examples by task directory; flat tutorials retain individual topics. Per-script identities and evidence remain in the scope records.
 
-`scope.json.upstream_features` contains only official test modules and executable example/tutorial scripts. IDs retain the complete source path, so similarly named files remain distinct. Original scripts are preserved byte-for-byte in the snapshot; `runnable_examples` is derived from execution entries, not YAML/config files or declarations. Source discovery is not runtime acceptance.
-
-`cases` retains local adapter/tool contracts for maintainers and remains subject to evidence validation, but is not rendered as duplicate user-facing support rows. Existing results are retained unchanged; this reorganization grants no device support.
-
-Run `python tools/upstream_inventory.py --write-catalog`, then `python tools/support_matrix.py --update`. Newly discovered targets start unverified. Existing evidence is retained; removed targets require explicit review. CI rejects missing rows and stale bilingual pages. API exports, registrations and other discovery axes remain maintenance metadata, not support claims.
-
-The public table aggregates `group=tests` into one Unit tests row; per-module status/evidence stays in this record. Examples are aggregated by upstream task directory in the same table; flat tutorials retain individual topics. Accepted subsets aggregate to partial, never whole-suite supported, and host/oracle-only successes do not count.
-
-Choose representative configurations before execution; task acceptance does not require every directory script. Record the script, checkpoint/size (or explicit non-applicability), dtype, device, tolerances and target level in the existing reviewed evidence and limitations. Unselected or hardware-unavailable variants stay unverified rather than failed. Partial describes the task coverage boundary, not failure of an accepted representative configuration.
+After reviewing an upstream update, run `python tools/upstream_inventory.py --write-catalog`. New targets start unverified; review linked evidence before removing a target. Maintain original snapshots, licenses and file hashes together.
 
 <a id="validation-template"></a>
 
 ## Support and validation template
 
-`docs/support*.md` and `docs/validation*.md` are generated together from `scope.json`, `results.json` and `tasks.json` by `python tools/support_matrix.py --update`. Do not hand-edit these pages or create dated reports. Keep task names in `tasks.json`, stable source-based task anchors, and Chinese/English pages paired. The check mode rejects stale generated content; CI already runs this command without `--update`.
+Run `python tools/check_support.py`, then `python tools/support_matrix.py --update` to generate both languages of the support and validation pages. Do not hand-edit generated pages or create dated reports. Maintain names in `tasks.json` and preserve stable task anchors. CI checks generated pages, links and evidence consistency.
 
-The support page contains a short explanation, documentation links and one matrix. Each device status links to the task's fixed validation heading. Validation records use Device / Selected scope / Result / Evidence / Not covered columns and readable execution summaries. Raw JSON and log hashes remain maintenance inputs, not the user-facing evidence view.
-
-For an optional representative plan, add `selection.<device>` to the existing scope row with `reason`, `target_level` (Host or L1–L4), `command` and `reference_command`; record model/checkpoint, input, dtype and tolerances in the optional `model`, `input`, `dtype`, `atol`, `rtol` fields. Plans are not executions. Preserve `runtime_evidence.<device>` links even for failed runs, and explain blocked/failed/not-applicable states in `limitations`. Existing numerical/source/device gates still control supported/partial claims. Any accepted subset aggregates to partially verified; a lone negative record never makes the whole task unsupported. No execution evidence means no fabricated partial status.
+The support page contains an explanation, links and the matrix. Statuses link to fixed validation headings with Device / Selected scope / Result / Evidence / Not covered columns. Accepted subsets appear as partially verified; negative configurations remain in their corresponding details. Statuses come from reviewed execution evidence.

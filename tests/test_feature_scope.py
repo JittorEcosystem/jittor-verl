@@ -216,6 +216,6 @@ def test_representative_acceptance_does_not_require_every_variant():
     assert 'does not require every script' in english
     assert 'remain unverified and are not failures' in english
     assert '无需跑完该目录所有脚本' in chinese
-    assert '不表示已验收代表配置失败' in chinese
+    assert '“部分”表示覆盖范围有限' in chinese
     for token in ('checkpoint', 'dtype', 'device', 'tolerances'):
         assert token in english

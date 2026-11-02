@@ -12,7 +12,7 @@ Integrate a pinned **verl** release with **Jittor + jittor.compat**. After insta
 | Jittor / jittor-compat | 2.0.2 |
 | Adapter | 2.0.0.dev1 (development release) |
 
-Current validation covers **host contracts** for the adapter and maintenance tools, including source checks, registration and controlled fixture behavior. Jittor numerical execution, CPU/CUDA/ROCm/Ascend hardware acceptance, and complete training and performance require separate validation. Skipped checks are not passes. See [feature and hardware support](docs/support.en.md).
+Host contracts have passed. Official runtime and chip acceptance remain pending; see [support](docs/support.en.md) and [validation records](docs/validation.en.md).
 
 ## Getting started
 
@@ -42,6 +42,6 @@ tools/              Test, benchmark and maintenance tools
 docs/               User and maintainer documentation
 ```
 
-Maintain one repository per downstream project. General computation belongs in Jittor; public Torch semantics belong in compat. This repository owns only verl-specific integration. Other adapters can reuse its layout and maintenance approach, but must earn their own support claims through testing.
+Maintain one repository per downstream project. General computation belongs in Jittor; public Torch semantics belong in compat. This repository owns only verl-specific integration. Other adapters can reuse its layout and maintenance approach.
 
 [License](LICENSE.txt) · [Official verl](https://github.com/verl-project/verl)

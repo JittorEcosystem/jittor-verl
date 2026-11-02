@@ -20,7 +20,7 @@ def test_acceptance_rules_live_in_testing_not_the_support_table():
         assert 'atol/rtol' not in text and '## ' not in text
         for token in ('L1', 'L2', 'L3', 'L4', 'atol/rtol', 'NaN/Inf', 'fallback', 'checkpoint'):
             assert token in rules
-        assert ('not automatically L2 or L3' if english else '不自动授予 L2/L3') in rules
+        assert ('Independent native PyTorch environment' if english else '独立原生 PyTorch 环境') in rules
 
 
 def test_execution_summary_excludes_skip_and_oracle():

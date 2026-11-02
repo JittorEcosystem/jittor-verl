@@ -121,7 +121,7 @@ def render_support(tasks, results, english):
     suffix = '.en' if english else ''
     lines = ['# '+('Feature and hardware support' if english else '功能与芯片支持'), '',
              '[中文](support.md) · [English](support.en.md)', '',
-             ('Partially verified covers recorded configurations only; unverified means evidence is insufficient. Click a device status for details. Choose representative examples; running every script is not required.' if english else '部分验证仅覆盖已记录配置；未验证表示暂无充分证据。点击芯片状态查看详情。示例选取代表配置验证，不要求跑完所有脚本。'), '',
+             ('Partially verified covers the listed configurations; unverified means insufficient evidence. Click a device status for details.' if english else '部分验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。'), '',
              ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
              '| '+('Task' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
     for task in tasks:
@@ -141,14 +141,11 @@ def execution_sections(results, lock, english):
     missing = 'Not recorded' if english else '未记录'
     lines = ['<a id="execution-results"></a>', '', '## '+('Execution summaries' if english else '执行摘要'), '',
              *current_tests(results, english)[2:],
-             ('Local host contracts: %s passed, %s skipped. No official tensor/device acceptance is implied.' if english else '本仓主机契约测试：%s 通过、%s 跳过；不代表官方张量或设备验收。') % (results['passed'], results['skipped']), '',
-             ('Existing records are summaries, not new executions. Native-reference and candidate counts are separate, never additive coverage.' if english else '以下为已有记录摘要，不是新执行。原生参考与候选结果分别计数，不能相加作为覆盖。'), '']
+             ('Local host contracts: %s passed, %s skipped.' if english else '本仓主机契约测试：%s 通过、%s 跳过。') % (results['passed'], results['skipped']), '']
     runs = results.get('runtime_runs', {})
     ids = [anchor(key) for key in runs]
     if len(set(ids)) != len(ids):
         raise ValueError('Execution anchors collide')
-    if not runs:
-        lines += [('No official runtime execution evidence has been recorded.' if english else '尚未登记官方运行验收证据。'), '']
     for run_id, run in runs.items():
         reports = run.get('reports', [])
         nodes = set(run.get('collected', []))
@@ -180,8 +177,8 @@ def render(tasks, results, lock, english):
     validate_records(tasks, results)
     missing = 'Not recorded' if english else '未记录'
     lines = ['# '+('Validation records' if english else '验证记录'), '', '[中文](validation.md) · [English](validation.en.md)', '',
-             ('Generated with the support table from the same records. Each task has one stable heading. Select runnable representative configurations; unselected configurations remain unverified.' if english else '与支持表从同一份记录生成，每个任务固定一个标题。选择可运行的代表配置验证；未选配置保持未验证。'), '',
-             ('Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contract](../support/README.en.md#validation-template). Do not hand-edit generated statuses or create dated reports.' if english else '验收规则见[测试说明](testing.md#acceptance-criteria)，更新方式见[维护约定](../support/README.md#validation-template)。不手改生成状态，不另建日期报告。'), '']
+             ('Selected configurations, execution results and remaining coverage, organized by task.' if english else '按任务查看选定配置、执行结果及未覆盖范围。'), '',
+             ('Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contract](../support/README.en.md#validation-template).' if english else '验收规则见[测试说明](testing.md#acceptance-criteria)，更新方式见[维护约定](../support/README.md#validation-template)。'), '']
     for task in tasks:
         lines += ['<a id="'+anchor(task['id'])+'"></a>', '', '## '+task['title']['en' if english else 'zh'], '']
         if task['url']:lines += ['['+('Official examples' if english else '官方示例')+']('+task['url']+')', '']

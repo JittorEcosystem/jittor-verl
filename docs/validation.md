@@ -2,9 +2,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-与支持表从同一份记录生成，每个任务固定一个标题。选择可运行的代表配置验证；未选配置保持未验证。
+按任务查看选定配置、执行结果及未覆盖范围。
 
-验收规则见[测试说明](testing.md#acceptance-criteria)，更新方式见[维护约定](../support/README.md#validation-template)。不手改生成状态，不另建日期报告。
+验收规则见[测试说明](testing.md#acceptance-criteria)，更新方式见[维护约定](../support/README.md#validation-template)。
 
 <a id="unit-tests"></a>
 
@@ -398,12 +398,8 @@
 
 ## 执行摘要
 
-已记录 Jittor 官方测试运行：0 份；完整通过的节点/硬件组合：0 个。这是执行记录，不自动等于数值验收；原生 PyTorch 烟测和历史运行不计入当前 Jittor 运行。
+已记录 Jittor 官方测试运行：0 份；完整通过的节点/硬件组合：0 个。
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：411 通过、9 跳过；不代表官方张量或设备验收。
-
-以下为已有记录摘要，不是新执行。原生参考与候选结果分别计数，不能相加作为覆盖。
-
-尚未登记官方运行验收证据。
+本仓主机契约测试：411 通过、9 跳过。

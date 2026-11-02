@@ -2,9 +2,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-Generated with the support table from the same records. Each task has one stable heading. Select runnable representative configurations; unselected configurations remain unverified.
+Selected configurations, execution results and remaining coverage, organized by task.
 
-Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contract](../support/README.en.md#validation-template). Do not hand-edit generated statuses or create dated reports.
+Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contract](../support/README.en.md#validation-template).
 
 <a id="unit-tests"></a>
 
@@ -398,12 +398,8 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 ## Execution summaries
 
-Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 0. These are recorded executions, not automatic numerical acceptance. Native PyTorch-only smoke and historical runs do not count as current Jittor runs.
+Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 0.
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 411 passed, 9 skipped. No official tensor/device acceptance is implied.
-
-Existing records are summaries, not new executions. Native-reference and candidate counts are separate, never additive coverage.
-
-No official runtime execution evidence has been recorded.
+Local host contracts: 411 passed, 9 skipped.

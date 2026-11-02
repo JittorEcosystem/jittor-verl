@@ -2,7 +2,7 @@
 
 [中文](benchmarks.md) · [README](../README.en.md)
 
-Tasks cover GRPO grouped advantage and GAE advantage/return computation. See `python tools/benchmark.py --help` for task names. They call official APIs and do not represent full training or end-to-end throughput.
+Tasks cover GRPO grouped advantage and GAE advantage/return computation. See `python tools/benchmark.py --help` for task names. They measure these operations through official APIs.
 
 ```bash
 python tools/benchmark.py --backend jittor --device cpu --task grpo --batch 32 --width 128 --warmup 5 --iterations 20 --output "$STATE/grpo-candidate.json"
@@ -14,4 +14,4 @@ Reports include verified backend identity, real device probe, synchronization ea
 
 Match shapes, threads/hardware, versions and iteration counts, establish numerical agreement first, then compare medians and raw samples. No real device benchmark score is published; CI validates parameters and negative controls only.
 
-Use the [fixed training protocol](testing.en.md) for complete gradients and three-step numerical acceptance; timings do not replace it.
+Use the [fixed training protocol](testing.en.md) for complete gradients and three-step numerical acceptance.

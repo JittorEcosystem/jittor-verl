@@ -16,7 +16,7 @@ jittor-torch-shim --check
 python tools/benchmark.py --backend jittor --device cpu --task grpo --output "$STATE/grpo-jittor.json"
 ```
 
-The last command attempts real execution, which is not yet accepted on any device and may compile on first use. CPU is the default; request `--device cuda` explicitly. The scheduler or `CUDA_VISIBLE_DEVICES` selects GPUs; no device ordinal is hardcoded. State and reports live outside the repository under `$STATE`; a separate `JITTOR_HOME` override is unnecessary. Use a new output filename per run.
+The first run may trigger compilation. CPU is the default; request `--device cuda` explicitly. The scheduler or `CUDA_VISIBLE_DEVICES` selects GPUs; no device ordinal is hardcoded. State and reports live outside the repository under `$STATE`; a separate `JITTOR_HOME` override is unnecessary. Use a new output filename per run.
 
 `jittor.module_patches` discovers `jittor_verl:register`; upstream APIs and commands remain unchanged. Private source fingerprints fail closed on incompatible builds. Run the PyTorch oracle in another environment without a deployed shim and select `--backend torch`.
 

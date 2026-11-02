@@ -2,7 +2,7 @@
 
 [中文](support.md) · [English](support.en.md)
 
-部分验证仅覆盖已记录配置；未验证表示暂无充分证据。点击芯片状态查看详情。示例选取代表配置验证，不要求跑完所有脚本。
+部分验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。
 
 [验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)
 
