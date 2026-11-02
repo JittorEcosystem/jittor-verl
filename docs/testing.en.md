@@ -41,3 +41,9 @@ python tools/run_training_protocol.py --oracle-python "$ORACLE_PY" \
 `support/training-protocol.json` pins upstream and core/compat sources. Install both `jittor` and `jittor-compat` from that Git commit; an unproven editable install is rejected. The launcher rejects identical interpreters, existing output directories, missing dependencies and source mismatches, with separate worker caches. CUDA requires an explicitly provisioned toolchain and device; ROCm/Ascend are outside this protocol. The daily CPU workflow runs the complete protocol and retains failure logs externally. Numerical acceptance has not been rerun after migration: `unverified-after-migration` does not upgrade support status.
 
 **Version separation:** this component protocol pins VERL `0.10.0.dev` (`e5a627cf…`) for GAE/vanilla PPO loss and k3 distillation only. It does not load the `0.9.1` adapter; do not install the `jittor-verl` distribution in this candidate environment. It grants no `0.9.1` adapter, Ray, rollout or full PPO support. Ordinary official tests, examples and the adapter continue to use `0.9.1` in `upstream/lock.json`.
+
+Offline collection also reopens the candidate’s installed Jittor and jittor-compat
+metadata and RECORD files, checks every recorded payload hash, and matches the
+framework commit pinned by the measured integration commit. Retain the candidate
+environment alongside the evidence; a missing environment, empty receipt or
+changed installation is rejected rather than accepted from JSON claims alone.

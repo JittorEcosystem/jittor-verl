@@ -138,6 +138,9 @@ class VERLComponentTests(unittest.TestCase):
         paths = ['tools/training/_ecosystem_cases.py', 'tools/training/_ecosystem_verl_cases.py',
                  'tools/training/component_measure.py', 'tools/training/_ecosystem_runner.py', 'tools/training/protocol_runtime.py',
              'tools/training/registry_inventory.py', 'support/training-protocol.json']
+        from _framework_receipts import framework_receipts
+        framework = framework_receipts(self.directory / 'candidate-framework', 'b' * 40)
+        self.enterContext(mock.patch.object(self.transport, 'framework_source_pin', return_value='b' * 40))
         for case, spec in self.contract.SPECS.items():
             for seed, training in ((0, False), (7, False), (19, False), (0, True)):
                 for runtime in ('torch', 'jittor'):
@@ -157,6 +160,8 @@ class VERLComponentTests(unittest.TestCase):
                              'tensor_observations': observations,
                              'trainable_parameters': sorted(spec['parameters']), 'frozen_parameters': [],
                              'input_gradient_names': sorted(spec['inputs'])}
+                    if runtime == 'jittor':
+                        value['framework_identity'] = copy.deepcopy(framework)
                     with self.subTest(case=case, seed=seed, training=training, runtime=runtime), \
                             mock.patch.object(self.contract.subprocess, 'check_output', return_value=program.read_bytes()):
                         self.contract.validate_metadata(value, source, 'a' * 40, case, runtime, seed, proof, ROOT, training=training)
@@ -177,6 +182,12 @@ class VERLComponentTests(unittest.TestCase):
                                 observation['location'] = 'device'
                             with self.subTest(observation=mutation), self.assertRaises(ValueError):
                                 self.contract.validate_metadata(changed, source, 'a' * 40, case, runtime, seed, proof, ROOT, training=training)
+                        if runtime == 'jittor':
+                            for bad in (None, {}, dict(framework, jittor={})):
+                                changed = copy.deepcopy(value)
+                                changed['framework_identity'] = bad
+                                with self.assertRaisesRegex(ValueError, 'framework'):
+                                    self.contract.validate_metadata(changed, source, 'a' * 40, case, runtime, seed, proof, ROOT, training=training)
                         value['downstream_distribution'].pop('distribution_version')
                         with self.assertRaisesRegex(ValueError, 'distribution version'):
                             self.contract.validate_metadata(value, source, 'a' * 40, case, runtime, seed, proof, ROOT, training=training)

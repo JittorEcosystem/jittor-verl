@@ -41,3 +41,7 @@ python tools/run_training_protocol.py --oracle-python "$ORACLE_PY" \
 `support/training-protocol.json` 固定上游和 core/compat 源码。候选必须分别从固定 Git 提交安装 `jittor` 与 `jittor-compat`，不能用无法证明来源的 editable 安装。执行器拒绝相同解释器、旧输出目录、缺失依赖和来源不符；缓存按两侧隔离。CUDA 需另行配置真实工具链和设备；ROCm/Ascend 尚未接入该协议。每日 CPU workflow 执行完整协议，并在失败时保留外部日志；首次迁移尚未重新执行数值验收，状态为 `unverified-after-migration`，不更新支持页为通过。
 
 **版本隔离：** 此组件协议固定 VERL `0.10.0.dev`（`e5a627cf…`），只测试 GAE/vanilla PPO loss 与 k3 蒸馏组件；不加载本仓 `0.9.1` adapter，不安装 `jittor-verl` 分发包到该候选环境。它不证明 `0.9.1` adapter、Ray、rollout 或完整 PPO 训练支持。普通官方测试、示例和 adapter 的 `upstream/lock.json` 继续使用 `0.9.1`。
+
+离线汇总也会重新读取 candidate 环境中实际安装的 Jittor、jittor-compat 元数据和
+RECORD，核对全部记录的文件哈希，并匹配本次集成提交固定的框架版本。请连同证据保留
+candidate 环境；环境缺失、空回执或安装内容变化都会被拒绝，不能仅凭 JSON 声明验收。

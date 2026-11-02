@@ -82,7 +82,7 @@ def collect(root, source, wheel, directory, platform_path, baseline, report, com
                          'trainable': 2, 'frozen': 0, 'trainable_parameters': sorted(spec['parameters']), 'frozen_parameters': []},
             'fallback': {'policy': 'error', 'count': 0},
             'evidence': {'command': command, 'report': report,
-                'gate_nodeid': 'tools/training/test_ecosystem_verl_training.py::EcosystemVERLTraining::test_' + case,
+                'gate_nodeid': 'tests/test_ecosystem_verl_training.py::EcosystemVERLTraining::test_' + case,
                 'artifacts': artifacts}})
     return records
 

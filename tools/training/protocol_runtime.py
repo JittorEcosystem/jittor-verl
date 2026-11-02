@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PYTHON = os.environ.get('JITTOR_CANDIDATE_PYTHON', sys.executable)
 REAL_TORCH_PYTHON = os.environ.get('REAL_TORCH_PYTHON', '')
 
-def _distribution_identity(name, module_file, pin):
-    dist = metadata.distribution(name)
+def _distribution_identity(name, module_file, pin, *, dist=None):
+    dist = metadata.distribution(name) if dist is None else dist
     direct = json.loads(dist.read_text('direct_url.json') or '{}')
     commit = direct.get('vcs_info', {}).get('commit_id')
     if commit != pin:
@@ -33,7 +33,42 @@ def _distribution_identity(name, module_file, pin):
         files[str(entry)] = hashlib.sha256(path.read_bytes()).hexdigest()
     if owned not in files:
         raise ValueError('Missing complete installed framework receipt: ' + name)
-    return dict(version=dist.version, commit=commit, files_sha256=files)
+    receipt = Path(dist._path) / 'RECORD'
+    if not receipt.is_file():
+        raise ValueError('Missing installed framework RECORD: ' + name)
+    return dict(version=dist.version, commit=commit, files_sha256=files,
+                module_file=str(Path(module_file).resolve()),
+                metadata_directory=str(Path(dist._path).resolve()),
+                record_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest())
+
+def framework_source_pin(root, baseline):
+    payload = subprocess.check_output(
+        ['git', '-C', str(root), 'show', baseline + ':support/training-protocol.json'], text=True)
+    return json.loads(payload)['framework_source_commit']
+
+
+def validate_framework_identity(value, pin):
+    """Recheck the worker's actual installed receipts from the controller.
+
+    The controller must retain access to the candidate environment. A claimed
+    commit and a caller-supplied nonempty hash mapping are not installation proof.
+    """
+    if not isinstance(value, dict) or set(value) != {'jittor', 'jittor-compat'}:
+        raise ValueError('Missing complete candidate framework identity')
+    for name, captured in value.items():
+        if not isinstance(captured, dict) or not captured.get('files_sha256'):
+            raise ValueError('Missing complete candidate framework receipt: ' + name)
+        directory = Path(captured.get('metadata_directory', ''))
+        module = Path(captured.get('module_file', ''))
+        if not directory.is_absolute() or not directory.is_dir() or not module.is_absolute():
+            raise ValueError('Missing actual candidate framework installation: ' + name)
+        dist = metadata.PathDistribution(directory)
+        if (dist.metadata.get('Name') or '').lower().replace('_', '-') != name:
+            raise ValueError('Candidate framework distribution name differs: ' + name)
+        actual = _distribution_identity(name, module, pin, dist=dist)
+        if captured != actual:
+            raise ValueError('Captured framework identity differs from installed receipt: ' + name)
+
 
 def framework_identity():
     import jittor as jt

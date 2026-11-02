@@ -135,6 +135,10 @@ def validate_metadata(value, source, baseline, case, runtime, seed, proof, root,
     validate_installations(value, proof)
     interpreter = value.get('interpreter', {})
     require(interpreter.get('is_shim') is (runtime == 'jittor'), 'Wrong VERL interpreter identity')
+    if runtime == 'jittor':
+        from protocol_runtime import framework_source_pin, validate_framework_identity
+        validate_framework_identity(value.get('framework_identity'), framework_source_pin(root, baseline))
+
     if runtime == 'torch':
         binary = interpreter.get('binary_extension')
         require(binary and Path(binary).is_file() and digest(binary) == interpreter.get('binary_sha256'),

@@ -49,7 +49,9 @@ def test_framework_receipts_reject_changed_identity_and_payload(tmp_path,monkeyp
     class Entry(str):
         hash=SimpleNamespace(mode='sha256',value=base64.urlsafe_b64encode(hashlib.sha256(b'fixture').digest()).rstrip(b'=').decode())
     entry=Entry('jittor/__init__.py')
-    dist=SimpleNamespace(version='2.0.2',files=[entry],
+    receipt=tmp_path/'fixture.dist-info'
+    receipt.mkdir();(receipt/'RECORD').write_text('host fixture receipt')
+    dist=SimpleNamespace(_path=receipt,version='2.0.2',files=[entry],
         read_text=lambda name:json.dumps({'vcs_info':{'commit_id':'a'*40}}),
         locate_file=lambda name:tmp_path/name)
     monkeypatch.setattr(runtime.metadata,'distribution',lambda name:dist)
