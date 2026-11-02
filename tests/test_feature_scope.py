@@ -172,6 +172,10 @@ def test_example_task_grouping_retains_variants_and_flat_topics():
         'examples/gdpo_trainer/run_a.sh',
         'examples/gdpo_trainer/cuda/run_b.sh',
         'examples/grpo_trainer/run_a.sh',
+        'examples/sft/gsm8k/run_qwen.sh',
+        'examples/sft/gsm8k/cuda/run_deepseek.sh',
+        'examples/sft/multiturn/run_qwen.sh',
+        'examples/tuning/lora/run_qwen.sh',
         'tutorials/sphinx_tuto/tensordict_memory.py',
         'tutorials/sphinx_tuto/tensordict_keys.py',
         'examples/standalone.py',
@@ -179,7 +183,10 @@ def test_example_task_grouping_retains_variants_and_flat_topics():
     before = copy.deepcopy(rows)
     groups = support_matrix.example_groups(rows)
     grouped = {group['target']: group for group in groups}
-    assert len(groups) == 5
+    assert len(groups) == 8
+    assert len(grouped['examples/sft/gsm8k']['rows']) == 2
+    assert grouped['examples/sft/gsm8k']['title'] == 'sft/gsm8k'
+    assert 'examples/sft' not in grouped
     assert len(grouped['examples/gdpo_trainer']['rows']) == 2
     assert grouped['examples/gdpo_trainer']['kind'] == 'tree'
     assert grouped['tutorials/sphinx_tuto/tensordict_memory.py']['kind'] == 'blob'
@@ -198,3 +205,17 @@ def test_grouped_example_uses_partial_for_bounded_variant_evidence():
         line = next(line for line in lines if line.startswith('| [') and target + ')' in line)
         assert ('partial' if english else '部分') in line
         assert ('supported' if english else '已验收') not in line
+
+
+
+def test_representative_acceptance_does_not_require_every_variant():
+    scope = json.loads((ROOT/'support/scope.json').read_text())
+    results = json.loads((ROOT/'support/results.json').read_text())
+    english = '\n'.join(support_matrix.feature_sections(scope, results, True))
+    chinese = '\n'.join(support_matrix.feature_sections(scope, results, False))
+    assert 'does not require every script' in english
+    assert 'remain unverified, not failed' in english
+    assert '不要求跑完目录内所有脚本' in chinese
+    assert '不表示已验收的代表配置失败' in chinese
+    for token in ('checkpoint', 'dtype', 'device', 'tolerances'):
+        assert token in english

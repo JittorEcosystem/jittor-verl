@@ -114,9 +114,11 @@ def example_groups(rows):
         # Sphinx-gallery stores unrelated runnable tutorials in one flat directory.
         # That packaging directory is not a user task, so do not collapse them all.
         flat = len(parts) == 2 or parts[:2] == ['tutorials', 'sphinx_tuto']
-        target = source if flat else '/'.join(parts[:2])
+        # These upstream folders collect distinct tasks rather than model variants.
+        task_depth = 3 if parts[:1] == ['examples'] and len(parts) > 3 and parts[1] in ('sft', 'tuning', 'ascend_extras') else 2
+        target = source if flat else '/'.join(parts[:task_depth])
         group = groups.setdefault(target, dict(target=target, kind='blob' if flat else 'tree',
-                                               title=Path(source).stem if flat else parts[1], rows=[]))
+                                               title=Path(source).stem if flat else '/'.join(parts[1:task_depth]), rows=[]))
         group['rows'].append(row)
     return [groups[key] for key in sorted(groups)]
 
@@ -151,11 +153,11 @@ def feature_sections(scope, results, english):
             status = aggregate_tests(group['rows'], device)
             value = status if english else labels[status]
             if status == 'partial':
-                covered = sum(row['backends'][device] in ('supported', 'partial') for row in group['rows'])
-                value += (' (bounded evidence in %s/%s scripts)' if english else '（%s/%s 个脚本有有限证据）') % (covered, len(group['rows']))
+                value += (' (recorded configurations only)' if english else '（仅记录的配置范围）')
             cells.append(value.replace('|','/'))
         lines.append('| ' + title + ' | ' + ' | '.join(cells) + ' |')
     lines += ['', ('Example task rows link to pinned upstream directories. Flat tutorials without separate task directories remain individual topics. Script identities, evidence and limitations remain in the [testing records](testing.en.md). A passing variant does not accept every script, model or hardware combination in the task.' if english else '示例任务行链接到固定版本的上游目录。没有独立任务目录的平铺教程保留为各自主题。脚本身份、证据与限制保留在[测试记录](testing.md)中；某个变体通过不代表该任务下全部脚本、模型或硬件组合通过。'), '']
+    lines += [('For each task, select a runnable representative configuration before testing and record its script, checkpoint/model size, dtype, device, tolerances and target acceptance level. Compare Jittor with an independent native reference under the same configuration. Acceptance does not require every script in the directory. Unselected variants or hardware-unavailable large models remain unverified, not failed; partial describes limited coverage, not failure of an accepted representative configuration.' if english else '每个任务先选择可运行的代表配置，记录脚本、checkpoint/模型规模、dtype、device、容差与目标验收等级，再与同配置的独立原生参考对拍。验收不要求跑完目录内所有脚本；未选变体或硬件无法运行的大模型保持未验证，不算失败。“部分”表示覆盖范围有限，不表示已验收的代表配置失败。'), '']
     lines += ['', ('Unit-test evidence remains bounded by its recorded nodes and hardware. Any accepted subset is partial here, even when every module has some evidence; a full-suite pass requires complete collection and execution evidence. Module/node mappings and limitations are linked from the testing guide. Host tests and native PyTorch runs never promote this row.' if english else '单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。'), '']
     return lines
 

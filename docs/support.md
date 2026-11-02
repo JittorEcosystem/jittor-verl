@@ -8,7 +8,7 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：315 通过、9 跳过；不代表张量或设备执行。
+本仓主机契约测试：316 通过、9 跳过；不代表张量或设备执行。
 
 ## 验收标准
 
@@ -32,7 +32,9 @@
 | 测试 / 示例 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
 | [单测](testing.md) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [ascend_extras](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [ascend_extras/grpo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [ascend_extras/gspo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [ascend_extras/ppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [cispo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [data_preprocess](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [dppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
@@ -54,10 +56,15 @@
 | [rollout_correction](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [router_replay](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay) | 未验证 | 未验证 | 未验证 | 未验证 |
 | [sapo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [sft](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft) | 未验证 | 未验证 | 未验证 | 未验证 |
-| [tuning](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [sft/gsm8k](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [sft/multiturn](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/multiturn) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [sft/vlm](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/vlm) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tuning/lora](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora) | 未验证 | 未验证 | 未验证 | 未验证 |
+| [tuning/scaling](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling) | 未验证 | 未验证 | 未验证 | 未验证 |
 
 示例任务行链接到固定版本的上游目录。没有独立任务目录的平铺教程保留为各自主题。脚本身份、证据与限制保留在[测试记录](testing.md)中；某个变体通过不代表该任务下全部脚本、模型或硬件组合通过。
+
+每个任务先选择可运行的代表配置，记录脚本、checkpoint/模型规模、dtype、device、容差与目标验收等级，再与同配置的独立原生参考对拍。验收不要求跑完目录内所有脚本；未选变体或硬件无法运行的大模型保持未验证，不算失败。“部分”表示覆盖范围有限，不表示已验收的代表配置失败。
 
 
 单测证据只覆盖已记录的节点与硬件。已验收子集在此汇总为“部分”，即使每个模块都有少量证据，也不能推导整套单测通过；完整验收需要完整收集与执行证据。模块/节点映射及限制见测试页入口。主机契约与原生 PyTorch 运行不会提升此行状态。

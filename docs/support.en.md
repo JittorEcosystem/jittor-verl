@@ -8,7 +8,7 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 315 passed, 9 skipped; no tensor/device execution.
+Local host contracts: 316 passed, 9 skipped; no tensor/device execution.
 
 ## Acceptance criteria
 
@@ -32,7 +32,9 @@ Unit tests are aggregated into one row; example tasks follow in the same table, 
 | Test / example | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|
 | [Unit tests](testing.en.md) | unverified | unverified | unverified | unverified |
-| [ascend_extras](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras) | unverified | unverified | unverified | unverified |
+| [ascend_extras/grpo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer) | unverified | unverified | unverified | unverified |
+| [ascend_extras/gspo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer) | unverified | unverified | unverified | unverified |
+| [ascend_extras/ppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer) | unverified | unverified | unverified | unverified |
 | [cispo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/cispo_trainer) | unverified | unverified | unverified | unverified |
 | [data_preprocess](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess) | unverified | unverified | unverified | unverified |
 | [dppo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/dppo_trainer) | unverified | unverified | unverified | unverified |
@@ -54,10 +56,15 @@ Unit tests are aggregated into one row; example tasks follow in the same table, 
 | [rollout_correction](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/rollout_correction) | unverified | unverified | unverified | unverified |
 | [router_replay](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/router_replay) | unverified | unverified | unverified | unverified |
 | [sapo_trainer](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sapo_trainer) | unverified | unverified | unverified | unverified |
-| [sft](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft) | unverified | unverified | unverified | unverified |
-| [tuning](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning) | unverified | unverified | unverified | unverified |
+| [sft/gsm8k](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k) | unverified | unverified | unverified | unverified |
+| [sft/multiturn](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/multiturn) | unverified | unverified | unverified | unverified |
+| [sft/vlm](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/vlm) | unverified | unverified | unverified | unverified |
+| [tuning/lora](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora) | unverified | unverified | unverified | unverified |
+| [tuning/scaling](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/scaling) | unverified | unverified | unverified | unverified |
 
 Example task rows link to pinned upstream directories. Flat tutorials without separate task directories remain individual topics. Script identities, evidence and limitations remain in the [testing records](testing.en.md). A passing variant does not accept every script, model or hardware combination in the task.
+
+For each task, select a runnable representative configuration before testing and record its script, checkpoint/model size, dtype, device, tolerances and target acceptance level. Compare Jittor with an independent native reference under the same configuration. Acceptance does not require every script in the directory. Unselected variants or hardware-unavailable large models remain unverified, not failed; partial describes limited coverage, not failure of an accepted representative configuration.
 
 
 Unit-test evidence remains bounded by its recorded nodes and hardware. Any accepted subset is partial here, even when every module has some evidence; a full-suite pass requires complete collection and execution evidence. Module/node mappings and limitations are linked from the testing guide. Host tests and native PyTorch runs never promote this row.
