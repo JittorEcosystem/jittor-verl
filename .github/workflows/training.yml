@@ -1,0 +1,31 @@
+name: Fixed CPU training protocol
+on:
+  schedule:
+    - cron: '27 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fixed-training-protocol
+  cancel-in-progress: false
+jobs:
+  numerical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Provision independent runtimes and compare complete training protocol
+        run: python tools/provision_training.py --state-root "$RUNNER_TEMP/training-protocol" --run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: training-protocol-evidence
+          path: |
+            ${{ runner.temp }}/training-protocol/logs
+            ${{ runner.temp }}/training-protocol/evidence
+            ${{ runner.temp }}/training-protocol/provision.json
+            ${{ runner.temp }}/training-protocol/commands.json
+            ${{ runner.temp }}/training-protocol/resolved-lock-*.txt

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "library": "verl",
+  "upstream_repository": "https://github.com/verl-project/verl",
+  "upstream_commit": "e5a627cf55c94d85406556854c2c1a22db4ff5e7",
+  "upstream_version": "0.10.0.dev",
+  "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+  "devices": [
+    "cpu",
+    "cuda"
+  ],
+  "source_migration_commit": "140dab6693972a01b31f21101879962d20db1763",
+  "adapter_enabled": false,
+  "status": "unverified-after-migration",
+  "scope": "Three seeds and three optimizer updates, complete gradients and source proof; not a full-library support claim."
+}

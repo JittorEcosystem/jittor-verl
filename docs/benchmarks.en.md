@@ -13,3 +13,5 @@ python tools/benchmark.py --backend torch --device cpu --task grpo --batch 32 --
 Reports include verified backend identity, real device probe, synchronization each iteration, warmup, seed, input shape, pinned version and raw timings. GRPO uses four responses per prompt and requires batch divisibility by four. Throughput means input rows/s. Initialization/input generation are outside timing; completion synchronization is inside. Output placement is checked each iteration. CUDA rejects ROCm ambiguity. Only new external report files are allowed; failed execution cannot produce a successful timing record.
 
 Match shapes, threads/hardware, versions and iteration counts, establish numerical agreement first, then compare medians and raw samples. No real device benchmark score is published; CI validates parameters and negative controls only.
+
+Use the [fixed training protocol](testing.en.md) for complete gradients and three-step numerical acceptance; timings do not replace it.

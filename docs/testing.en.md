@@ -22,3 +22,20 @@ External evidence captures collected nodes, setup/call/teardown, skips, xfails, 
 The support page aggregates official tests into the **Unit tests** row. Full module paths, per-device status, node mappings and limitations remain in [`scope.json` → `upstream_features` with `group=tests`](../support/scope.json); execution evidence remains in [`results.json` → `runtime_runs`](../support/results.json). Use `--node` to select a module or parameterized node. A module row with accepted nodes is not proof that its entire collection passed.
 
 Example task rows group runnable scripts by the first directory beneath `examples/` (for example, `examples/gdpo_trainer`). Deeper model/device variants remain in that task. The complete script list and per-script evidence remain in `scope.json.upstream_features` where `group=examples`; the public directory link points to the pinned upstream commit.
+
+## Fixed training protocol migrated from the core repository
+
+`tools/training/` and `tools/run_training_protocol.py` own the full numerical protocol without importing the core repository's tests. `benchmark.py` remains the timing entry point. This protocol compares identical weights, seeds 0/7/19, every requested gradient and three optimizer updates. Host contracts do not establish numerical or device acceptance.
+
+```bash
+# From a clean integration checkout, with Python 3.11 and a C++ toolchain:
+python tools/provision_training.py --state-root "$STATE/training" --run
+# With independent environments already provisioned:
+python tools/run_training_protocol.py --oracle-python "$ORACLE_PY" \
+  --candidate-python "$SHIM_PY" --upstream "$UPSTREAM" --wheel "$WHEEL" \
+  --device cpu --output "$STATE/evidence"
+```
+
+`support/training-protocol.json` pins upstream and core/compat sources. Install both `jittor` and `jittor-compat` from that Git commit; an unproven editable install is rejected. The launcher rejects identical interpreters, existing output directories, missing dependencies and source mismatches, with separate worker caches. CUDA requires an explicitly provisioned toolchain and device; ROCm/Ascend are outside this protocol. The daily CPU workflow runs the complete protocol and retains failure logs externally. Numerical acceptance has not been rerun after migration: `unverified-after-migration` does not upgrade support status.
+
+**Version separation:** this component protocol pins VERL `0.10.0.dev` (`e5a627cf…`) for GAE/vanilla PPO loss and k3 distillation only. It does not load the `0.9.1` adapter; do not install the `jittor-verl` distribution in this candidate environment. It grants no `0.9.1` adapter, Ray, rollout or full PPO support. Ordinary official tests, examples and the adapter continue to use `0.9.1` in `upstream/lock.json`.
