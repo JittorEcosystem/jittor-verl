@@ -11,3 +11,9 @@
 A supported/partial claim requires kind=official-tests, backend=jittor, device/platform_family, hardware, probe_device, fallback_before/after, upstream_commit/library_version, framework_source_commit/compat_source_commit, jittor_version/integration_version/compat_version, runtime_source_sha256, collected/reports/collection_errors/exit_code. Every required node must pass setup/call/teardown; skips and xfails fail validation. `oracle_run_id` references independent torch evidence on the same platform/hardware/upstream. `comparison` supplies kind=official_assertions, reviewed_nodes, description, atol/rtol for reviewed numerical assertions. Runners provide raw records; attach oracle associations and assertion review only after review, never by inventing outcomes. Unverifiable installed source identity stays null until a traceable installation supplies evidence.
 
 Run `python tools/check_support.py`, then `python tools/support_matrix.py --update` to regenerate the unique bilingual matrix. CI rejects drift. Keep full raw reports externally; commit only reviewed compact evidence.
+
+## Two scopes
+
+`scope.json.upstream_features` discovers user-facing capabilities from pinned algorithm registrations, training/rollout entry points and official feature guides. `cases` retains adapter and tooling contracts. They appear in separate sections of one matrix and cannot borrow acceptance from each other. Newly discovered entries start unverified and use the same per-device evidence checks.
+
+After reviewing an upstream upgrade, run `python tools/upstream_inventory.py --write-catalog` and `python tools/support_matrix.py --update`. Stable IDs preserve reviewed evidence; removed entries require explicit review. CI rejects missing rows and stale generated pages. Algorithm primitives and full training workflows are different acceptance units, not one library-wide support percentage.

@@ -218,5 +218,2661 @@
       "test_nodes": [],
       "runtime_evidence": {}
     }
+  ],
+  "upstream_features": [
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-gae",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GAE 优势估计",
+      "description_en": "GAE advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-gdpo",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GDPO 优势估计",
+      "description_en": "GDPO advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-gpg",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GPG 优势估计",
+      "description_en": "GPG advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-grpo",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GRPO 优势估计",
+      "description_en": "GRPO advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-grpo-passk",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GRPO_PASSK 优势估计",
+      "description_en": "GRPO_PASSK advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-grpo-vectorized",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "GRPO_VECTORIZED 优势估计",
+      "description_en": "GRPO_VECTORIZED advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-opo",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "OPO 优势估计",
+      "description_en": "OPO advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-optimal-token-baseline",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "OPTIMAL_TOKEN_BASELINE 优势估计",
+      "description_en": "OPTIMAL_TOKEN_BASELINE advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-reinforce-plus-plus",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "REINFORCE_PLUS_PLUS 优势估计",
+      "description_en": "REINFORCE_PLUS_PLUS advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-reinforce-plus-plus-baseline",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "REINFORCE_PLUS_PLUS_BASELINE 优势估计",
+      "description_en": "REINFORCE_PLUS_PLUS_BASELINE advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-remax",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "REMAX 优势估计",
+      "description_en": "REMAX advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-rloo",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "RLOO 优势估计",
+      "description_en": "RLOO advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-rloo-vectorized",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "RLOO_VECTORIZED 优势估计",
+      "description_en": "RLOO_VECTORIZED advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "advantage-tir-optimal-token-baseline",
+      "group": "advantage-estimators",
+      "category": "algorithm_registration",
+      "description_zh": "TIR_OPTIMAL_TOKEN_BASELINE 优势估计",
+      "description_en": "TIR_OPTIMAL_TOKEN_BASELINE advantage estimation",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "agent-custom-tool",
+      "group": "agentic-and-multimodal",
+      "category": "source_entry",
+      "description_zh": "自定义工具注册与函数工具",
+      "description_en": "Custom tool registration and function tools",
+      "sources": [
+        "verl/tools/function_tool.py",
+        "verl/tools/tool_registry.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "agent-single-turn",
+      "group": "agentic-and-multimodal",
+      "category": "source_entry",
+      "description_zh": "单轮 Agent rollout",
+      "description_en": "Single-turn agent rollout",
+      "sources": [
+        "verl/experimental/agent_loop/single_turn_agent_loop.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "agent-tool-loop",
+      "group": "agentic-and-multimodal",
+      "category": "source_entry",
+      "description_zh": "多轮 Agent 工具调用与解析",
+      "description_en": "Multi-turn agent tool calling and parsing",
+      "sources": [
+        "verl/experimental/agent_loop/tool_agent_loop.py",
+        "verl/experimental/agent_loop/tool_parser.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "audio-input-contract",
+      "group": "agentic-and-multimodal",
+      "category": "test_contract",
+      "description_zh": "音频输入/服务契约（由官方测试发现）",
+      "description_en": "Audio input/server contracts discovered from official tests",
+      "sources": [
+        "tests/experimental/agent_loop/test_audio_server_contract_on_cpu.py",
+        "tests/utils/test_audio_input_support_on_cpu.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "multimodal-data",
+      "group": "agentic-and-multimodal",
+      "category": "source_entry",
+      "description_zh": "视觉多模态数据与位置编码",
+      "description_en": "Vision multimodal data and position handling",
+      "sources": [
+        "tests/experimental/agent_loop/test_multi_modal.py",
+        "tests/experimental/agent_loop/test_multimodal_position_ids_on_cpu.py",
+        "verl/utils/dataset/vision_utils.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "checkpoint-save-resume",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "训练 checkpoint 保存/恢复",
+      "description_en": "Training checkpoint save and restore",
+      "sources": [
+        "verl/utils/checkpoint/checkpoint_manager.py",
+        "verl/utils/checkpoint/fsdp_checkpoint_manager.py",
+        "verl/utils/checkpoint/megatron_checkpoint_manager.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "model-export",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "FSDP/Megatron 权重合并与导出",
+      "description_en": "FSDP/Megatron weight merging and export",
+      "sources": [
+        "verl/model_merger/__main__.py",
+        "verl/model_merger/fsdp_model_merger.py",
+        "verl/model_merger/megatron_model_merger.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-delta",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "DELTA 训练/rollout 权重同步引擎",
+      "description_en": "DELTA training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/delta_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-hccl",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "HCCL 训练/rollout 权重同步引擎",
+      "description_en": "HCCL training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/hccl_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-kimi",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "KIMI 训练/rollout 权重同步引擎",
+      "description_en": "KIMI training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/kimi_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-mooncake",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "MOONCAKE 训练/rollout 权重同步引擎",
+      "description_en": "MOONCAKE training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/mooncake_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-nccl",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "NCCL 训练/rollout 权重同步引擎",
+      "description_en": "NCCL training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/nccl_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "weight-sync-nixl",
+      "group": "checkpoint-and-export",
+      "category": "source_entry",
+      "description_zh": "NIXL 训练/rollout 权重同步引擎",
+      "description_en": "NIXL training/rollout weight synchronization engine",
+      "sources": [
+        "verl/checkpoint_engine/nixl_checkpoint_engine.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "data-protocol",
+      "group": "data-and-models",
+      "category": "source_entry",
+      "description_zh": "DataProto 与 TensorDict 批次交换",
+      "description_en": "DataProto and TensorDict batch interchange",
+      "sources": [
+        "tests/test_protocol_on_cpu.py",
+        "verl/protocol.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "data-rl-sft",
+      "group": "data-and-models",
+      "category": "source_entry",
+      "description_zh": "RL/SFT 数据预处理与数据集",
+      "description_en": "RL/SFT preprocessing and datasets",
+      "sources": [
+        "docs/preparation/prepare_data.rst",
+        "verl/utils/dataset/multiturn_sft_dataset.py",
+        "verl/utils/dataset/rl_dataset.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "model-integration",
+      "group": "data-and-models",
+      "category": "source_entry",
+      "description_zh": "LLM/VLM 模型注册与 HF 权重接入",
+      "description_en": "LLM/VLM registration and Hugging Face weight integration",
+      "sources": [
+        "verl/models/registry.py",
+        "verl/models/weight_loader_registry.py",
+        "verl/trainer/config/model/hf_model.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "deployment-ascend",
+      "group": "deployment-and-observability",
+      "category": "optional_guidance",
+      "description_zh": "官方 Ascend 部署/平台指南（可选）",
+      "description_en": "Official optional Ascend deployment/platform guidance",
+      "sources": [
+        "docs/ascend_tutorial/zh/feature_support/ascend_backend_features.md",
+        "docs/ascend_tutorial/zh/get_start/quick_start.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "deployment-containers",
+      "group": "deployment-and-observability",
+      "category": "source_entry",
+      "description_zh": "官方 CUDA 容器部署示例",
+      "description_en": "Official CUDA container deployment examples",
+      "sources": [
+        "docker/Dockerfile.stable.sglang",
+        "docker/Dockerfile.stable.trtllm",
+        "docker/Dockerfile.stable.vllm"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "deployment-rocm",
+      "group": "deployment-and-observability",
+      "category": "optional_guidance",
+      "description_zh": "官方 AMD/ROCm 部署指南（可选）",
+      "description_en": "Official optional AMD/ROCm deployment guidance",
+      "sources": [
+        "docs/amd_tutorial/amd_quick_start.rst",
+        "docs/amd_tutorial/amd_vllm_page.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "deployment-skypilot",
+      "group": "deployment-and-observability",
+      "category": "source_entry",
+      "description_zh": "SkyPilot 集群启动示例",
+      "description_en": "SkyPilot cluster launch examples",
+      "sources": [
+        "examples/tutorial/skypilot/verl-grpo.yaml",
+        "examples/tutorial/skypilot/verl-ppo.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "deployment-slurm",
+      "group": "deployment-and-observability",
+      "category": "source_entry",
+      "description_zh": "Slurm 多节点启动示例",
+      "description_en": "Slurm multi-node launch example",
+      "sources": [
+        "examples/tutorial/slurm/ray_on_slurm.slurm"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "generation-server",
+      "group": "deployment-and-observability",
+      "category": "source_entry",
+      "description_zh": "独立生成服务入口",
+      "description_en": "Standalone generation server entry point",
+      "sources": [
+        "verl/trainer/main_generation_server.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "profiling-guidance",
+      "group": "deployment-and-observability",
+      "category": "optional_guidance",
+      "description_zh": "训练/rollout 性能剖析指南（可选）",
+      "description_en": "Optional training/rollout profiling guidance",
+      "sources": [
+        "docs/perf/nsight_profiling.md",
+        "docs/perf/torch_profiling.md",
+        "docs/perf/verl_profiler_system.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "dynamic-batching",
+      "group": "memory-and-precision",
+      "category": "source_entry",
+      "description_zh": "按 token 预算动态批处理",
+      "description_en": "Token-budget dynamic batching",
+      "sources": [
+        "verl/trainer/config/actor/actor.yaml",
+        "verl/trainer/config/rollout/rollout.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "memory-offload",
+      "group": "memory-and-precision",
+      "category": "source_entry",
+      "description_zh": "模型参数/优化器状态卸载配置",
+      "description_en": "Parameter/optimizer offload configuration",
+      "sources": [
+        "verl/trainer/config/engine/fsdp.yaml",
+        "verl/trainer/config/engine/megatron.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "memory-recompute-packing",
+      "group": "memory-and-precision",
+      "category": "source_entry",
+      "description_zh": "梯度检查点与去 padding 配置",
+      "description_en": "Gradient checkpointing and padding removal configuration",
+      "sources": [
+        "verl/trainer/config/model/hf_model.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "mixed-precision",
+      "group": "memory-and-precision",
+      "category": "source_entry",
+      "description_zh": "BF16/FP16 混合精度配置",
+      "description_en": "BF16/FP16 mixed-precision configuration",
+      "sources": [
+        "verl/trainer/config/engine/automodel.yaml",
+        "verl/trainer/config/engine/fsdp.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-agent-loop",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "Agent 循环扩展（官方可选功能指南）",
+      "description_en": "Agent loop extension (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/agent_loop.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-async-on-policy-distill",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "异步在线蒸馏（官方可选功能指南）",
+      "description_en": "Asynchronous on-policy distillation (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/async-on-policy-distill.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-attention-implementation",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "注意力实现选择（官方可选功能指南）",
+      "description_en": "Attention implementation selection (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/attention_implementation.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-checkpoint",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "checkpoint 使用指南（官方可选功能指南）",
+      "description_en": "Checkpoint usage (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/checkpoint.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-deepseek-v4-integration",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "DeepSeek V4 接入（官方可选功能指南）",
+      "description_en": "DeepSeek V4 integration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/deepseek_v4_integration.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-delta-weight-sync",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "增量权重同步（官方可选功能指南）",
+      "description_en": "Delta weight synchronization (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/delta_weight_sync.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-determinism",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "确定性与复现配置（官方可选功能指南）",
+      "description_en": "Determinism and reproducibility (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/determinism.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-dpo-extension",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "DPO 扩展示例（官方可选功能指南）",
+      "description_en": "DPO extension example (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/dpo_extension.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-dynamic-context-parallel",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "动态上下文并行（官方可选功能指南）",
+      "description_en": "Dynamic context parallelism (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/dynamic_context_parallel.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-dynamic-schedule",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "异步训练动态资源调度（官方可选功能指南）",
+      "description_en": "Dynamic asynchronous resource scheduling (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/dynamic_schedule.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-fsdp-extension",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "FSDP 自定义扩展（官方可选功能指南）",
+      "description_en": "FSDP customization (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/fsdp_extension.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-fsdp-turbo-backend",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "FSDP Turbo 配置（官方可选功能指南）",
+      "description_en": "FSDP Turbo configuration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/fsdp_turbo_backend.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-fully-async",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "完全异步训练配置（官方可选功能指南）",
+      "description_en": "Fully asynchronous training configuration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/fully_async.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-grafana-prometheus",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "Grafana/Prometheus 监控（官方可选功能指南）",
+      "description_en": "Grafana/Prometheus monitoring (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/grafana_prometheus.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-megatron-extension",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "Megatron 自定义扩展（官方可选功能指南）",
+      "description_en": "Megatron customization (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/megatron_extension.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-megatron-lite-backend",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "Megatron Lite 配置（官方可选功能指南）",
+      "description_en": "Megatron Lite configuration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/megatron_lite_backend.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-mtp",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "多 token 预测 MTP（官方可选功能指南）",
+      "description_en": "Multi-token prediction (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/mtp.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-one-step-off",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "One-step-off 配置（官方可选功能指南）",
+      "description_en": "One-step-off configuration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/one_step_off.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-placement",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "训练/rollout 资源放置（官方可选功能指南）",
+      "description_en": "Training/rollout resource placement (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/placement.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-ppo-lora",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "PPO/GRPO LoRA 微调（官方可选功能指南）",
+      "description_en": "PPO/GRPO LoRA fine-tuning (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/ppo_lora.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-reward-loop",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "奖励循环扩展（官方可选功能指南）",
+      "description_en": "Reward loop extension (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/reward_loop.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-rl-insight",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "RL 指标诊断（官方可选功能指南）",
+      "description_en": "RL metric diagnostics (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/rl_insight.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-rollout-trace",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "rollout 轨迹追踪（官方可选功能指南）",
+      "description_en": "Rollout tracing (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/rollout_trace.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-rope",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "RoPE 位置编码配置（官方可选功能指南）",
+      "description_en": "RoPE position encoding configuration (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/rope.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-skip-manager",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "训练步骤跳过管理（官方可选功能指南）",
+      "description_en": "Training-step skip management (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/skip_manager.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-advance-v1-async-trainer",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "V1 异步 trainer（官方可选功能指南）",
+      "description_en": "V1 asynchronous trainer (official optional-feature guidance)",
+      "sources": [
+        "docs/advance/v1_async_trainer.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-baseline",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "算法基线对照（官方可选功能指南）",
+      "description_en": "Algorithm baseline comparisons (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/baseline.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-dapo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "DAPO 算法（官方可选功能指南）",
+      "description_en": "DAPO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/dapo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-dppo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "DPPO 算法（官方可选功能指南）",
+      "description_en": "DPPO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/dppo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-dro",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "DRO 算法（官方可选功能指南）",
+      "description_en": "DRO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/dro.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-entropy",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "熵正则配置（官方可选功能指南）",
+      "description_en": "Entropy regularization (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/entropy.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-gpg",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "GPG 算法（官方可选功能指南）",
+      "description_en": "GPG algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/gpg.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-grpo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "GRPO 算法（官方可选功能指南）",
+      "description_en": "GRPO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/grpo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-opd",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "在线策略蒸馏（官方可选功能指南）",
+      "description_en": "On-policy distillation (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/opd.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-opo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "OPO 算法（官方可选功能指南）",
+      "description_en": "OPO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/opo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-otb",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "最优 token baseline（官方可选功能指南）",
+      "description_en": "Optimal token baseline (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/otb.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-ppo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "PPO 算法（官方可选功能指南）",
+      "description_en": "PPO algorithm (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/ppo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-rollout-corr",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "rollout 策略偏差修正（官方可选功能指南）",
+      "description_en": "Rollout policy correction (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/rollout_corr.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-rollout-corr-math",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "rollout 策略修正数学说明（官方可选功能指南）",
+      "description_en": "Rollout correction mathematical guide (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/rollout_corr_math.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-spin",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "SPIN 扩展（官方可选功能指南）",
+      "description_en": "SPIN extension (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/spin.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-algo-sppo",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "SPPO 扩展（官方可选功能指南）",
+      "description_en": "SPPO extension (official optional-feature guidance)",
+      "sources": [
+        "docs/algo/sppo.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-data-transfer-queue",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "训练数据传输队列（官方可选功能指南）",
+      "description_en": "Training data transfer queue (official optional-feature guidance)",
+      "sources": [
+        "docs/data/transfer_queue.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-examples-multi-modal-example",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "视觉多模态训练示例（官方可选功能指南）",
+      "description_en": "Vision multimodal training example (official optional-feature guidance)",
+      "sources": [
+        "docs/examples/multi_modal_example.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-low-precision-fp8",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "FP8 低精度（官方可选功能指南）",
+      "description_en": "FP8 low precision (official optional-feature guidance)",
+      "sources": [
+        "docs/low_precision/fp8.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-low-precision-nvfp4-qat",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "NVFP4 量化感知训练（官方可选功能指南）",
+      "description_en": "NVFP4 quantization-aware training (official optional-feature guidance)",
+      "sources": [
+        "docs/low_precision/nvfp4_qat.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-perf-rollout-kv-offload",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "rollout KV cache 卸载（官方可选功能指南）",
+      "description_en": "Rollout KV cache offload (official optional-feature guidance)",
+      "sources": [
+        "docs/perf/rollout_kv_offload.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-sglang-multiturn-multiturn",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "SGLang 多轮交互（官方可选功能指南）",
+      "description_en": "SGLang multi-turn interaction (official optional-feature guidance)",
+      "sources": [
+        "docs/sglang_multiturn/multiturn.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-sglang-multiturn-sandbox-fusion",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "SGLang 沙箱工具交互（官方可选功能指南）",
+      "description_en": "SGLang sandbox tool interaction (official optional-feature guidance)",
+      "sources": [
+        "docs/sglang_multiturn/sandbox_fusion.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-sglang-multiturn-search-tool-example",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "搜索工具调用示例（官方可选功能指南）",
+      "description_en": "Search-tool example (official optional-feature guidance)",
+      "sources": [
+        "docs/sglang_multiturn/search_tool_example.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "optional-guide-start-multinode",
+      "group": "optional-documented-features",
+      "category": "optional_guidance",
+      "description_zh": "多节点训练部署（官方可选功能指南）",
+      "description_en": "Multi-node training deployment (official optional-feature guidance)",
+      "sources": [
+        "docs/start/multinode.rst"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "parallel-megatron",
+      "group": "parallelism-and-scheduling",
+      "category": "source_entry",
+      "description_zh": "张量/流水线/专家/上下文并行配置",
+      "description_en": "Tensor/pipeline/expert/context parallel configuration",
+      "sources": [
+        "verl/trainer/config/engine/megatron.yaml"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "parallel-ray",
+      "group": "parallelism-and-scheduling",
+      "category": "source_entry",
+      "description_zh": "Ray worker 分组与分布式调度",
+      "description_en": "Ray worker groups and distributed scheduling",
+      "sources": [
+        "docs/single_controller.rst",
+        "verl/single_controller/ray/base.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "parallel-ulysses",
+      "group": "parallelism-and-scheduling",
+      "category": "source_entry",
+      "description_zh": "Ulysses 序列并行",
+      "description_en": "Ulysses sequence parallelism",
+      "sources": [
+        "tests/models/test_transformers_ulysses.py",
+        "verl/utils/ulysses.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-bypass-mode",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "BYPASS_MODE 策略损失",
+      "description_en": "BYPASS_MODE policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-cispo",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "CISPO 策略损失",
+      "description_en": "CISPO policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-clip-cov",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "CLIP_COV 策略损失",
+      "description_en": "CLIP_COV policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-dppo-kl",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "DPPO_KL 策略损失",
+      "description_en": "DPPO_KL policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-dppo-tv",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "DPPO_TV 策略损失",
+      "description_en": "DPPO_TV policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-dro",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "DRO 策略损失",
+      "description_en": "DRO policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-geo-mean",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "GEO_MEAN 策略损失",
+      "description_en": "GEO_MEAN policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-gpg",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "GPG 策略损失",
+      "description_en": "GPG policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-gspo",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "GSPO 策略损失",
+      "description_en": "GSPO policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-kl-cov",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "KL_COV 策略损失",
+      "description_en": "KL_COV policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-sapo",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "SAPO 策略损失",
+      "description_en": "SAPO policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "policy-loss-vanilla",
+      "group": "policy-losses",
+      "category": "algorithm_registration",
+      "description_zh": "VANILLA 策略损失",
+      "description_en": "VANILLA policy loss",
+      "sources": [
+        "verl/trainer/ppo/core_algos.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "reward-code",
+      "group": "rewards",
+      "category": "source_entry",
+      "description_zh": "代码执行与沙箱奖励",
+      "description_en": "Code execution and sandbox rewards",
+      "sources": [
+        "verl/utils/reward_score/prime_code/testing_util.py",
+        "verl/utils/reward_score/sandbox_fusion/utils.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "reward-custom-function",
+      "group": "rewards",
+      "category": "source_entry",
+      "description_zh": "自定义奖励函数接口",
+      "description_en": "Custom reward-function interface",
+      "sources": [
+        "docs/preparation/reward_function.rst",
+        "verl/trainer/ppo/reward.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "reward-math",
+      "group": "rewards",
+      "category": "source_entry",
+      "description_zh": "数学题规则奖励",
+      "description_en": "Rule-based mathematical rewards",
+      "sources": [
+        "verl/utils/reward_score/geo3k.py",
+        "verl/utils/reward_score/gsm8k.py",
+        "verl/utils/reward_score/math_verify.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "reward-model",
+      "group": "rewards",
+      "category": "source_entry",
+      "description_zh": "判别式/生成式奖励模型入口",
+      "description_en": "Discriminative/generative reward model entry points",
+      "sources": [
+        "tests/experimental/reward_loop/test_reward_model_disrm.py",
+        "tests/experimental/reward_loop/test_reward_model_genrm.py",
+        "verl/experimental/reward_loop/reward_model.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "reward-service",
+      "group": "rewards",
+      "category": "source_entry",
+      "description_zh": "远程奖励服务与限流",
+      "description_en": "Remote reward services and rate limiting",
+      "sources": [
+        "verl/experimental/reward_loop/reward_manager/limited.py",
+        "verl/experimental/reward_loop/reward_manager/remote.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-engine-hf",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "Hugging Face 采样/生成后端",
+      "description_en": "Hugging Face rollout/generation backend",
+      "sources": [
+        "verl/workers/rollout/hf_rollout.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-engine-naive",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "Naive 采样/生成后端",
+      "description_en": "Naive rollout/generation backend",
+      "sources": [
+        "verl/workers/rollout/naive/naive_rollout.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-engine-sglang",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "SGLang 采样/生成后端",
+      "description_en": "SGLang rollout/generation backend",
+      "sources": [
+        "verl/workers/rollout/sglang_rollout/sglang_rollout.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-engine-trtllm",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "TensorRT-LLM 采样/生成后端",
+      "description_en": "TensorRT-LLM rollout/generation backend",
+      "sources": [
+        "verl/workers/rollout/trtllm_rollout/trtllm_rollout.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-engine-vllm",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "vLLM 采样/生成后端",
+      "description_en": "vLLM rollout/generation backend",
+      "sources": [
+        "verl/workers/rollout/vllm_rollout/vllm_rollout.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-pd-sglang",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "SGLang prefill/decode 分离入口",
+      "description_en": "SGLang prefill/decode disaggregation entry point",
+      "sources": [
+        "verl/workers/rollout/sglang_rollout/sglang_pd_replica.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "rollout-pd-vllm",
+      "group": "rollout-engines",
+      "category": "source_entry",
+      "description_zh": "vLLM prefill/decode 分离入口",
+      "description_en": "vLLM prefill/decode disaggregation entry point",
+      "sources": [
+        "verl/workers/rollout/vllm_rollout/vllm_pd_replica.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-automodel",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "AutoModel 训练引擎接入候选",
+      "description_en": "AutoModel training engine integration candidate",
+      "sources": [
+        "verl/trainer/config/engine/automodel.yaml",
+        "verl/workers/engine/automodel/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-fsdp",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "FSDP / FSDP2 训练引擎接入候选",
+      "description_en": "FSDP / FSDP2 training engine integration candidate",
+      "sources": [
+        "verl/trainer/config/engine/fsdp.yaml",
+        "verl/workers/engine/fsdp/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-fsdp-turbo",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "FSDP Turbo 训练引擎接入",
+      "description_en": "FSDP Turbo training engine integration",
+      "sources": [
+        "verl/workers/engine/fsdp/fsdp_turbo_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-megatron",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "Megatron 训练引擎接入候选",
+      "description_en": "Megatron training engine integration candidate",
+      "sources": [
+        "verl/trainer/config/engine/megatron.yaml",
+        "verl/workers/engine/megatron/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-mindspeed",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "MindSpeed 训练引擎接入候选",
+      "description_en": "MindSpeed training engine integration candidate",
+      "sources": [
+        "verl/workers/engine/mindspeed/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-torchtitan",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "TorchTitan 训练引擎接入候选",
+      "description_en": "TorchTitan training engine integration candidate",
+      "sources": [
+        "verl/trainer/config/engine/torchtitan.yaml",
+        "verl/workers/engine/torchtitan/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "training-engine-veomni",
+      "group": "training-engines",
+      "category": "source_entry",
+      "description_zh": "VeOmni 训练引擎接入候选",
+      "description_en": "VeOmni training engine integration candidate",
+      "sources": [
+        "verl/trainer/config/engine/veomni.yaml",
+        "verl/workers/engine/veomni/transformer_impl.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-evaluation",
+      "group": "training-workflows",
+      "category": "source_entry",
+      "description_zh": "独立模型评估入口",
+      "description_en": "Standalone model evaluation entry point",
+      "sources": [
+        "verl/trainer/config/evaluation.yaml",
+        "verl/trainer/main_eval.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-cispo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "CISPO 官方训练示例入口",
+      "description_en": "CISPO official training example entry point",
+      "sources": [
+        "examples/cispo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-dppo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "DPPO 官方训练示例入口",
+      "description_en": "DPPO official training example entry point",
+      "sources": [
+        "examples/dppo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-gdpo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "GDPO 官方训练示例入口",
+      "description_en": "GDPO official training example entry point",
+      "sources": [
+        "examples/gdpo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-gmpo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "GMPO 官方训练示例入口",
+      "description_en": "GMPO official training example entry point",
+      "sources": [
+        "examples/gmpo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-gpg",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "GPG 官方训练示例入口",
+      "description_en": "GPG official training example entry point",
+      "sources": [
+        "examples/gpg_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-grpo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "GRPO 官方训练示例入口",
+      "description_en": "GRPO official training example entry point",
+      "sources": [
+        "examples/grpo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-gspo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "GSPO 官方训练示例入口",
+      "description_en": "GSPO official training example entry point",
+      "sources": [
+        "examples/gspo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-mtp",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "MTP 官方训练示例入口",
+      "description_en": "MTP official training example entry point",
+      "sources": [
+        "examples/mtp_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-on-policy-distillation",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "On-policy distillation 官方训练示例入口",
+      "description_en": "On-policy distillation official training example entry point",
+      "sources": [
+        "examples/on_policy_distillation_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-otb",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "OTB 官方训练示例入口",
+      "description_en": "OTB official training example entry point",
+      "sources": [
+        "examples/otb_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-ppo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "PPO 官方训练示例入口",
+      "description_en": "PPO official training example entry point",
+      "sources": [
+        "examples/ppo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-reinforce-plus-plus",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "REINFORCE++ 官方训练示例入口",
+      "description_en": "REINFORCE++ official training example entry point",
+      "sources": [
+        "examples/reinforce_plus_plus_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-remax",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "REMAX 官方训练示例入口",
+      "description_en": "REMAX official training example entry point",
+      "sources": [
+        "examples/remax_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-rloo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "RLOO 官方训练示例入口",
+      "description_en": "RLOO official training example entry point",
+      "sources": [
+        "examples/rloo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-example-sapo",
+      "group": "training-workflows",
+      "category": "official_example",
+      "description_zh": "SAPO 官方训练示例入口",
+      "description_en": "SAPO official training example entry point",
+      "sources": [
+        "examples/sapo_trainer/README.md"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-fully-async",
+      "group": "training-workflows",
+      "category": "source_entry",
+      "description_zh": "完全异步训练与 rollout 分离（实验入口）",
+      "description_en": "Fully asynchronous training/rollout separation (experimental entry point)",
+      "sources": [
+        "verl/experimental/fully_async_policy/fully_async_main.py",
+        "verl/experimental/fully_async_policy/fully_async_trainer.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-one-step-off",
+      "group": "training-workflows",
+      "category": "source_entry",
+      "description_zh": "One-step-off 异步流水线（实验入口）",
+      "description_en": "One-step-off asynchronous pipeline (experimental entry point)",
+      "sources": [
+        "verl/experimental/one_step_off_policy/main_ppo.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-ppo-driver",
+      "group": "training-workflows",
+      "category": "source_entry",
+      "description_zh": "PPO/GRPO 训练主流程与 actor/critic/reference 协作",
+      "description_en": "PPO/GRPO driver and actor/critic/reference orchestration",
+      "sources": [
+        "docs/examples/ppo_code_architecture.rst",
+        "verl/trainer/main_ppo.py",
+        "verl/trainer/ppo/ray_trainer.py"
+      ]
+    },
+    {
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "test_nodes": [],
+      "runtime_evidence": {},
+      "id": "workflow-sft",
+      "group": "training-workflows",
+      "category": "source_entry",
+      "description_zh": "监督微调 SFT（含多轮数据）",
+      "description_en": "Supervised fine-tuning, including multi-turn data",
+      "sources": [
+        "verl/trainer/config/sft_trainer_engine.yaml",
+        "verl/trainer/sft_trainer.py",
+        "verl/trainer/sft_trainer_ray.py"
+      ]
+    }
   ]
 }

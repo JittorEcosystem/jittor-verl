@@ -27,7 +27,7 @@ def validate(root=ROOT):
     package = json.loads((root/'compatibility.json').read_text())['package'].replace('-', '_')
     if runtime_inventory(root, package) != result['runtime_source_sha256']:
         raise ValueError('Runtime inventory differs: changed, added or missing files')
-    ids = [case['id'] for case in scope['cases']]
+    ids = [case['id'] for case in scope['cases'] + scope.get('upstream_features', [])]
     if len(ids) != len(set(ids)):
         raise ValueError('Duplicate case ids')
     for case in scope['cases']:

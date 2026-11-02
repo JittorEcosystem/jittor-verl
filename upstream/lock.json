@@ -324,6 +324,7 @@
     "tests/workers/test_megatron_distillation_only_on_cpu.py": "366d0e950ffd629e5450610e80e760d184bedc7ddd593a72068a07a82dba0eac",
     "tests/workers/test_megatron_value_head_cp_layout_on_cpu.py": "de0498074c60b5a63e187951feca5a762fe9f935e635456c5db8113e9271de6e",
     "tests/workers/test_packed_pad_to_length_on_cpu.py": "c403af36a87936a05fb658c4091c0835346405cd0e5bb926d653419bd0139fa1",
-    "tests/workers/test_router_replay_engine_helpers_on_cpu.py": "9126b87eb20d983b98acf629a322675f41f38d1113a5ff3b2aab13fcbf627315"
+    "tests/workers/test_router_replay_engine_helpers_on_cpu.py": "9126b87eb20d983b98acf629a322675f41f38d1113a5ff3b2aab13fcbf627315",
+    "Notice.txt": "f40ed94400d2b9636afb1f8019ab817255b19892d426c40eebe0c60d4850a1c9"
   }
 }
