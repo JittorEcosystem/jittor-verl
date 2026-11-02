@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "interpretation": "Host contracts are not tensor/device/end-to-end acceptance.",
+  "cases": [
+    {
+      "id": "jagged-leaf-dispatch",
+      "description": "Private TensorDict helper predicates",
+      "tests": [
+        "tests/test_verl_adapter.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "jagged-positions",
+      "description": "Opt-in axis-2 position construction",
+      "tests": [
+        "tests/test_jagged_positions.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "optimizer-offload",
+      "description": "Owned optimizer offload/load hooks",
+      "tests": [
+        "tests/test_verl_optimizer_offload.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "device-probe",
+      "description": "Strict upstream NPU availability probe",
+      "tests": [
+        "tests/test_device_probe.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "native-npu",
+      "description": "Opt-in original HF Qwen3/Qwen3.5 operator selection",
+      "tests": [
+        "tests/test_native_npu.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "worker-context",
+      "description": "Worker/thread ACL context and serialization controls",
+      "tests": [
+        "tests/test_worker_npu_context.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "hf-async-rollout",
+      "description": "TP=PP=1 HF async rollout plugin lifecycle",
+      "tests": [
+        "tests/test_hf_async_rollout.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "valuehead-attention",
+      "description": "Explicit eager attention preserved in private loader",
+      "tests": [
+        "tests/test_valuehead_attention.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    },
+    {
+      "id": "resident-reference",
+      "description": "Opt-in FSDP2 resident reference ownership",
+      "tests": [
+        "tests/test_fsdp2_resident_reference.py"
+      ],
+      "host_contract": "fixture_subset_passed",
+      "backends": {
+        "cpu": "unverified",
+        "cuda": "unverified",
+        "rocm": "unverified",
+        "ascend": "unverified"
+      },
+      "evidence": "results.json"
+    }
+  ]
+}

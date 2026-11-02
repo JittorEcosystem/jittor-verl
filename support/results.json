@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "status": "host_contracts_passed",
+  "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+  "package_version": "2.0.0.dev1",
+  "test_command": "python tools/run_host_tests.py",
+  "passed": 225,
+  "skipped": 9,
+  "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
+  "runtime_files_excluded": [],
+  "device_execution": false,
+  "raw_log_sha256": "90a5bb8809b6678fe4241d6d48729d705414c0c663b53fb68135b890f83d4afb",
+  "runtime_source_sha256": {
+    "jittor_verl/fsdp2_resident_reference.py": "526704c34097a6f0c6ff48234aca0624ce16705440baa72b95e5cbb31469387d",
+    "jittor_verl/hf_async_rollout.py": "dc23d0088884393fb4217fe164c59ead6a8992a9b985c04002a58083ec39cd6f",
+    "jittor_verl/native_npu.py": "7bb71984bc19d385be34a5b5caa012ad1987d3764d6ae024afb3286d3f844ed4",
+    "jittor_verl/valuehead_attention.py": "bbf260a0a8555ffdf7a157f769c6c30a8e00b4304e2ae63b61e244bb33c9b89f",
+    "jittor_verl/__init__.py": "081d5edc0eea471bff888d787e28b6eaf6a97d5ffe0c29c5ee77735e0b93c472",
+    "jittor_verl/optimizer_offload.py": "01b34a666e5565b10c43390ba6228007f7b3f2f08729808b032068db33fda487",
+    "jittor_verl/worker_npu_context.py": "8c077f709a6dfa7920ecf3509b57e8e2a813a313379bb2d0d0cf3f103ccc2fd4",
+    "jittor_verl/device_probe.py": "cf64fed2d2c14f304d5b581a13ff7a4c90792ca9241c7e43279f397d038a58b1",
+    "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
+    "jittor_verl/jagged_positions.py": "c5563ad558a1fbbb746672bccc7fe80f8f6c13ec66ab05868e08561faf205436"
+  },
+  "test_fixture_sha256": {
+    "tests/_verl_v091_jagged_fixture.py": "938c6641cfb122d484274f6898acce88e6cc0621f53261d8da40dfd6903e03ff",
+    "tests/_qwen3_source_fixture.py": "23b23083ea137c212b170457e256360ce2cf413dc4327067a17e02d3f229748a",
+    "tests/_npu_initializer_fixture.py": "eaaa73674bb6e17f3a881f4ec7e42e92fa4a53198479122ee8f853da573b3b2a",
+    "tests/_verl_v091_fixture.py": "71d79b6dd390d18f8d8f858031891dab70a3ddc23220dd4e763eb7bd1129d79e"
+  }
+}

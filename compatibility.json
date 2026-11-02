@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "package": "jittor-verl",
+  "version": "2.0.0.dev1",
+  "entry_point": "jittor_verl",
+  "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+  "upstream_versions": [
+    "0.9.1"
+  ],
+  "upstream_commit": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+  "source_guards": "Runtime modules contain accepted private source hashes; version alone is insufficient.",
+  "core_public_contracts": [
+    "jittor.compat.module_patcher",
+    "jittor.compat.torch"
+  ],
+  "full_library_support": false
+}
