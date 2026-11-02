@@ -1,19 +1,28 @@
 # 功能与芯片支持
 
-[English](support.en.md) · [首页](../README.md)
+[中文](support.md) · [English](support.en.md)
 
-host fixture 契约仅执行 Python 控制流，不做张量计算，因此不授予 CPU、CUDA、ROCm 或昇腾支持。当前数量和限制记录在[测试结果](../support/results.json)。
+这是唯一支持范围表，由范围与证据生成。官方能力发现目录不是验收结果，目录数量也不是支持率分母。
 
-| 场景 | host 覆盖 | CPU | CUDA | ROCm | 昇腾 |
+主机契约：268 通过、9 跳过；没有张量/设备执行。缺少外部独立 oracle bootstrap 的项目保持明确跳过。
+
+| 能力 | 主机证据 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|---|---|
-| Private TensorDict helper predicates | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Opt-in axis-2 position construction | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Owned optimizer offload/load hooks | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Strict upstream NPU availability probe | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Opt-in original HF Qwen3/Qwen3.5 operator selection | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Worker/thread ACL context and serialization controls | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| TP=PP=1 HF async rollout plugin lifecycle | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Explicit eager attention preserved in private loader | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
-| Opt-in FSDP2 resident reference ownership | fixture 契约 | 未验证 | 未验证 | 未验证 | 未验证 |
+| TensorDict 私有叶节点分派 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 轴 2 position_ids 构造 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 优化器状态卸载 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 设备探针控制流 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 原生 NPU 初始化 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| NPU worker 上下文 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| HF 异步 rollout | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| value head 注意力适配 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 常驻 reference 模型 | 受控 fixture 契约通过 | 待验收 | 待验收 | 待验收 | 待验收 |
+| GRPO 分组优势计算 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
+| GAE 优势与回报 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
+| 精选官方算法测试 | 工具负向测试；数值待验收 | 待验收 | 待验收 | 待验收 | 待验收 |
 
-每项设备声明都需要确切的上游、框架、插件提交，硬件、模型与精度，真实执行的测试及独立参考。缺硬件时保持未验证。可选外部 oracle bootstrap 不随本仓发行，显式提供前相关测试保持可见跳过。目前不声明完整 PPO/GRPO、模型训练、多卡扩展或速度支持。
+每个已验收单元格都要求框架/集成/上游源码匹配、真实平台、零 fallback 增量、每个要求节点完整通过，以及独立 PyTorch 对照和数值断言审查。单卡结论不能扩展为整个芯片家族。
+
+[Testing / 测试](testing.md) · [Capability discovery / 能力目录](upstream-guide.md) · [Benchmarks / 测速](benchmarks.md)
+
+先更新范围和真实证据，再执行 `python tools/support_matrix.py --update`。主机通过不自动提升设备状态；字段格式见 support 记录说明。

@@ -15,5 +15,10 @@ jobs:
         run: python -m pip install --no-deps 'jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat'
       - run: python tools/run_host_tests.py
       - run: python tools/check_package.py
+      - run: python tools/upstream_inventory.py
+      - run: python tools/check_support.py
+      - run: python tools/support_matrix.py
+      - run: python tools/run_upstream_tests.py --help
+      - run: python tools/benchmark.py --help
       - run: python -m build --no-isolation --outdir "$RUNNER_TEMP/artifacts"
       - run: python tools/check_package.py --artifacts "$RUNNER_TEMP/artifacts"

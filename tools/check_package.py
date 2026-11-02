@@ -24,7 +24,7 @@ def main():
             assert code==expected,(code-expected,expected-code)
         with tarfile.open(sdists[0]) as archive:
             names={name.split('/',1)[1] for name in archive.getnames() if '/' in name}
-            for folder in ('tests','docs','support'):
+            for folder in ('tests','docs','support','upstream','examples','tools'):
                 for p in (ROOT/folder).rglob('*'):
                     if p.is_file() and '__pycache__' not in p.parts:assert p.relative_to(ROOT).as_posix() in names,p
     print('Package, entry point, upstream version and artifact contracts passed')

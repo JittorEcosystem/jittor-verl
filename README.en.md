@@ -18,3 +18,11 @@ Host tests validate source guards, registration, ownership and fixture behavior.
 - [Pinned upstream documentation and examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b)
 
 `jittor_verl/` owns runtime integration; `tests/` owns fixtures and contracts; `support/` owns current machine-readable support records; `tools/` owns test/package checks. Raw logs, caches and models stay outside the repository.
+
+## Validation and maintenance
+
+- [Official guides and capability discovery](docs/upstream-guide.en.md)
+- [Official tests and acceptance](docs/testing.en.md)
+- [Common-task benchmarks](docs/benchmarks.en.md)
+
+`upstream/` stores licensed, hash-locked official test inputs. `support/upstream-catalog.json` is regenerated discovery data, `scope.json` defines acceptance scope, `results.json` records executed host evidence, and `case.template.json` starts new cases. These have distinct roles. `examples/` contains minimal API integration examples; full tutorials link upstream.

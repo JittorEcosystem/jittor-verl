@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "scope": "Selected official test files, not full-library support. CPU selection does not imply every parametrized test is CPU-only; evidence records each collected node.",
+  "suites": {
+    "algorithms": {
+      "device": "cpu",
+      "nodes": [
+        "tests/trainer/ppo/test_core_algos_on_cpu.py",
+        "tests/trainer/ppo/test_loss_aggregation_on_cpu.py"
+      ]
+    },
+    "protocol": {
+      "device": "cpu",
+      "nodes": [
+        "tests/test_protocol_on_cpu.py"
+      ]
+    }
+  }
+}

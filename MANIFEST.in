@@ -5,3 +5,6 @@ recursive-include tools *.py
 recursive-include support *.json *.md
 global-exclude *.py[cod]
 global-exclude __pycache__
+
+graft upstream
+graft examples

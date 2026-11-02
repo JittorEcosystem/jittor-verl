@@ -8,5 +8,9 @@
     "cuda": "unverified",
     "rocm": "unverified",
     "ascend": "unverified"
-  }
+  },
+  "evidence": "results.json",
+  "test_nodes": [],
+  "runtime_evidence": {},
+  "limitations": ""
 }
