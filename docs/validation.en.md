@@ -12,7 +12,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -25,7 +24,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -38,7 +36,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -55,7 +52,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -72,7 +68,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -85,7 +80,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -98,7 +92,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -111,7 +104,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -124,7 +116,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -137,7 +128,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -150,7 +140,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -163,7 +152,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -176,7 +164,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -193,7 +180,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -206,7 +192,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -219,7 +204,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -232,7 +216,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -245,7 +228,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -258,7 +240,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -271,7 +252,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -284,7 +264,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -297,7 +276,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -310,7 +288,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -323,7 +300,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -336,7 +312,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -349,7 +324,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -362,7 +336,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
 | NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -375,4 +348,4 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 414 passed, 9 skipped.
+Local host contracts: 416 passed, 9 skipped.

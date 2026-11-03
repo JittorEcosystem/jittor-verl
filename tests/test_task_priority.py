@@ -40,3 +40,13 @@ def test_manual_priority_order_on_both_pages(en,monkeypatch):
     # Order can change without changing any support cell or validation anchor.
     assert sorted(line for line in original_pages[0].splitlines() if line.startswith('|'))==sorted(line for line in changed_pages[0].splitlines() if line.startswith('|'))
     assert sorted(re.findall(r'<a id="([^"]+)"',original_pages[1]))==sorted(re.findall(r'<a id="([^"]+)"',changed_pages[1]))
+
+
+@pytest.mark.parametrize('en',[False,True])
+def test_accelerator_display_preserves_cpu_validation_records(en):
+    support,validation=pages(en)
+    assert '| CPU |' not in support
+    assert '| CPU |' not in validation
+    rows=[line for line in support.splitlines() if line.startswith('| [')]
+    assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==3 for row in rows)
+    assert '| NVIDIA / CUDA | AMD / ROCm | Ascend |' in support

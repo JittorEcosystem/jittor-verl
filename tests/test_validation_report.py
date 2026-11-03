@@ -22,7 +22,7 @@ def test_all_device_links_target_stable_bilingual_task_anchors():
         ledger=support_matrix.render_validation(scope,results,english)
         suffix='.en' if english else ''
         links=re.findall(r'\]\(validation'+re.escape(suffix)+r'\.md#([^)]*)\)',text)
-        assert len(links)==len(tasks)*4
+        assert len(links)==len(tasks)*3
         assert set(links)=={report.anchor(task['id']) for task in tasks}
         assert all(ledger.count('<a id="'+key+'"></a>')==1 for key in set(links))
         assert '| '+('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围') in ledger
@@ -68,6 +68,7 @@ def test_plan_and_negative_records_remain_visible_without_whole_task_promotion(s
     for english in (False,True):
         ledger=support_matrix.render_validation(scope,results,english)
         assert report.label(state,english) in ledger
+        assert '| CPU |' in ledger
         assert 'unavailable prerequisite' in ledger
         assert 'Partially verified' not in ledger and '部分验证' not in ledger
         if state=='planned':assert 'python candidate.py' in ledger and 'small checkpoint' in ledger

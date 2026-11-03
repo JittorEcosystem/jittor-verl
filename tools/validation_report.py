@@ -2,7 +2,8 @@
 import re
 from collections import Counter
 
-DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
+DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')  # Evidence and validation records.
+DISPLAY_DEVICES = ('cuda', 'rocm', 'ascend')
 DEVICE_LABELS = ('CPU', 'NVIDIA / CUDA', 'AMD / ROCm', 'Ascend')
 
 
@@ -125,11 +126,11 @@ def render_support(tasks, results, english):
              '[中文](support.md) · [English](support.en.md)', '',
              ('Partially verified covers the listed configurations; unverified means insufficient evidence. Click a device status for details. Ordered by recommended implementation priority; complete the tasks above first.' if english else '部分验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。按建议实施优先级排序，优先完成上方任务。'), '',
              ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
-             '| '+('Task' if english else '项目')+' | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|---|']
+             '| '+('Task' if english else '项目')+' | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|']
     for task in tasks:
         url = task['url'] or 'testing'+suffix+'.md'
         title = '['+task['title']['en' if english else 'zh']+']('+url+')'
-        lines.append('| '+title+' | '+' | '.join(cell(task, device, results, english) for device in DEVICES)+' |')
+        lines.append('| '+title+' | '+' | '.join(cell(task, device, results, english) for device in DISPLAY_DEVICES)+' |')
     return '\n'.join(lines)+'\n'
 
 
@@ -190,6 +191,8 @@ def render(tasks, results, lock, english):
         lines += ['| '+('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围')+' |', '|---|---|---|---|---|']
         details = []
         for device, device_name in zip(DEVICES, DEVICE_LABELS):
+            if device == 'cpu' and not any(registered(case, device) for case in task['cases']):
+                continue
             records = [case for case in task['cases'] if registered(case, device)]
             if not records:
                 lines.append('| '+device_name+' | '+('No configuration recorded' if english else '尚未登记配置')+' | '+label(status(task['cases'],device,results),english)+' | — | '+('Unverified' if english else '未验证')+' |')
