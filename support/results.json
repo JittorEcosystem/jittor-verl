@@ -4,12 +4,12 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 411,
+  "passed": 412,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "49d5fd9abc2d23d1fcef2d083022d1f5e17ffe6d35d705b66df99de798472f61",
+  "raw_log_sha256": "76ae5bc6e4236a985b22d8a7a3bd78e8c24524f6577c898bc517020891e7f9d9",
   "runtime_source_sha256": {
     "jittor_verl/fsdp2_resident_reference.py": "526704c34097a6f0c6ff48234aca0624ce16705440baa72b95e5cbb31469387d",
     "jittor_verl/hf_async_rollout.py": "dc23d0088884393fb4217fe164c59ead6a8992a9b985c04002a58083ec39cd6f",
@@ -30,7 +30,7 @@
   },
   "validation_scope": "Host adapter fixtures and maintenance/tool contracts.",
   "workflow_tool_sha256": {
-    "tests/test_feature_scope.py": "2094a177960049bfafadb01614ac4557e00488d7effadb13e36ee3607360030a",
+    "tests/test_feature_scope.py": "6455d1c929f5b81f199db8c3d0dba36fee278683900bbc566a59419d658a5211",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tools/benchmark.py": "b5aec7711ea501dd6355b4eea6dc3ae4caf311b5c67a3092ada03002ae5001bb",
@@ -40,12 +40,13 @@
     "tools/run_host_tests.py": "aed9822092f5b62fc973328e7caed90b615399d39d7de033a8ef48a4c4b34175",
     "tools/run_upstream_tests.py": "e047c1cfe439bbb2e6102dd790fbc55ea06c083ddafcc4483d2943f9dcd7c8c2",
     "tools/runtime_context.py": "8768f409492d0836e6ec678f96008967930ad63f2f590dcd3719094b2eb63622",
-    "tools/support_matrix.py": "c7adca2e518f315c8785e16cb7e4222993128097969ff05fe87e262b02d5c54f",
+    "tools/support_matrix.py": "f55e7948a7da9b194ce75e10aa06a0ea36a00b29f62fa8138427d8ca8c768a27",
     "tools/upstream_inventory.py": "054eb7a82ebe79c10a7711dc77378691dc1ae48f34c607ec865932a03d3f9b08",
     "tools/acceptance_text.py": "62bc877518ab9693629a16f9187384ee08ce5541d1baa4455757140b11c765e4",
     "tests/test_acceptance_text.py": "d96d972bfd6f2bd627d2d4b01cd2ba1481e313f7f28ba6f42206ceab50db2ed6",
-    "tools/validation_report.py": "08b4751a7cea15bed30f8680576da1958b2b8ee26b2fcddb56d37f41bb7b2f5b",
+    "tools/validation_report.py": "ac9a0e82be5670f861267d5e48b4882f7868d5d79fd4cea514745192258714d5",
     "tests/test_validation_report.py": "29128d378820c61c2c8e535570be7a24ed7a78027ce57ef813a714d2122852d2"
   },
-  "runtime_runs": {}
+  "runtime_runs": {},
+  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/verl-template-alignment/host.log"
 }

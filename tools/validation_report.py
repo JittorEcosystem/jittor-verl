@@ -34,7 +34,7 @@ def make_tasks(scope, lock, names, group_examples):
                 or any(not isinstance(v, str) or not v.strip() or len(v) > 80
                        or any(c in v for c in '\n|[]<>_/') for v in title.values())):
             raise ValueError('Task names require readable plain Chinese and English titles')
-        tasks.append(dict(id=group['target'], title=title, cases=group['rows'],
+        tasks.append(dict(id=group['target'], title=title, cases=group['rows'], aliases=group.get('aliases',[]),
                           url=lock['repository']+'/'+group['kind']+'/'+lock['commit']+'/'+group['target']))
     ids = [anchor(task['id']) for task in tasks]
     if len(set(ids)) != len(ids):
@@ -182,6 +182,9 @@ def render(tasks, results, lock, english):
     for task in tasks:
         lines += ['<a id="'+anchor(task['id'])+'"></a>', '', '## '+task['title']['en' if english else 'zh'], '']
         if task['url']:lines += ['['+('Official examples' if english else '官方示例')+']('+task['url']+')', '']
+        for alias in task.get('aliases',[]):
+            variant_url=task['url'].rsplit('/examples/',1)[0]+'/'+alias
+            lines += ['<a id="'+anchor(alias)+'"></a>', '', '['+('Ascend configurations' if english else 'Ascend 配置')+']('+variant_url+')', '']
         lines += ['| '+('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围')+' |', '|---|---|---|---|---|']
         details = []
         for device, device_name in zip(DEVICES, DEVICE_LABELS):

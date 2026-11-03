@@ -17,45 +17,6 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-ascend-extras-grpo-trainer"></a>
-
-## Ascend GRPO 训练
-
-[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-ascend-extras-gspo-trainer"></a>
-
-## Ascend GSPO 训练
-
-[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-ascend-extras-ppo-trainer"></a>
-
-## Ascend PPO 训练
-
-[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 尚未登记配置 | 未验证 | — | 未验证 |
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
 <a id="examples-cispo-trainer"></a>
 
 ## CISPO 训练
@@ -153,6 +114,10 @@
 
 [官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer)
 
+<a id="examples-ascend-extras-grpo-trainer"></a>
+
+[Ascend 配置](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer)
+
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 尚未登记配置 | 未验证 | — | 未验证 |
@@ -165,6 +130,10 @@
 ## GSPO 训练
 
 [官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer)
+
+<a id="examples-ascend-extras-gspo-trainer"></a>
+
+[Ascend 配置](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -217,6 +186,10 @@
 ## PPO 训练
 
 [官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer)
+
+<a id="examples-ascend-extras-ppo-trainer"></a>
+
+[Ascend 配置](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -402,4 +375,4 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：411 通过、9 跳过。
+本仓主机契约测试：412 通过、9 跳过。

@@ -17,45 +17,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
-<a id="examples-ascend-extras-grpo-trainer"></a>
-
-## GRPO training on Ascend
-
-[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer)
-
-| Device | Selected scope | Result | Evidence | Not covered |
-|---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
-| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
-| Ascend | No configuration recorded | Unverified | — | Unverified |
-
-<a id="examples-ascend-extras-gspo-trainer"></a>
-
-## GSPO training on Ascend
-
-[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer)
-
-| Device | Selected scope | Result | Evidence | Not covered |
-|---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
-| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
-| Ascend | No configuration recorded | Unverified | — | Unverified |
-
-<a id="examples-ascend-extras-ppo-trainer"></a>
-
-## PPO training on Ascend
-
-[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer)
-
-| Device | Selected scope | Result | Evidence | Not covered |
-|---|---|---|---|---|
-| CPU | No configuration recorded | Unverified | — | Unverified |
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
-| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
-| Ascend | No configuration recorded | Unverified | — | Unverified |
-
 <a id="examples-cispo-trainer"></a>
 
 ## CISPO training
@@ -153,6 +114,10 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer)
 
+<a id="examples-ascend-extras-grpo-trainer"></a>
+
+[Ascend configurations](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer)
+
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | No configuration recorded | Unverified | — | Unverified |
@@ -165,6 +130,10 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 ## GSPO training
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/gspo_trainer)
+
+<a id="examples-ascend-extras-gspo-trainer"></a>
+
+[Ascend configurations](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/gspo_trainer)
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
@@ -217,6 +186,10 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 ## PPO training
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ppo_trainer)
+
+<a id="examples-ascend-extras-ppo-trainer"></a>
+
+[Ascend configurations](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/ppo_trainer)
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
@@ -402,4 +375,4 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 411 passed, 9 skipped.
+Local host contracts: 412 passed, 9 skipped.

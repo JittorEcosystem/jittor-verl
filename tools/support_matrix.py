@@ -105,9 +105,15 @@ def example_groups(rows):
         # These upstream folders collect distinct tasks rather than model variants.
         task_depth = 3 if parts[:1] == ['examples'] and len(parts) > 3 and parts[1] in ('sft', 'tuning', 'ascend_extras') else 2
         target = source if flat else '/'.join(parts[:task_depth])
+        alias = None
+        if target.startswith('examples/ascend_extras/') and parts[2] in ('grpo_trainer','gspo_trainer','ppo_trainer'):
+            alias = target
+            target = 'examples/' + parts[2]
         group = groups.setdefault(target, dict(target=target, kind='blob' if flat else 'tree',
                                                title=Path(source).stem if flat else '/'.join(parts[1:task_depth]), rows=[]))
         group['rows'].append(row)
+        if alias and alias not in group.setdefault('aliases',[]):
+            group['aliases'].append(alias)
     return [groups[key] for key in sorted(groups)]
 
 

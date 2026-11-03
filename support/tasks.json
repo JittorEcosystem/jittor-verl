@@ -1,16 +1,4 @@
 {
-  "examples/ascend_extras/grpo_trainer": {
-    "zh": "Ascend GRPO 训练",
-    "en": "GRPO training on Ascend"
-  },
-  "examples/ascend_extras/gspo_trainer": {
-    "zh": "Ascend GSPO 训练",
-    "en": "GSPO training on Ascend"
-  },
-  "examples/ascend_extras/ppo_trainer": {
-    "zh": "Ascend PPO 训练",
-    "en": "PPO training on Ascend"
-  },
   "examples/data_preprocess": {
     "zh": "训练数据预处理",
     "en": "Training data preparation"

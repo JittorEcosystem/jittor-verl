@@ -217,3 +217,17 @@ def test_representative_acceptance_records_selected_configuration():
     assert '验收范围为选定配置；其余配置记为未验证' in chinese
     for token in ('checkpoint', 'dtype', 'device', 'tolerances'):
         assert token in english
+
+
+def test_hardware_variants_keep_sources_and_legacy_anchors_under_one_task():
+    rows=[dict(sources=['examples/'+root+'/run.sh']) for root in ('grpo_trainer','ascend_extras/grpo_trainer')]
+    group=support_matrix.example_groups(rows)
+    assert len(group)==1 and group[0]['target']=='examples/grpo_trainer'
+    assert group[0]['rows']==rows
+    assert group[0]['aliases']==['examples/ascend_extras/grpo_trainer']
+    scope=json.loads((ROOT/'support/scope.json').read_text())
+    results=json.loads((ROOT/'support/results.json').read_text())
+    for english in (False,True):
+        text=support_matrix.render_validation(scope,results,english)
+        assert '<a id="examples-ascend-extras-grpo-trainer"></a>' in text
+        assert '/examples/ascend_extras/grpo_trainer)' in text
