@@ -21,3 +21,5 @@ python tools/check_package.py --artifacts "$ARTIFACT_DIR"
 ## 维护入口
 
 官方测试导入与能力目录见[快照维护](../support/README.md)，验收规则见[测试](testing.md)，性能流程见[测速](benchmarks.md)。修改快照须同步锁、目录及许可证；修改支持声明先补真实证据并通过 `python tools/check_support.py`。CI 检查哈希、工具负向用例、host 契约及 wheel/sdist。
+
+任务按实施优先级排列：单测固定第一，其后以 `support/tasks.json` 的键顺序为准，同时用于支持页和验证页。新增任务须明确插入位置，依次考虑常用核心链路、主流扩展、分布式规模化、专项性能或小众集成，不按名称或验证状态自动排序。

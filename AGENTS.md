@@ -11,3 +11,5 @@
 - Support/validation template: read `support/README.md#validation-template`. Generate `docs/support*.md` and `docs/validation*.md` together with `tools/support_matrix.py`; do not hand-edit generated states or create dated reports. Names belong in `support/tasks.json`, evidence in scope/results. Preserve stable task anchors, bilingual pages and negative evidence. Run generation and host regression checks.
 
 - Hardware-specific launch variants of the same example task share one support row. Preserve their source cases, old validation anchors and official variant links; device-specific evidence remains separate.
+
+- Implementation priority: keep unit tests first; `support/tasks.json` key order is the sole manual order for the remaining tasks in both support and validation pages. Review priorities by common workflows, mainstream extensions, distributed scaling, then specialist performance/integrations. Explicitly place each new task; never sort alphabetically or by validation status. Keep states, evidence, grouping and anchors unchanged when reordering.

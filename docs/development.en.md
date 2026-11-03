@@ -21,3 +21,5 @@ Preserve version/source guards and fixture licenses. Functional changes in gener
 ## Maintenance workflow
 
 See [snapshot maintenance](../support/README.en.md), [acceptance rules](testing.en.md), and [benchmarks](benchmarks.en.md). Snapshot changes require reviewed locks, catalog and licenses. Support changes require actual evidence and `python tools/check_support.py`. CI checks hashes, tool negative controls, host contracts and wheel/sdist contents.
+
+Task order follows implementation priority: unit tests first, then the key order in `support/tasks.json` for both support and validation pages. Explicitly place new tasks by common workflows, mainstream extensions, distributed scaling, then specialist performance or integrations; do not alphabetize or sort by verification status.

@@ -30,3 +30,5 @@ After reviewing an upstream update, run `python tools/upstream_inventory.py --wr
 Run `python tools/check_support.py`, then `python tools/support_matrix.py --update` to generate both languages of the support and validation pages. Do not hand-edit generated pages or create dated reports. Maintain names in `tasks.json` and preserve stable task anchors. CI checks generated pages, links and evidence consistency.
 
 The support page contains an explanation, links and the matrix. Statuses link to fixed validation headings with Device / Selected scope / Result / Evidence / Not covered columns. Accepted subsets appear as partially verified; negative configurations remain in their corresponding details. Statuses come from reviewed execution evidence.
+
+`tasks.json` key order is the manual implementation priority for both generated pages, after the unit-test row. Place new tasks explicitly; never alphabetize or sort by verification status.

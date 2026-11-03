@@ -3,65 +3,65 @@
     "zh": "训练数据预处理",
     "en": "Training data preparation"
   },
-  "examples/generation": {
-    "zh": "模型文本生成",
-    "en": "Model text generation"
-  },
-  "examples/on_policy_distillation_trainer": {
-    "zh": "在线策略蒸馏",
-    "en": "On-policy distillation"
-  },
-  "examples/prefix_grouper": {
-    "zh": "前缀分组训练",
-    "en": "Prefix-grouped training"
-  },
-  "examples/profile": {
-    "zh": "训练性能分析",
-    "en": "Training profiling"
-  },
-  "examples/reinforce_plus_plus_trainer": {
-    "zh": "REINFORCE++ 训练",
-    "en": "REINFORCE++ training"
-  },
-  "examples/rollout_correction": {
-    "zh": "采样策略偏差修正",
-    "en": "Rollout policy correction"
-  },
-  "examples/router_replay": {
-    "zh": "专家路由重放",
-    "en": "Expert router replay"
-  },
   "examples/sft/gsm8k": {
     "zh": "数学问答监督微调",
     "en": "Math question-answering fine-tuning"
+  },
+  "examples/grpo_trainer": {
+    "zh": "GRPO 训练",
+    "en": "GRPO training"
+  },
+  "examples/ppo_trainer": {
+    "zh": "PPO 训练",
+    "en": "PPO training"
   },
   "examples/sft/multiturn": {
     "zh": "多轮对话监督微调",
     "en": "Multi-turn conversation fine-tuning"
   },
-  "examples/sft/vlm": {
-    "zh": "视觉语言模型监督微调",
-    "en": "Vision-language model fine-tuning"
-  },
   "examples/tuning/lora": {
     "zh": "LoRA 微调",
     "en": "LoRA fine-tuning"
   },
-  "examples/tuning/scaling": {
-    "zh": "大规模模型训练",
-    "en": "Large-model training"
+  "examples/generation": {
+    "zh": "模型文本生成",
+    "en": "Model text generation"
   },
-  "examples/cispo_trainer": {
-    "zh": "CISPO 训练",
-    "en": "CISPO training"
+  "examples/sft/vlm": {
+    "zh": "视觉语言模型监督微调",
+    "en": "Vision-language model fine-tuning"
+  },
+  "examples/on_policy_distillation_trainer": {
+    "zh": "在线策略蒸馏",
+    "en": "On-policy distillation"
+  },
+  "examples/reinforce_plus_plus_trainer": {
+    "zh": "REINFORCE++ 训练",
+    "en": "REINFORCE++ training"
+  },
+  "examples/rloo_trainer": {
+    "zh": "RLOO 训练",
+    "en": "RLOO training"
+  },
+  "examples/remax_trainer": {
+    "zh": "REMAX 训练",
+    "en": "REMAX training"
+  },
+  "examples/gspo_trainer": {
+    "zh": "GSPO 训练",
+    "en": "GSPO training"
+  },
+  "examples/gdpo_trainer": {
+    "zh": "GDPO 训练",
+    "en": "GDPO training"
   },
   "examples/dppo_trainer": {
     "zh": "DPPO 训练",
     "en": "DPPO training"
   },
-  "examples/gdpo_trainer": {
-    "zh": "GDPO 训练",
-    "en": "GDPO training"
+  "examples/cispo_trainer": {
+    "zh": "CISPO 训练",
+    "en": "CISPO training"
   },
   "examples/gmpo_trainer": {
     "zh": "GMPO 训练",
@@ -71,36 +71,36 @@
     "zh": "GPG 训练",
     "en": "GPG training"
   },
-  "examples/grpo_trainer": {
-    "zh": "GRPO 训练",
-    "en": "GRPO training"
+  "examples/sapo_trainer": {
+    "zh": "SAPO 训练",
+    "en": "SAPO training"
   },
-  "examples/gspo_trainer": {
-    "zh": "GSPO 训练",
-    "en": "GSPO training"
+  "examples/rollout_correction": {
+    "zh": "采样策略偏差修正",
+    "en": "Rollout policy correction"
+  },
+  "examples/tuning/scaling": {
+    "zh": "大规模模型训练",
+    "en": "Large-model training"
+  },
+  "examples/router_replay": {
+    "zh": "专家路由重放",
+    "en": "Expert router replay"
   },
   "examples/mtp_trainer": {
     "zh": "MTP 训练",
     "en": "MTP training"
   },
+  "examples/prefix_grouper": {
+    "zh": "前缀分组训练",
+    "en": "Prefix-grouped training"
+  },
   "examples/otb_trainer": {
     "zh": "OTB 训练",
     "en": "OTB training"
   },
-  "examples/ppo_trainer": {
-    "zh": "PPO 训练",
-    "en": "PPO training"
-  },
-  "examples/remax_trainer": {
-    "zh": "REMAX 训练",
-    "en": "REMAX training"
-  },
-  "examples/rloo_trainer": {
-    "zh": "RLOO 训练",
-    "en": "RLOO training"
-  },
-  "examples/sapo_trainer": {
-    "zh": "SAPO 训练",
-    "en": "SAPO training"
+  "examples/profile": {
+    "zh": "训练性能分析",
+    "en": "Training profiling"
   }
 }

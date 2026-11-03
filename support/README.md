@@ -30,3 +30,5 @@ supported/partial 需通过 `tools/check_support.py`：记录实际 Jittor 运�
 执行 `python tools/check_support.py`，再执行 `python tools/support_matrix.py --update`，同时生成中英文支持页和验证页。禁止手改生成页或另建日期报告；名称只维护在 `tasks.json`，保留稳定任务锚点。CI 检查生成页、链接和证据一致性。
 
 支持页保留说明、链接与矩阵。状态链接到验证页的固定任务章节，列为“设备 / 选定范围 / 结果 / 证据 / 未覆盖范围”。已验收子集显示部分验证，负面配置保留在对应明细；状态来自审查后的执行证据。
+
+`tasks.json` 的键顺序是两份生成页的人工实施优先级，单测固定在最前。新增任务须明确插入位置，不按名称或验证状态自动排序。
