@@ -16,30 +16,6 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
-<a id="examples-data-preprocess"></a>
-
-## 训练数据预处理
-
-[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
-<a id="examples-sft-gsm8k"></a>
-
-## 数学问答监督微调
-
-[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k)
-
-| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
-| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
-| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
-
 <a id="examples-grpo-trainer"></a>
 
 ## GRPO 训练
@@ -72,6 +48,18 @@
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
+<a id="examples-sft-gsm8k"></a>
+
+## 数学问答监督微调
+
+[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
 <a id="examples-sft-multiturn"></a>
 
 ## 多轮对话监督微调
@@ -89,6 +77,18 @@
 ## LoRA 微调
 
 [官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora)
+
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
+| Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+<a id="examples-data-preprocess"></a>
+
+## 训练数据预处理
+
+[官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess)
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
@@ -348,4 +348,4 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：416 通过、9 跳过。
+本仓主机契约测试：418 通过、9 跳过。

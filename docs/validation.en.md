@@ -16,30 +16,6 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
-<a id="examples-data-preprocess"></a>
-
-## Training data preparation
-
-[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess)
-
-| Device | Selected scope | Result | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
-| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
-| Ascend | No configuration recorded | Unverified | — | Unverified |
-
-<a id="examples-sft-gsm8k"></a>
-
-## Math question-answering fine-tuning
-
-[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k)
-
-| Device | Selected scope | Result | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
-| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
-| Ascend | No configuration recorded | Unverified | — | Unverified |
-
 <a id="examples-grpo-trainer"></a>
 
 ## GRPO training
@@ -72,6 +48,18 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
+<a id="examples-sft-gsm8k"></a>
+
+## Math question-answering fine-tuning
+
+[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/sft/gsm8k)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
 <a id="examples-sft-multiturn"></a>
 
 ## Multi-turn conversation fine-tuning
@@ -89,6 +77,18 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 ## LoRA fine-tuning
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/tuning/lora)
+
+| Device | Selected scope | Result | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
+| Ascend | No configuration recorded | Unverified | — | Unverified |
+
+<a id="examples-data-preprocess"></a>
+
+## Training data preparation
+
+[Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/data_preprocess)
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
@@ -348,4 +348,4 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 416 passed, 9 skipped.
+Local host contracts: 418 passed, 9 skipped.

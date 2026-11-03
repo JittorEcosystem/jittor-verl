@@ -1,12 +1,4 @@
 {
-  "examples/data_preprocess": {
-    "zh": "训练数据预处理",
-    "en": "Training data preparation"
-  },
-  "examples/sft/gsm8k": {
-    "zh": "数学问答监督微调",
-    "en": "Math question-answering fine-tuning"
-  },
   "examples/grpo_trainer": {
     "zh": "GRPO 训练",
     "en": "GRPO training"
@@ -15,6 +7,10 @@
     "zh": "PPO 训练",
     "en": "PPO training"
   },
+  "examples/sft/gsm8k": {
+    "zh": "数学问答监督微调",
+    "en": "Math question-answering fine-tuning"
+  },
   "examples/sft/multiturn": {
     "zh": "多轮对话监督微调",
     "en": "Multi-turn conversation fine-tuning"
@@ -22,6 +18,10 @@
   "examples/tuning/lora": {
     "zh": "LoRA 微调",
     "en": "LoRA fine-tuning"
+  },
+  "examples/data_preprocess": {
+    "zh": "训练数据预处理",
+    "en": "Training data preparation"
   },
   "examples/generation": {
     "zh": "模型文本生成",

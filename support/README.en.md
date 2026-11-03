@@ -34,3 +34,5 @@ The support page contains an explanation, links and the matrix. Statuses link to
 `tasks.json` key order is the manual implementation priority for both generated pages, after the unit-test row. Place new tasks explicitly; never alphabetize or sort by verification status.
 
 The support table shows NVIDIA / CUDA, AMD / ROCm and Ascend. CPU remains available for internal regressions and numerical comparisons, with existing CPU evidence retained in validation records; CPU acceptance is not a prerequisite for each example. Validate CUDA directly against independent native PyTorch on the same device, and follow the same rule for ROCm and Ascend. Forward outputs, relevant parameter and input gradients, tolerances, actual device placement and zero fallback remain required.
+
+Task boundaries follow concrete workflows; model, device and launcher variants stay together. `tools/task_sources.py` records complete script ownership. Review a new script’s workflow before updating this inventory and bilingual names. `tasks.json` orders core workflows, extensions, scaling, then specialist tasks and benchmarks.

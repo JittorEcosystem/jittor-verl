@@ -34,3 +34,5 @@ supported/partial 需通过 `tools/check_support.py`：记录实际 Jittor 运�
 `tasks.json` 的键顺序是两份生成页的人工实施优先级，单测固定在最前。新增任务须明确插入位置，不按名称或验证状态自动排序。
 
 支持表仅展示 NVIDIA / CUDA、AMD / ROCm、Ascend。CPU 用于内部回归和数值对拍，已有 CPU 证据保留在验证记录中；每个示例无需先通过 CPU 验收。CUDA 可直接与同一设备上的独立原生 PyTorch 对拍，ROCm、Ascend 同理；前向、相关参数与输入梯度、容差、实际设备放置及零 fallback 要求保持不变。
+
+任务边界按具体场景维护；同场景的模型、芯片和启动配置合并。`tools/task_sources.py` 记录完整脚本归属，新脚本需先审查场景，再更新清单与双语名称。任务顺序以 `tasks.json` 为准：常用核心任务、扩展功能、规模化、专项与测速。

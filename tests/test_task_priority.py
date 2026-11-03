@@ -50,3 +50,24 @@ def test_accelerator_display_preserves_cpu_validation_records(en):
     rows=[line for line in support.splitlines() if line.startswith('| [')]
     assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==3 for row in rows)
     assert '| NVIDIA / CUDA | AMD / ROCm | Ascend |' in support
+
+
+def test_full_example_scope_has_unique_scenario_ownership():
+    scope = json.loads((ROOT/'support/scope.json').read_text())
+    examples = [r for r in scope['upstream_features'] if r['group'] == 'examples']
+    groups = matrix.example_groups(examples)
+    assigned = [r['id'] for g in groups for r in g['rows']]
+    assert len(assigned) == len(set(assigned)) == len(examples)
+    assert set(assigned) == {r['id'] for r in examples}
+    targets = {g['target'] for g in groups}
+    assert {'examples/sft/gsm8k', 'examples/sft/multiturn', 'examples/sft/vlm',
+            'examples/tuning/lora', 'examples/tuning/scaling'} <= targets
+    assert not {'examples/sft', 'examples/tuning', 'examples/ascend_extras'} & targets
+    names = list(json.loads((ROOT/'support/tasks.json').read_text()))
+    assert names[:2] == ['examples/grpo_trainer', 'examples/ppo_trainer']
+    assert names[-1] == 'examples/profile'
+
+
+def test_new_nested_algorithm_requires_review():
+    with pytest.raises(ValueError, match='Unclassified official example task'):
+        matrix.example_groups([{'sources':['examples/grpo_trainer/new_algorithm.sh']}])

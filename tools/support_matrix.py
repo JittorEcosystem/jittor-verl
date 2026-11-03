@@ -95,6 +95,8 @@ def refresh_features(scope, catalog, paths):
 
 def example_groups(rows):
     """Keep real upstream task directories; flat tutorials remain individual tasks."""
+    from task_sources import TASK_SOURCES
+    reviewed = {source: task for task, sources in TASK_SOURCES.items() for source in sources}
     groups = {}
     for row in rows:
         source = row['sources'][0]
@@ -109,6 +111,8 @@ def example_groups(rows):
         if target.startswith('examples/ascend_extras/') and parts[2] in ('grpo_trainer','gspo_trainer','ppo_trainer'):
             alias = target
             target = 'examples/' + parts[2]
+        if reviewed.get(source) != target:
+            raise ValueError('Unclassified official example task: ' + source)
         group = groups.setdefault(target, dict(target=target, kind='blob' if flat else 'tree',
                                                title=Path(source).stem if flat else '/'.join(parts[1:task_depth]), rows=[]))
         group['rows'].append(row)

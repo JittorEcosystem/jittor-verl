@@ -169,30 +169,17 @@ def test_unit_tests_and_examples_share_one_table_without_module_rows():
 
 
 
-def test_example_task_grouping_retains_variants_and_flat_topics():
-    rows = [dict(sources=[source]) for source in (
-        'examples/gdpo_trainer/run_a.sh',
-        'examples/gdpo_trainer/cuda/run_b.sh',
-        'examples/grpo_trainer/run_a.sh',
-        'examples/sft/gsm8k/run_qwen.sh',
-        'examples/sft/gsm8k/cuda/run_deepseek.sh',
-        'examples/sft/multiturn/run_qwen.sh',
-        'examples/tuning/lora/run_qwen.sh',
-        'tutorials/sphinx_tuto/tensordict_memory.py',
-        'tutorials/sphinx_tuto/tensordict_keys.py',
-        'examples/standalone.py',
-    )]
+def test_example_task_grouping_retains_reviewed_model_variants():
+    from task_sources import TASK_SOURCES
+    selected = ('examples/grpo_trainer', 'examples/sft/gsm8k', 'examples/sft/multiturn', 'examples/tuning/lora')
+    rows = [dict(sources=[source]) for task in selected for source in TASK_SOURCES[task]]
     before = copy.deepcopy(rows)
-    groups = support_matrix.example_groups(rows)
-    grouped = {group['target']: group for group in groups}
-    assert len(groups) == 8
-    assert len(grouped['examples/sft/gsm8k']['rows']) == 2
+    grouped = {group['target']: group for group in support_matrix.example_groups(rows)}
+    assert set(grouped) == set(selected)
+    assert len(grouped['examples/sft/gsm8k']['rows']) > 1
     assert grouped['examples/sft/gsm8k']['title'] == 'sft/gsm8k'
     assert 'examples/sft' not in grouped
-    assert len(grouped['examples/gdpo_trainer']['rows']) == 2
-    assert grouped['examples/gdpo_trainer']['kind'] == 'tree'
-    assert grouped['tutorials/sphinx_tuto/tensordict_memory.py']['kind'] == 'blob'
-    assert grouped['examples/standalone.py']['title'] == 'standalone'
+    assert all(group['kind'] == 'tree' for group in grouped.values())
     assert rows == before
 
 
@@ -220,7 +207,7 @@ def test_representative_acceptance_records_selected_configuration():
 
 
 def test_hardware_variants_keep_sources_and_legacy_anchors_under_one_task():
-    rows=[dict(sources=['examples/'+root+'/run.sh']) for root in ('grpo_trainer','ascend_extras/grpo_trainer')]
+    rows=[dict(sources=[source]) for source in ('examples/grpo_trainer/run_qwen3_8b_fsdp.sh', 'examples/ascend_extras/grpo_trainer/run_qwen3_32b_fsdp.sh')]
     group=support_matrix.example_groups(rows)
     assert len(group)==1 and group[0]['target']=='examples/grpo_trainer'
     assert group[0]['rows']==rows
