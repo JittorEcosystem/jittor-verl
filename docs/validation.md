@@ -28,7 +28,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -53,7 +53,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -74,7 +74,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -95,7 +95,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -128,7 +128,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | examples/data_preprocess/gsm8k.py; CPU pure-data processing; no accelerator numerical claim | 部分验证 | [Jittor — official example task07 job155011](#execution-official-example-task07-job155011) | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
+| CPU | examples/data_preprocess/gsm8k.py; CPU pure-data processing; no accelerator numerical claim | 已验证 | [Jittor — official example task07 job155011](#execution-official-example-task07-job155011) | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
 | NVIDIA / CUDA | examples/data_preprocess/gsm8k.py | 不适用 | — | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
@@ -150,7 +150,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -195,7 +195,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -216,7 +216,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -253,7 +253,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -298,7 +298,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -319,7 +319,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -340,7 +340,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -373,7 +373,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 已验证 | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -466,7 +466,7 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：452 通过、9 跳过。
+本仓主机契约测试：454 通过、9 跳过。
 
 <a id="execution-official-example-task02-job159415"></a>
 

@@ -236,7 +236,9 @@ def render(tasks, results, lock, english):
                 run = results.get('runtime_runs',{}).get(run_id,{})
                 state = case['backends'][device]
                 if run and (run.get('exit_code') != 0 or run.get('collection_errors') or any(p.get('outcome') == 'failed' for p in run.get('reports',[]))):state='failed'
-                elif state in ('supported','partial'):state='partial' if has_pass(case,device,results) else 'unverified'
+                elif state in ('supported','partial'):
+                    if not has_pass(case,device,results):state='unverified'
+                    elif run.get('kind') != 'official-example':state='partial'
                 elif selection and state=='unverified':state='planned'
                 sources = case.get('test_nodes') or case.get('sources') or [case['id']]
                 scope = inline(sources)

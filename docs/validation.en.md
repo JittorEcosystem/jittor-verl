@@ -28,7 +28,7 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -53,7 +53,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -74,7 +74,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -95,7 +95,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -128,7 +128,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | examples/data_preprocess/gsm8k.py; CPU pure-data processing; no accelerator numerical claim | Partially verified | [Jittor — official example task07 job155011](#execution-official-example-task07-job155011) | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
+| CPU | examples/data_preprocess/gsm8k.py; CPU pure-data processing; no accelerator numerical claim | Verified | [Jittor — official example task07 job155011](#execution-official-example-task07-job155011) | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
 | NVIDIA / CUDA | examples/data_preprocess/gsm8k.py | Not applicable | — | Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
@@ -150,7 +150,7 @@ Model / input / dtype / tolerance: model=not applicable; input=fixed original GS
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -195,7 +195,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -216,7 +216,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -253,7 +253,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -298,7 +298,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -319,7 +319,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -340,7 +340,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -373,7 +373,7 @@ Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=fixed original
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Partially verified | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. |
+| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -466,7 +466,7 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 452 passed, 9 skipped.
+Local host contracts: 454 passed, 9 skipped.
 
 <a id="execution-official-example-task02-job159415"></a>
 

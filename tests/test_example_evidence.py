@@ -113,3 +113,27 @@ def test_unmeasured_variants_do_not_erase_verified_selected_configuration():
     other['runtime_evidence'] = {}
     other['backends']['cuda'] = 'unverified'
     assert status([case, other], 'cuda', results) == 'supported'
+
+
+@pytest.mark.parametrize('english,verified,partial', [
+    (False, '已验证', '部分验证'),
+    (True, 'Verified', 'Partially verified'),
+])
+def test_validation_details_preserve_reviewed_configuration_status(english, verified, partial):
+    from validation_report import render
+    case, results, run_id = fixture()
+    lock = json.loads((ROOT / 'upstream/lock.json').read_text())
+    task = dict(id='examples/grpo_trainer', title={'zh': 'GRPO 训练', 'en': 'GRPO training'},
+                url=None, cases=[case])
+
+    def cuda_result():
+        page = render([task], results, lock, english)
+        row = next(line for line in page.splitlines() if line.startswith('| NVIDIA / CUDA |'))
+        return row.split('|')[3].strip()
+
+    assert cuda_result() == verified
+    case['backends']['cuda'] = 'partial'
+    assert cuda_result() == partial
+    case['backends']['cuda'] = 'supported'
+    results['runtime_runs'][run_id]['fallback_count'] = 1
+    assert cuda_result() == ('Unverified' if english else '未验证')
