@@ -70,20 +70,22 @@ def test_plan_and_negative_records_remain_visible_without_whole_task_promotion(s
         assert report.label(state,english) in ledger
         assert '| CPU |' in ledger
         assert 'unavailable prerequisite' in ledger
-        assert 'Partially verified' not in ledger and '部分验证' not in ledger
+        unit_section = ledger.split('<a id="unit-tests"></a>', 1)[1].split('<a id="examples-', 1)[0]
+        assert 'Partially verified' not in unit_section and '部分验证' not in unit_section
         if state=='planned':assert 'python candidate.py' in ledger and 'small checkpoint' in ledger
 
 
 def test_failed_run_links_to_readable_execution_summary():
     scope,results=inputs();row=scope['upstream_features'][0]
     row['runtime_evidence']={'cpu':'failed-case'}
-    results['runtime_runs']={'failed-case':dict(backend='jittor',device='cpu',kind='official-tests',exit_code=1,hardware='fixture CPU',collected=['tests/a.py::test_a'],reports=[dict(nodeid='tests/a.py::test_a',when='call',outcome='failed')])}
+    results['runtime_runs']['failed-case']=dict(backend='jittor',device='cpu',kind='official-tests',exit_code=1,hardware='fixture CPU',collected=['tests/a.py::test_a'],reports=[dict(nodeid='tests/a.py::test_a',when='call',outcome='failed')])
     ledger=support_matrix.render_validation(scope,results,True)
     assert 'Failed run' in ledger
     assert '(#execution-failed-case)' in ledger
     assert '<a id="execution-failed-case"></a>' in ledger
     assert 'fixture CPU' in ledger
-    assert 'Partially verified' not in ledger
+    failed_section = ledger.split('<a id="execution-failed-case"></a>', 1)[1]
+    assert 'Partially verified' not in failed_section
 
 
 @pytest.mark.parametrize('mutation',['no_command','level','run_missing','run_device','reason'])

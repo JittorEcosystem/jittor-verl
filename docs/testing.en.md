@@ -68,3 +68,9 @@ Status meanings: **supported** is bounded by linked evidence; **partial** has ex
 Current execution summaries live in [validation records](validation.en.md#execution-results). The [support table](support.en.md) contains task-level status links only.
 
 The support table shows NVIDIA / CUDA, AMD / ROCm and Ascend. CPU remains available for internal regressions and numerical comparisons, with existing CPU evidence retained in validation records; CPU acceptance is not a prerequisite for each example. Validate CUDA directly against independent native PyTorch on the same device, and follow the same rule for ROCm and Ascend. Forward outputs, relevant parameter and input gradients, tolerances, actual device placement and zero fallback remain required.
+
+## Original CLI example records
+
+`kind=official-example` is separate from `official-tests`: it records the unchanged original public entry, fixed upstream source SHA, model/input identities, immutable historical runtime receipt, original return and reviewed raw-proof digests. It never manufactures pytest setup/call/teardown. The existing official-test lifecycle and independent-oracle gate remain unchanged.
+
+Training representatives use functional acceptance: at least three finite effective parameter updates per rank, complete original flow, real CUDA and zero fallback; declared restore is linked to its own historical proof. A retained three-step run and a supplementary SFT validation/save tail are separate executions. Generation retains the independent native PyTorch CUDA full selected-output comparison; pure-data preprocessing retains rows/fields/schema/Parquet comparisons and grants no CUDA numerical support. Historical environments are not presented as one rerun of the latest checkout. Other model/device/script variants remain unverified. L4 speed was not strictly validated.

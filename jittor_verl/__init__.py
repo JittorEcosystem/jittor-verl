@@ -179,6 +179,7 @@ def register(register_module_patch):
     from .device_probe import register as register_device_probe
     from .fsdp2_resident_reference import register as register_fsdp2_resident_reference
     from .hf_async_rollout import register as register_hf_async_rollout
+    from .standalone_generation import register as register_standalone_generation
     from .jagged_positions import register as register_jagged_positions
     from .native_npu import register as register_native_npu
     from .optimizer_offload import register as register_optimizer_offload
@@ -187,6 +188,7 @@ def register(register_module_patch):
 
     register_device_probe(register_module_patch)
     register_hf_async_rollout(register_module_patch)
+    register_standalone_generation(register_module_patch)
     register_valuehead_attention(register_module_patch)
     register_fsdp2_resident_reference(register_module_patch)
     register_native_npu(register_module_patch)

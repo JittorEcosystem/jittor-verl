@@ -4489,12 +4489,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task17-job161840"
+      },
       "id": "official:examples:examples/cispo_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -4502,7 +4504,18 @@
       "description_en": "examples/cispo_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/cispo_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=cispo actor_rollout_ref.actor.clip_ratio_low=10.0 actor_rollout_ref.actor.clip_ratio_high=0.2 actor_rollout_ref.actor.kl_loss_type=low_var_kl actor_rollout_ref.actor.kl_loss_coef=0.001 algorithm.adv_estimator=grpo algorithm.norm_adv_by_std_in_grpo=true algorithm.use_kl_in_reward=false critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -4596,13 +4609,15 @@
     },
     {
       "backends": {
-        "cpu": "unverified",
-        "cuda": "unverified",
+        "cpu": "partial",
+        "cuda": "not_applicable",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cpu": "official-example-task07-job155011"
+      },
       "id": "official:examples:examples/data_preprocess/gsm8k.py",
       "group": "examples",
       "category": "official_examples",
@@ -4610,7 +4625,19 @@
       "description_en": "examples/data_preprocess/gsm8k.py",
       "sources": [
         "examples/data_preprocess/gsm8k.py"
-      ]
+      ],
+      "limitations": "Pure-data processing: CUDA numerical execution is not applicable. Other datasets and variants remain unverified.",
+      "selection": {
+        "cpu": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "Host",
+          "command": "python examples/data_preprocess/gsm8k.py --local_dataset_path \"${FIXED_GSM8K_2X2_PARQUET}\" --local_save_dir \"${DATA_OUTPUT}\"",
+          "model": "not applicable",
+          "dtype": "pure data",
+          "input": "fixed original GSM8K rows; see immutable input identity digest",
+          "reference_command": "Independent native PyTorch executes the same selected original public workflow with the fixed inputs."
+        }
+      }
     },
     {
       "backends": {
@@ -4831,12 +4858,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task08-job161902"
+      },
       "id": "official:examples:examples/generation/run_deepseek_llm_7b.sh",
       "group": "examples",
       "category": "official_examples",
@@ -4844,17 +4873,31 @@
       "description_en": "examples/generation/run_deepseek_llm_7b.sh",
       "sources": [
         "examples/generation/run_deepseek_llm_7b.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L2",
+          "command": "MODEL_PATH=\"${MODEL}\" NNODES=1 NGPUS_PER_NODE=1 ROLLOUT_TP=1 PROMPT_LENGTH=256 RESPONSE_LENGTH=16 N_SAMPLES=1 DATA_PATH=\"${INPUT_PARQUET}\" OUTPUT_PATH=\"${OUTPUT_PARQUET}\" bash upstream/snapshot/examples/generation/run_deepseek_llm_7b.sh actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.temperature=0.0 actor_rollout_ref.rollout.top_p=1.0",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest",
+          "reference_command": "Independent native PyTorch executes the same selected original public workflow with the fixed inputs."
+        }
+      }
     },
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task18-job163020"
+      },
       "id": "official:examples:examples/gmpo_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -4862,17 +4905,30 @@
       "description_en": "examples/gmpo_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/gmpo_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=geo_mean algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.clip_ratio_low=0.4 actor_rollout_ref.actor.clip_ratio_high=0.4 actor_rollout_ref.actor.kl_loss_coef=0.001 actor_rollout_ref.actor.kl_loss_type=low_var_kl critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=4 trainer.total_training_steps=4 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task19-job164520"
+      },
       "id": "official:examples:examples/gpg_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -4880,7 +4936,18 @@
       "description_en": "examples/gpg_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/gpg_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=gpg algorithm.adv_estimator=gpg algorithm.use_kl_in_reward=false actor_rollout_ref.actor.entropy_coeff=0 critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=5 trainer.total_training_steps=5 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -5317,12 +5384,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task02-job159415"
+      },
       "id": "official:examples:examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -5330,7 +5399,18 @@
       "description_en": "examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh",
       "sources": [
         "examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo algorithm.adv_estimator=grpo algorithm.norm_adv_by_std_in_grpo=true algorithm.use_kl_in_reward=false critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=128 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -5695,12 +5775,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task14-job163799"
+      },
       "id": "official:examples:examples/gspo_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -5708,7 +5790,18 @@
       "description_en": "examples/gspo_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/gspo_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=gspo actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-mean actor_rollout_ref.actor.clip_ratio_low=0.0003 actor_rollout_ref.actor.clip_ratio_high=0.0004 actor_rollout_ref.actor.clip_ratio_c=10.0 algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false actor_rollout_ref.actor.entropy_coeff=0 critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=5 trainer.total_training_steps=5 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -5929,12 +6022,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task03-job161480"
+      },
       "id": "official:examples:examples/ppo_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -5942,7 +6037,18 @@
       "description_en": "examples/ppo_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/ppo_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo algorithm.adv_estimator=gae algorithm.use_kl_in_reward=false critic.enable=true 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=16 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=ppo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=1 actor_rollout_ref.rollout.do_sample=false actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive critic.model.path=${MODEL} critic.strategy=fsdp2 critic.model.use_remove_padding=false critic.model.enable_gradient_checkpointing=false +critic.model.override_config.attn_implementation=eager critic.fsdp.strategy=fsdp2 critic.fsdp.model_dtype=fp16 '+critic.fsdp.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' critic.fsdp.use_torch_compile=false critic.fsdp.param_offload=false critic.fsdp.optimizer_offload=false critic.ppo_mini_batch_size=2 critic.ppo_micro_batch_size_per_gpu=1 critic.forward_micro_batch_size_per_gpu=1 critic.use_dynamic_bsz=false critic.optim.lr=1e-5 critic.optim.optimizer_impl=ppo_optimizer_observer critic.optim.optimizer=CriticObservedAdamW ++critic.optim.override_optimizer_config.eps=0.0001 reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -6055,12 +6161,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task11-job161478"
+      },
       "id": "official:examples:examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -6068,7 +6176,18 @@
       "description_en": "examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=vanilla algorithm.adv_estimator=reinforce_plus_plus algorithm.use_kl_in_reward=true actor_rollout_ref.actor.entropy_coeff=0 critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=128 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -6109,12 +6228,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task12-job159458"
+      },
       "id": "official:examples:examples/rloo_trainer/run_qwen3_8b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -6122,17 +6243,30 @@
       "description_en": "examples/rloo_trainer/run_qwen3_8b_fsdp.sh",
       "sources": [
         "examples/rloo_trainer/run_qwen3_8b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=vanilla algorithm.adv_estimator=rloo algorithm.use_kl_in_reward=true actor_rollout_ref.actor.entropy_coeff=0 critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=128 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task21-job163015"
+      },
       "id": "official:examples:examples/rollout_correction/run_qwen2_5_7b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -6140,7 +6274,18 @@
       "description_en": "examples/rollout_correction/run_qwen2_5_7b_fsdp.sh",
       "sources": [
         "examples/rollout_correction/run_qwen2_5_7b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.main_ppo actor_rollout_ref.actor.policy_loss.loss_mode=bypass_mode algorithm.adv_estimator=rloo algorithm.use_kl_in_reward=true actor_rollout_ref.actor.entropy_coeff=0 critic.enable=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.shuffle=false data.seed=42 data.dataloader_num_workers=0 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.path=${MODEL} actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.param_offload=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=1 'trainer.logger=[console]' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 +ray_kwargs.ray_init.address=${RAY_ADDRESS} 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' ++actor_rollout_ref.actor.policy_loss.rollout_correction.rollout_is=sequence ++actor_rollout_ref.actor.policy_loss.rollout_correction.rollout_is_threshold=2.0 ++actor_rollout_ref.actor.policy_loss.rollout_correction.rollout_is_batch_normalize=true ++actor_rollout_ref.actor.policy_loss.rollout_correction.rollout_rs=null ++actor_rollout_ref.actor.policy_loss.rollout_correction.rollout_rs_threshold=null ++actor_rollout_ref.actor.policy_loss.rollout_correction.bypass_mode=true ++actor_rollout_ref.actor.policy_loss.rollout_correction.loss_type=reinforce algorithm.rollout_correction.rollout_is=sequence algorithm.rollout_correction.rollout_is_threshold=2.0 algorithm.rollout_correction.rollout_is_batch_normalize=true algorithm.rollout_correction.rollout_rs=null algorithm.rollout_correction.rollout_rs_threshold=null algorithm.rollout_correction.bypass_mode=true algorithm.rollout_correction.loss_type=reinforce 'trainer.rollout_data_dir=${CASE_ASSET}'",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original GSM8K rows; see immutable input identity digest"
+        }
+      }
     },
     {
       "backends": {
@@ -6343,12 +6488,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task04-job159152"
+      },
       "id": "official:examples:examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -6356,7 +6503,18 @@
       "description_en": "examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh",
       "sources": [
         "examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.sft_trainer data.train_batch_size=2 data.micro_batch_size_per_gpu=1 data.use_dynamic_bsz=false data.max_length=512 data.num_workers=0 data.pad_mode=no_padding data.enable_thinking_default=false +data.apply_chat_template_kwargs.enable_thinking=false model.use_remove_padding=false model.enable_gradient_checkpointing=false +model.override_config.attn_implementation=eager engine.strategy=fsdp2 engine.model_dtype=fp16 engine.dtype=float16 '+engine.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' engine.use_no_sync_for_gradient_accumulation=false engine.use_torch_compile=false engine.param_offload=false engine.optimizer_offload=false optim.optimizer_impl=grpo_optimizer_observer optim.optimizer=ObservedAdamW ++optim.override_optimizer_config.eps=0.0001 trainer.total_training_steps=1 trainer.total_epochs=1 trainer.n_gpus_per_node=1 trainer.nnodes=1 'trainer.logger=[console]' trainer.resume_mode=disable trainer.test_freq=-1 trainer.save_freq=-1 model.path=\"${MODEL}\"",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original SFT dataset; historical steps and tail recorded separately"
+        }
+      }
     },
     {
       "backends": {
@@ -6451,12 +6609,14 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "unverified",
+        "cuda": "partial",
         "rocm": "unverified",
         "ascend": "unverified"
       },
       "test_nodes": [],
-      "runtime_evidence": {},
+      "runtime_evidence": {
+        "cuda": "official-example-task05-job159153"
+      },
       "id": "official:examples:examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh",
       "group": "examples",
       "category": "official_examples",
@@ -6464,7 +6624,18 @@
       "description_en": "examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh",
       "sources": [
         "examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh"
-      ]
+      ],
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "selection": {
+        "cuda": {
+          "reason": "Completed selected original public workflow; historical immutable receipts retained.",
+          "target_level": "L3",
+          "command": "python -m verl.trainer.sft_trainer data.train_batch_size=1 data.micro_batch_size_per_gpu=1 data.use_dynamic_bsz=false data.max_length=512 data.num_workers=0 data.pad_mode=no_padding data.custom_cls.name=Qwen35TextMultiTurnDataset data.enable_thinking_default=false +data.apply_chat_template_kwargs.enable_thinking=false model.use_remove_padding=false model.enable_gradient_checkpointing=false +model.override_config.attn_implementation=eager engine.strategy=fsdp2 engine.model_dtype=fp16 engine.dtype=float16 '+engine.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' engine.use_torch_compile=false engine.param_offload=false engine.optimizer_offload=false optim.lr=1e-6 optim.optimizer_impl=grpo_optimizer_observer optim.optimizer=ObservedAdamW ++optim.override_optimizer_config.eps=0.0001 trainer.total_training_steps=1 trainer.total_epochs=1 trainer.n_gpus_per_node=1 trainer.nnodes=1 'trainer.logger=[console]' trainer.resume_mode=disable trainer.test_freq=-1 trainer.save_freq=-1 model.path=\"${MODEL}\"",
+          "model": "Qwen/Qwen3.5-0.8B",
+          "dtype": "float16",
+          "input": "fixed original SFT dataset; historical steps and tail recorded separately"
+        }
+      }
     },
     {
       "backends": {

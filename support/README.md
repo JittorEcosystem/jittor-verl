@@ -36,3 +36,11 @@ supported/partial 需通过 `tools/check_support.py`：记录实际 Jittor 运�
 支持表仅展示 NVIDIA / CUDA、AMD / ROCm、Ascend。CPU 用于内部回归和数值对拍，已有 CPU 证据保留在验证记录中；每个示例无需先通过 CPU 验收。CUDA 可直接与同一设备上的独立原生 PyTorch 对拍，ROCm、Ascend 同理；前向、相关参数与输入梯度、容差、实际设备放置及零 fallback 要求保持不变。
 
 任务边界按具体场景维护；同场景的模型、芯片和启动配置合并。`tools/task_sources.py` 记录完整脚本归属，新脚本需先审查场景，再更新清单与双语名称。任务顺序以 `tasks.json` 为准：常用核心任务、扩展功能、规模化、专项与测速。
+
+## 原始 CLI 示例记录
+
+`kind=official-example` 与 `official-tests` 分开：记录未改的原公开入口、固定上游源码 SHA、模型/输入身份、不可变历史运行回执、原流程返回与已核原件摘要，不制造 pytest setup/call/teardown。原单测完整生命周期与独立 oracle 门禁保持不变。
+
+训练代表配置采用功能验收：每 rank 至少三次真实有效参数更新、梯度与参数有限、完整原流程、真实 CUDA 与零回退；声明恢复时链接该历史运行自身的证明。历史三步和 SFT 补充验证/保存尾部是分开的执行。生成保留独立原生 PyTorch CUDA 全部选定输出对照；纯数据预处理保留行/字段/schema/Parquet 对照，不声明 CUDA 数值能力。历史环境不写成最新 checkout 的统一复验，其他模型、设备及脚本变体仍未验证。L4 速度未严格验证。
+
+示例命令保留实测公开选项，路径和 Ray 地址参数化。复现时提供对应冻结环境、本地模型/数据与归档观察器/case 资产；运行包回执包含已测 Jittor/compat 修复集合。发布检查不重复执行模型训练。

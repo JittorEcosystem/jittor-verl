@@ -107,6 +107,27 @@ def _require_runtime(policy=None):
     return POLICY
 
 
+def _cuda_group_uses_nccl(distributed, group=None):
+    """Read public process-group routing, including device-specific backends."""
+    get_config = getattr(distributed, "get_backend_config", None)
+    value = get_config(group) if callable(get_config) else distributed.get_backend(group)
+    backend = str(value).strip().lower()
+    if backend == "nccl":
+        return True
+    routing = {}
+    for entry in backend.split(","):
+        fields = entry.split(":")
+        if len(fields) != 2:
+            return False
+        device, name = (field.strip() for field in fields)
+        if not device or not name or device in routing:
+            return False
+        routing[device] = name
+    # This resident profile supports CUDA/NCCL, optionally alongside CPU/Gloo.
+    # A CPU NCCL label or CUDA Gloo route cannot stand in for CUDA/NCCL.
+    return routing in ({"cuda": "nccl"}, {"cpu": "gloo", "cuda": "nccl"})
+
+
 def _require_cuda_mesh_rank(engine):
     frontend = sys.modules.get("torch")
     distributed = getattr(frontend, "distributed", None)
@@ -126,7 +147,7 @@ def _require_cuda_mesh_rank(engine):
     rank = distributed.get_rank()
     if type(rank) is not int or rank not in (0, 1):
         raise UnsupportedAdapterVersion("CUDA resident reference requires an actual rank in world two")
-    if str(distributed.get_backend()).lower() != "nccl":
+    if not _cuda_group_uses_nccl(distributed):
         raise UnsupportedAdapterVersion("CUDA resident reference requires the actual NCCL backend")
     if (mesh is None or getattr(mesh, "device_type", None) != "cuda"
             or getattr(mesh, "ndim", None) != 1 or mesh.size() != world_size
@@ -138,7 +159,7 @@ def _require_cuda_mesh_rank(engine):
             or distributed.get_world_size(group) != world_size
             or distributed.get_rank(group) != rank
             or distributed.get_process_group_ranks(group) != [0, 1]
-            or str(distributed.get_backend(group)).lower() != "nccl"):
+            or not _cuda_group_uses_nccl(distributed, group)):
         raise UnsupportedAdapterVersion("CUDA resident reference requires the actual full-world NCCL shard group")
 
 

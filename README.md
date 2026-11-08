@@ -45,3 +45,5 @@ docs/               面向使用者与维护者的文档
 每个下游项目独立维护一个仓库；通用计算能力修回 Jittor，Torch 公共语义修回 compat。本仓只维护 verl 专属适配。目录职责与维护方式可作为其他 adapter 的参考。
 
 [许可证](LICENSE.txt) · [官方 verl](https://github.com/verl-project/verl)
+
+已完成代表配置 **13/27**（CUDA 12 项，CPU 纯数据 1 项；该数据流程 CUDA 数值执行不适用）。逐源范围见生成的[支持页](docs/support.md)和[验证记录](docs/validation.md)。L4 速度未严格验证。

@@ -60,7 +60,8 @@ def validate_records(tasks, results):
             for device in DEVICES:
                 selection = plan(case, device)
                 if selection:
-                    required = ('reason', 'target_level', 'command', 'reference_command')
+                    example = results.get('runtime_runs', {}).get(case.get('runtime_evidence', {}).get(device), {}).get('kind') == 'official-example'
+                    required = ('reason', 'target_level', 'command') if example else ('reason', 'target_level', 'command', 'reference_command')
                     if not isinstance(selection, dict) or any(not isinstance(selection.get(k), str) or not selection[k].strip() for k in required):
                         raise ValueError('Selection requires reason, target_level and both commands')
                     if selection['target_level'] not in ('Host', 'L1', 'L2', 'L3', 'L4'):
@@ -82,6 +83,13 @@ def has_pass(case, device, results):
     if case['backends'][device] not in ('supported', 'partial'):
         return False
     run = results.get('runtime_runs', {}).get(case.get('runtime_evidence', {}).get(device), {})
+    if run.get('kind') == 'official-example':
+        from example_evidence import validate_example
+        try:
+            validate_example(case, device, results)
+        except ValueError:
+            return False
+        return True
     nodes = case.get('test_nodes', [])
     if (run.get('backend') != 'jittor' or run.get('kind') != 'official-tests'
             or run.get('device') != device or run.get('exit_code') != 0
@@ -127,6 +135,11 @@ def render_support(tasks, results, english):
              ('Partially verified covers the listed configurations; unverified means insufficient evidence. Click a device status for details. Ordered by recommended implementation priority; complete the tasks above first.' if english else '部分验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。按建议实施优先级排序，优先完成上方任务。'), '',
              ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
              '| '+('Task' if english else '项目')+' | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|']
+    from example_evidence import completed_representatives
+    completed = completed_representatives(tasks, results)
+    if completed:
+        n = len({t for t, _ in completed}); cuda = sum(d == 'cuda' for _, d in completed); cpu = sum(d == 'cpu' for _, d in completed)
+        lines[8:8] = [('Completed representative configurations: %d/%d (%d CUDA; %d CPU pure-data, CUDA not applicable). Other variants retain their per-source states. L4 speed was not strictly validated.' if english else '已完成代表配置：%d/%d（CUDA %d 项；CPU 纯数据 %d 项，CUDA 不适用）。其他变体保持逐源状态；L4 速度未严格验证。') % (n, len(tasks), cuda, cpu), '']
     for task in tasks:
         url = task['url'] or 'testing'+suffix+'.md'
         title = '['+task['title']['en' if english else 'zh']+']('+url+')'
@@ -150,6 +163,21 @@ def execution_sections(results, lock, english):
     if len(set(ids)) != len(ids):
         raise ValueError('Execution anchors collide')
     for run_id, run in runs.items():
+        if run.get('kind') == 'official-example':
+            lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
+                      ('Original CLI/example; no pytest lifecycle claim.' if english else '原始 CLI/示例流程；不声明 pytest 生命周期。'), '',
+                      ('Source: ' if english else '原源码：')+'`'+inline(run.get('source'))+'`; SHA256 `'+inline(run.get('source_sha256'))+'`', '',
+                      ('Entry / return: ' if english else '入口 / 返回：')+'`'+inline(run.get('entry'))+'`; '+inline(run.get('exit_code')), '',
+                      ('Device: ' if english else '设备：')+inline(run.get('device'))+'; '+inline(run.get('hardware')), '',
+                      ('Historical runtime receipt: ' if english else '历史运行包回执：')+'`'+inline(run.get('historical_runtime', {}).get('receipt_sha256'))+'`', '',
+                      ('Selected model: ' if english else '选定模型：')+inline(run.get('model'), 'pure data' if english else '纯数据'), '']
+            if run.get('training'):
+                lines += [('Effective updates by rank: ' if english else '各 rank 有效更新数：')+inline(run['training']['effective_updates_by_rank'])+'; '+('finite gradients/parameters; ' if english else '梯度/参数有限；')+inline(run['training'].get('scope')), '']
+                if run['training'].get('historical_three_steps_retained'):lines += [('Retained historical three-step run plus one separate validation/save tail; not one unified rerun.' if english else '沿用历史三步训练，另有独立的一步验证/保存尾部；未宣称同环境统一复验。'), '']
+            if run.get('comparison'):lines += [('Comparison: ' if english else '对照：')+inline(run['comparison']), '']
+            if run.get('restore'):lines += [('Restore: ' if english else '恢复：')+inline(run['restore']['scope'])+' SHA256 `'+run['restore']['proof_sha256']+'`', '']
+            lines += [('Immutable external proofs: ' if english else '仓外不可变证据：')+'; '.join('`'+p['reference']+'` SHA256 `'+p['sha256']+'`' for p in run['proofs']), '', ('L4 speed was not strictly validated.' if english else 'L4 速度未严格验证。'), '']
+            continue
         reports = run.get('reports', [])
         nodes = set(run.get('collected', []))
         passed = sum(all(any(p.get('nodeid') == node and p.get('when') == phase and p.get('outcome') == 'passed' and not p.get('wasxfail') for p in reports) for phase in ('setup','call','teardown')) for node in nodes)
@@ -214,7 +242,7 @@ def render(tasks, results, lock, english):
                 if selection:
                     details += ['', ('Selected configuration: ' if english else '选定配置：')+inline(selection.get('reason'))+'; '+selection['target_level'], '',
                               ('Candidate command: ' if english else '候选命令：')+'`'+inline(selection['command'])+'`', '',
-                              ('Reference command: ' if english else '参考命令：')+'`'+inline(selection['reference_command'])+'`', '',
+                              ('Reference command: ' if english else '参考命令：')+'`'+inline(selection.get('reference_command'), 'Not a functional-training precision gate' if english else '不作为训练功能精度门槛')+'`', '',
                               ('Model / input / dtype / tolerance: ' if english else '模型 / 输入 / 精度 / 容差：')+'; '.join(key+'='+inline(selection.get(key),missing) for key in ('model','input','dtype','atol','rtol')), '']
         lines.extend(details)
         lines.append('')

@@ -46,7 +46,9 @@ def test_manual_priority_order_on_both_pages(en,monkeypatch):
 def test_accelerator_display_preserves_cpu_validation_records(en):
     support,validation=pages(en)
     assert '| CPU |' not in support
-    assert '| CPU |' not in validation
+    scope = json.loads((ROOT/'support/scope.json').read_text())
+    cpu_recorded = any('cpu' in row.get('selection', {}) or 'cpu' in row.get('runtime_evidence', {}) or row.get('backends', {}).get('cpu') not in (None, 'unverified') for row in scope['upstream_features'])
+    assert ('| CPU |' in validation) == cpu_recorded
     rows=[line for line in support.splitlines() if line.startswith('| [')]
     assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==3 for row in rows)
     assert '| NVIDIA / CUDA | AMD / ROCm | Ascend |' in support

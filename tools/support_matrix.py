@@ -26,6 +26,9 @@ def validate_claim(case, device, results, compatibility):
     run_id = case.get('runtime_evidence', {}).get(device)
     runs = results.get('runtime_runs', {})
     run = runs.get(run_id, {})
+    if run.get('kind') == 'official-example':
+        from example_evidence import validate_example
+        return validate_example(case, device, results, compatibility)
     nodes = case.get('test_nodes', [])
     if run.get('kind') != 'official-tests' or run.get('backend') != 'jittor' or run.get('device') != device:
         raise ValueError('Host evidence cannot promote a device without matching runtime evidence')

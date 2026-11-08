@@ -115,7 +115,7 @@ def cuda_profile(monkeypatch):
     frontend.version = types.SimpleNamespace(cuda="12.8", hip=None)
     frontend.cuda = types.SimpleNamespace(is_available=lambda: True)
     frontend.distributed = types.SimpleNamespace(is_initialized=lambda: True, get_world_size=lambda: 1,
-                                                get_rank=lambda: 0, get_backend=lambda: "nccl")
+                                                get_rank=lambda: 0, get_backend=lambda group=None: "nccl")
     monkeypatch.setitem(sys.modules, "verl", root)
     monkeypatch.setitem(sys.modules, "torch", frontend)
     return frontend

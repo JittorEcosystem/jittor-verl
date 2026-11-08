@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from ._common import require_version, required_patch, replace, UnsupportedAdapterVersion
+from .cuda_sampling import _sample_cuda
 
 
 OPT_IN = "JITTOR_VERL_HF_ASYNC_ROLLOUT"
@@ -180,6 +181,20 @@ def _rollout_dtype(torch_api, spelling):
     return getattr(torch_api, spelling)
 
 
+def _model_eos_ids(model):
+    """Read the actual HF generation settings, then the public text config."""
+    eos = getattr(getattr(model, "generation_config", None), "eos_token_id", None)
+    if eos is None:
+        config = model.config
+        get_text_config = getattr(config, "get_text_config", None)
+        config = get_text_config() if callable(get_text_config) else config
+        eos = getattr(config, "eos_token_id", None)
+    values = [] if eos is None else list(eos) if isinstance(eos, (list, tuple)) else [eos]
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("hf_async requires integer EOS token IDs from the model generation config")
+    return set(values)
+
+
 def _missing_weight_names(parameters, buffers, persistent_names, updated_names,
                           tied_output_weight=None):
     """Require the complete parameter/persistent-buffer stream, accounting for aliases.
@@ -288,8 +303,7 @@ def _ensure_classes() -> None:
             self._tied_output_weight = None
             if bool(getattr(self.model.config, "tie_word_embeddings", False)) and output_embeddings is not None:
                 self._tied_output_weight = output_embeddings.weight
-            eos = getattr(self.model.config, "eos_token_id", None)
-            self._eos_ids = {int(value) for value in (eos if isinstance(eos, (list, tuple)) else [eos]) if value is not None}
+            self._eos_ids = _model_eos_ids(self.model)
 
         async def generate(
             self,
@@ -307,6 +321,9 @@ def _ensure_classes() -> None:
             async with self._lock:
                 if not self._model_resident:
                     raise RuntimeError("HF async rollout generate called while weights are sleeping")
+                from .cuda_evidence import enabled as evidence_enabled, fallback_snapshot, tensor_cuda_evidence
+                capture = self.backend == "cuda" and evidence_enabled()
+                fallback_before = fallback_snapshot() if capture else None
                 ids = [int(value) for value in prompt_ids]
                 generated: list[int] = []
                 log_probs: list[float] = []
@@ -316,29 +333,68 @@ def _ensure_classes() -> None:
                 temperature = float(sampling_params.get("temperature", 1.0))
                 top_k = int(sampling_params.get("top_k", -1))
                 top_p = float(sampling_params.get("top_p", 1.0))
+                finish_reason = "length"
+                cache_flag = os.environ.get("JITTOR_VERL_HF_ASYNC_USE_CACHE", "0")
+                if cache_flag not in ("0", "1"):
+                    raise ValueError("JITTOR_VERL_HF_ASYNC_USE_CACHE must be 0 or 1")
+                cache_enabled = cache_flag == "1"
+                if cache_enabled and self.backend != "cuda":
+                    raise ValueError("cached rollout currently requires CUDA")
+                past_key_values = None
+                decode_input_lengths = []
                 for _ in range(max_tokens):
-                    input_ids = torch.tensor([ids], dtype=torch.long, device=self.device)
+                    step_ids = ids[-1:] if past_key_values is not None else ids
+                    decode_input_lengths.append(len(step_ids))
+                    input_ids = torch.tensor([step_ids], dtype=torch.long, device=self.device)
+                    model_inputs = {"input_ids": input_ids, "use_cache": cache_enabled}
+                    if past_key_values is not None:
+                        model_inputs["past_key_values"] = past_key_values
                     with torch.no_grad():
-                        output = self.model(input_ids=input_ids, use_cache=False)
-                    logits = output.logits[0, -1].float().detach().cpu().numpy()
-                    probs = _filtered_distribution(logits, temperature, top_k, top_p)
-                    token = int(rng.choice(probs.size, p=probs))
+                        output = self.model(**model_inputs)
+                    if cache_enabled:
+                        past_key_values = output.past_key_values
+                        if past_key_values is None:
+                            raise RuntimeError("cached rollout requested, but the model returned no cache")
+                    logits = output.logits[0, -1].float().detach()
+                    if self.backend == "cuda":
+                        token, log_prob = _sample_cuda(logits, temperature, top_k, top_p, float(rng.random()))
+                    else:
+                        probs = _filtered_distribution(logits.cpu().numpy(), temperature, top_k, top_p)
+                        token = int(rng.choice(probs.size, p=probs))
+                        log_prob = float(np.log(max(float(probs[token]), np.finfo(np.float64).tiny)))
                     generated.append(token)
-                    log_probs.append(float(np.log(max(float(probs[token]), np.finfo(np.float64).tiny))))
+                    log_probs.append(log_prob)
                     ids.append(token)
                     if token in self._eos_ids:
+                        finish_reason = "stop"
                         break
                 print(
                     "JITTOR_VERL_HF_ASYNC_GENERATE_OK "
                     f"request={request_id} prompt_tokens={len(prompt_ids)} response_tokens={len(generated)}",
                     flush=True,
                 )
+                execution_evidence = None
+                if capture:
+                    from collections import Counter
+                    execution_evidence = {
+                        "logits": tensor_cuda_evidence(logits),
+                        "cache_enabled": cache_enabled,
+                        "decode_input_lengths": decode_input_lengths,
+                        "fallback_before": fallback_before, "fallback_after": fallback_snapshot(),
+                        "parameter_dtypes": dict(Counter(str(value.dtype) for value in self._parameters.values())),
+                        "parameter_devices": dict(Counter(str(value.device) for value in self._parameters.values())),
+                        "buffer_dtypes": dict(Counter(str(value.dtype) for value in self._buffers.values())),
+                        "sampling": "CUDA FP32 probabilities/FP64 CDF; one Host uniform control scalar",
+                    }
                 return TokenOutput(
                     token_ids=generated,
                     log_probs=log_probs if sampling_params.get("logprobs", False) else None,
                     stop_reason="completed",
                     num_preempted=0,
-                    extra_fields={"global_steps": self.global_steps},
+                    extra_fields={"global_steps": self.global_steps, "finish_reason": finish_reason,
+                                  "termination": "eos_token" if finish_reason == "stop" else "max_tokens",
+                                  "eos_token_ids": sorted(self._eos_ids),
+                                  "execution_evidence": execution_evidence},
                 )
 
         async def begin_weight_update(self):
