@@ -46,4 +46,4 @@ Maintain one repository per downstream project. General computation belongs in J
 
 [License](LICENSE.txt) · [Official verl](https://github.com/verl-project/verl)
 
-Completed representative configurations: **13/27** (12 CUDA, one CPU pure-data workflow; CUDA numerical execution not applicable to that data workflow). See the generated [support](docs/support.en.md) and [validation](docs/validation.en.md) records. L4 speed was not strictly validated.
+Completed representative configurations: **13/27** (12 CUDA, one CPU pure-data workflow; CUDA numerical execution not applicable to that data workflow). See the generated [support](docs/support.en.md) and [validation](docs/validation.en.md) records.

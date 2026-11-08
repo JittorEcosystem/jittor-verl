@@ -4,12 +4,12 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 449,
+  "passed": 452,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "ac353ea8f4e61eed28aae62e10701ce8595d67bdf212194ac34b75e1c1998baf",
+  "raw_log_sha256": "a76d05fe76969bf4ac6193fd4becd5068d595d51b57212d746787c459f825b15",
   "runtime_source_sha256": {
     "jittor_verl/__init__.py": "8b0c2621c2f1c1808c9ba03456f7065a6b9b40d3681440aebcc67432b8e4e818",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
@@ -47,12 +47,12 @@
     "tools/upstream_inventory.py": "054eb7a82ebe79c10a7711dc77378691dc1ae48f34c607ec865932a03d3f9b08",
     "tools/acceptance_text.py": "62bc877518ab9693629a16f9187384ee08ce5541d1baa4455757140b11c765e4",
     "tests/test_acceptance_text.py": "d96d972bfd6f2bd627d2d4b01cd2ba1481e313f7f28ba6f42206ceab50db2ed6",
-    "tools/validation_report.py": "ee68e5b4bf6c0a559fca0262acc06c1ce620afd7dc8920336c430595e7ab6d23",
+    "tools/validation_report.py": "9c724aa0ce93a4cdc3014b54c71d70d0799a6088d8cbfe808193d59c524395d1",
     "tests/test_validation_report.py": "6823cd661c0db3e736110b87abcafb4b8b301e3188529e314c90f6b096d1c012",
     "tests/test_task_priority.py": "01801fa3d329be2dd3fcbeb830205106471a621fc779c0df49595c7f6300ced9",
     "tools/task_sources.py": "51948091ca0f511b3e5b657ebf0031c3397f288f9bffd434d93b4d944d2981c2",
     "tools/example_evidence.py": "713b8e32ef597d85b551c9e6f82960797eff85c013195d0da8c18d2c3bd2f487",
-    "tests/test_example_evidence.py": "9ed1883b02182bf19e8c966f2a75151fdf6b0940b9915e93c8c9cf93efb61e49"
+    "tests/test_example_evidence.py": "0ed5f3825d1c2f2b71214b1db2335d440196abc74eb0d88b425637c000e95258"
   },
   "runtime_runs": {
     "official-example-task02-job159415": {
@@ -853,7 +853,7 @@
       "command_scope": "Recorded public-entry command summary with portable paths. Reproduction uses the corresponding frozen runtime and archived observer/case assets; this summary is not a provisioner."
     }
   },
-  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/jittor-verl-publication/20261108-main13-v3/check-00.log",
+  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/jittor-verl-publication/20261108-main13-v5/check-00.log",
   "example_acceptance_policy": {
     "training": "functional-training: original entry, >=3 finite effective updates/rank, declared restore, actual CUDA/zero fallback; no new training precision or speed gate",
     "generation": "independent same-device native PyTorch exact selected outputs",

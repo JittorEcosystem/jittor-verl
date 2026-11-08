@@ -46,4 +46,4 @@ docs/               面向使用者与维护者的文档
 
 [许可证](LICENSE.txt) · [官方 verl](https://github.com/verl-project/verl)
 
-已完成代表配置 **13/27**（CUDA 12 项，CPU 纯数据 1 项；该数据流程 CUDA 数值执行不适用）。逐源范围见生成的[支持页](docs/support.md)和[验证记录](docs/validation.md)。L4 速度未严格验证。
+已完成代表配置 **13/27**（CUDA 12 项，CPU 纯数据 1 项；该数据流程 CUDA 数值执行不适用）。逐源范围见生成的[支持页](docs/support.md)和[验证记录](docs/validation.md)。

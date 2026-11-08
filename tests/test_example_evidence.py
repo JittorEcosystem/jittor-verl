@@ -87,3 +87,29 @@ def test_original_pytest_gate_still_requires_lifecycle_and_oracle():
     scope, results, compatibility = official_fixture()
     results['runtime_runs'].pop('oracle')
     with pytest.raises(ValueError): support_matrix.validate(scope, results, compatibility)
+
+
+def test_completed_representative_is_verified_without_promoting_other_devices():
+    from validation_report import status, label
+    case, results, _ = fixture()
+    assert status([case], 'cuda', results) == 'supported'
+    assert label('supported', False) == '已验证'
+    assert label('supported', True) == 'Verified'
+    assert status([case], 'ascend', results) == 'unverified'
+    assert status([case], 'rocm', results) == 'unverified'
+
+
+def test_verified_label_still_requires_complete_actual_evidence():
+    from validation_report import status
+    case, results, run_id = fixture()
+    results['runtime_runs'][run_id]['fallback_count'] = 1
+    assert status([case], 'cuda', results) == 'unverified'
+
+
+def test_unmeasured_variants_do_not_erase_verified_selected_configuration():
+    from validation_report import status
+    case, results, _ = fixture()
+    other = copy.deepcopy(case)
+    other['runtime_evidence'] = {}
+    other['backends']['cuda'] = 'unverified'
+    assert status([case, other], 'cuda', results) == 'supported'

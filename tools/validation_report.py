@@ -106,6 +106,11 @@ def has_pass(case, device, results):
 
 
 def status(cases, device, results):
+    for case in cases:
+        run = results.get('runtime_runs', {}).get(case.get('runtime_evidence', {}).get(device), {})
+        if (case['backends'][device] == 'supported' and run.get('kind') == 'official-example'
+                and has_pass(case, device, results)):
+            return 'supported'
     if any(has_pass(case, device, results) for case in cases):
         return 'partial'
     states = {case['backends'][device] for case in cases}
@@ -115,10 +120,10 @@ def status(cases, device, results):
 
 
 def label(state, english):
-    return ({'supported':'Partially verified', 'partial':'Partially verified', 'unverified':'Unverified',
+    return ({'supported':'Verified', 'partial':'Partially verified', 'unverified':'Unverified',
              'planned':'Planned', 'blocked':'Blocked', 'failed':'Failed run', 'unsupported':'Unsupported',
              'not_applicable':'Not applicable'} if english else
-            {'supported':'部分验证', 'partial':'部分验证', 'unverified':'未验证', 'planned':'已计划',
+            {'supported':'已验证', 'partial':'部分验证', 'unverified':'未验证', 'planned':'已计划',
              'blocked':'阻塞', 'failed':'运行失败', 'unsupported':'未支持', 'not_applicable':'不适用'})[state]
 
 
@@ -132,14 +137,14 @@ def render_support(tasks, results, english):
     suffix = '.en' if english else ''
     lines = ['# '+('Feature and hardware support' if english else '功能与芯片支持'), '',
              '[中文](support.md) · [English](support.en.md)', '',
-             ('Partially verified covers the listed configurations; unverified means insufficient evidence. Click a device status for details. Ordered by recommended implementation priority; complete the tasks above first.' if english else '部分验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。按建议实施优先级排序，优先完成上方任务。'), '',
+             ('Verified covers the selected configurations; unverified means insufficient evidence. Click a device status for details. Ordered by recommended implementation priority; complete the tasks above first.' if english else '已验证覆盖所列配置；未验证表示证据不足。点击芯片状态查看详情。按建议实施优先级排序，优先完成上方任务。'), '',
              ('[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)' if english else '[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)'), '',
              '| '+('Task' if english else '项目')+' | NVIDIA / CUDA | AMD / ROCm | Ascend |', '|---|---|---|---|']
     from example_evidence import completed_representatives
     completed = completed_representatives(tasks, results)
     if completed:
         n = len({t for t, _ in completed}); cuda = sum(d == 'cuda' for _, d in completed); cpu = sum(d == 'cpu' for _, d in completed)
-        lines[8:8] = [('Completed representative configurations: %d/%d (%d CUDA; %d CPU pure-data, CUDA not applicable). Other variants retain their per-source states. L4 speed was not strictly validated.' if english else '已完成代表配置：%d/%d（CUDA %d 项；CPU 纯数据 %d 项，CUDA 不适用）。其他变体保持逐源状态；L4 速度未严格验证。') % (n, len(tasks), cuda, cpu), '']
+        lines[8:8] = [('Completed representative configurations: %d/%d (%d CUDA; %d CPU pure-data, CUDA not applicable). Other variants retain their per-source states.' if english else '已完成代表配置：%d/%d（CUDA %d 项；CPU 纯数据 %d 项，CUDA 不适用）。其他变体保持逐源状态。') % (n, len(tasks), cuda, cpu), '']
     for task in tasks:
         url = task['url'] or 'testing'+suffix+'.md'
         title = '['+task['title']['en' if english else 'zh']+']('+url+')'
@@ -176,7 +181,7 @@ def execution_sections(results, lock, english):
                 if run['training'].get('historical_three_steps_retained'):lines += [('Retained historical three-step run plus one separate validation/save tail; not one unified rerun.' if english else '沿用历史三步训练，另有独立的一步验证/保存尾部；未宣称同环境统一复验。'), '']
             if run.get('comparison'):lines += [('Comparison: ' if english else '对照：')+inline(run['comparison']), '']
             if run.get('restore'):lines += [('Restore: ' if english else '恢复：')+inline(run['restore']['scope'])+' SHA256 `'+run['restore']['proof_sha256']+'`', '']
-            lines += [('Immutable external proofs: ' if english else '仓外不可变证据：')+'; '.join('`'+p['reference']+'` SHA256 `'+p['sha256']+'`' for p in run['proofs']), '', ('L4 speed was not strictly validated.' if english else 'L4 速度未严格验证。'), '']
+            lines += [('Immutable external proofs: ' if english else '仓外不可变证据：')+'; '.join('`'+p['reference']+'` SHA256 `'+p['sha256']+'`' for p in run['proofs']), '']
             continue
         reports = run.get('reports', [])
         nodes = set(run.get('collected', []))

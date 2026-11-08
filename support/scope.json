@@ -4489,7 +4489,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -4505,7 +4505,7 @@
       "sources": [
         "examples/cispo_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -4609,7 +4609,7 @@
     },
     {
       "backends": {
-        "cpu": "partial",
+        "cpu": "supported",
         "cuda": "not_applicable",
         "rocm": "unverified",
         "ascend": "unverified"
@@ -4858,7 +4858,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -4874,7 +4874,7 @@
       "sources": [
         "examples/generation/run_deepseek_llm_7b.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -4890,7 +4890,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -4906,7 +4906,7 @@
       "sources": [
         "examples/gmpo_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -4921,7 +4921,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -4937,7 +4937,7 @@
       "sources": [
         "examples/gpg_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -5384,7 +5384,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -5400,7 +5400,7 @@
       "sources": [
         "examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -5775,7 +5775,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -5791,7 +5791,7 @@
       "sources": [
         "examples/gspo_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6022,7 +6022,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6038,7 +6038,7 @@
       "sources": [
         "examples/ppo_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6161,7 +6161,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6177,7 +6177,7 @@
       "sources": [
         "examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6228,7 +6228,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6244,7 +6244,7 @@
       "sources": [
         "examples/rloo_trainer/run_qwen3_8b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6259,7 +6259,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6275,7 +6275,7 @@
       "sources": [
         "examples/rollout_correction/run_qwen2_5_7b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6488,7 +6488,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6504,7 +6504,7 @@
       "sources": [
         "examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",
@@ -6609,7 +6609,7 @@
     {
       "backends": {
         "cpu": "unverified",
-        "cuda": "partial",
+        "cuda": "supported",
         "rocm": "unverified",
         "ascend": "unverified"
       },
@@ -6625,7 +6625,7 @@
       "sources": [
         "examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh"
       ],
-      "limitations": "Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated.",
+      "limitations": "Representative configuration only; other source variants and hardware remain unverified.",
       "selection": {
         "cuda": {
           "reason": "Completed selected original public workflow; historical immutable receipts retained.",

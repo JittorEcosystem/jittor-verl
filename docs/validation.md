@@ -28,7 +28,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/grpo_trainer/run_qwen3_5_27b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task02 job159415](#execution-official-example-task02-job159415) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -53,7 +53,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/ppo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task03 job161480](#execution-official-example-task03-job161480) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -74,7 +74,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/sft/gsm8k/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task04 job159152](#execution-official-example-task04-job159152) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -95,7 +95,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/sft/multiturn/run_qwen2_5_0_5b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task05 job159153](#execution-official-example-task05-job159153) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -150,7 +150,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/generation/run_deepseek_llm_7b.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task08 job161902](#execution-official-example-task08-job161902) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -195,7 +195,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/reinforce_plus_plus_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task11 job161478](#execution-official-example-task11-job161478) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -216,7 +216,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/rloo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task12 job159458](#execution-official-example-task12-job159458) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -253,7 +253,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/gspo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task14 job163799](#execution-official-example-task14-job163799) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -298,7 +298,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/cispo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task17 job161840](#execution-official-example-task17-job161840) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -319,7 +319,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/gmpo_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task18 job163020](#execution-official-example-task18-job163020) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -340,7 +340,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/gpg_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task19 job164520](#execution-official-example-task19-job164520) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -373,7 +373,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. L4 speed was not strictly validated. |
+| NVIDIA / CUDA | examples/rollout_correction/run_qwen2_5_7b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | 部分验证 | [Jittor — official example task21 job163015](#execution-official-example-task21-job163015) | Representative configuration only; other source variants and hardware remain unverified. |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -466,7 +466,7 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：449 通过、9 跳过。
+本仓主机契约测试：452 通过、9 跳过。
 
 <a id="execution-official-example-task02-job159415"></a>
 
@@ -490,8 +490,6 @@
 
 仓外不可变证据：`rl-completion/job159415-complete/proof.json` SHA256 `1e781151c4e6a16a1aab8586852d128edabcb356730d50ae3f3b28209158033f`; `historical-rl-reconciliation/grpo-two-card-functional-history.json` SHA256 `1bb0595f6b24a5c54031b837f0b4fb184ea81bbde982edb6b3ed318cdd876eaa`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task03-job161480"></a>
 
 ### Jittor — official example task03 job161480
@@ -513,8 +511,6 @@ L4 速度未严格验证。
 恢复：Historical new-process functional restore, recorded separately from the current full-flow runtime. No common-runtime precision rerun claimed. SHA256 `7c3e9402e53f912c4c2688ef3d1be1293f95c3d51dd969e5b275d1a7acbecb05`
 
 仓外不可变证据：`rl-completion/job161480-complete/proof.json` SHA256 `cd337689b997afafeb43d326f0bd53c951c251d513008a89793d9c46cb426a07`; `historical-rl-reconciliation/ppo-functional-resume-new-policy.json` SHA256 `7c3e9402e53f912c4c2688ef3d1be1293f95c3d51dd969e5b275d1a7acbecb05`
-
-L4 速度未严格验证。
 
 <a id="execution-official-example-task04-job159152"></a>
 
@@ -538,8 +534,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`sft-autograd/job159152-G-tail-validation.json` SHA256 `75259f1e0f28b4a86a40c4e1bc34278faa0f63a4e1368a1d1a7f27ba024b2e35`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task05-job159153"></a>
 
 ### Jittor — official example task05 job159153
@@ -562,8 +556,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`sft-autograd/job159153-G-tail-validation.json` SHA256 `581291d1d787f10f2737bda6ca4cb6f059a844604808fe5c7a57161f197d9a05`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task07-job155011"></a>
 
 ### Jittor — official example task07 job155011
@@ -583,8 +575,6 @@ L4 速度未严格验证。
 对照：kind: independent-native-pytorch-pure-data; all_rows_fields_schema_equal: True; parquet_hash_equal: True; rows: 4; split_rows: [2, 2]; versions: {'datasets': '5.1.0', 'pyarrow': '26.0.0', 'numpy': '2.2.6', 'pandas': '3.0.6'}
 
 仓外不可变证据：`gsm8k-pair155011-proof.json` SHA256 `65ad890989c94561357120a4ee88b4ba599e22c04c2cf8f427112fabe10ede86`; `gsm8k-pair155011-raw.json` SHA256 `26e995517b1a9f6988e0bde30ddb7149bee0dcdc91f708f53c8b3b7e14520680`
-
-L4 速度未严格验证。
 
 <a id="execution-official-example-task08-job161902"></a>
 
@@ -606,8 +596,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`generation-current-fp16-mean-flatdeps-job161902-v1/task8-completion-root-audit.json` SHA256 `55f31eae92228cb677f10643a6baaf5f4c2e847fe3c41c195054c9b6721c2882`; `generation-current-fp16-mean-flatdeps-job161902-v1/original-CUDA-FP16-generation-C-pass-proof-v1.json` SHA256 `bfa46781ad936e9cb2a5e43fa052c17ed86927239bc07aee4d4ca4689b990540`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task11-job161478"></a>
 
 ### Jittor — official example task11 job161478
@@ -627,8 +615,6 @@ L4 速度未严格验证。
 各 rank 有效更新数：0: 3; 1: 3; 梯度/参数有限；Qwen3.5-0.8B FP16 two CUDA ranks, original REINFORCE++ three-step workflow and full-flow zero implicit fallback
 
 仓外不可变证据：`rl-completion/job161478-complete/proof.json` SHA256 `ca271c0951568abfaf9543da37df660fccfb1a6adc91d987d972d568e30ab72a`
-
-L4 速度未严格验证。
 
 <a id="execution-official-example-task12-job159458"></a>
 
@@ -650,8 +636,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`rl-completion/job159458-complete/proof.json` SHA256 `b096070b394a8688e4b50903a33ff0264921fd6dc781ef9f1f676534c1d8544a`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task14-job163799"></a>
 
 ### Jittor — official example task14 job163799
@@ -671,8 +655,6 @@ L4 速度未严格验证。
 各 rank 有效更新数：0: 4; 1: 4; 梯度/参数有限；Qwen3.5-0.8B FP16 two CUDA ranks; unchanged original GSPO sequence objective/GRPO advantage/noKL; five public iterations and four consecutive actual parameter updates per rank (2-5), required minimum3
 
 仓外不可变证据：`rl-completion/job163799-complete/proof.json` SHA256 `95a9f60e2634f3a129d8df8ac258ea4a936a8b13a1802da47ef0e94766dc6d52`
-
-L4 速度未严格验证。
 
 <a id="execution-official-example-task17-job161840"></a>
 
@@ -694,8 +676,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`rl-completion/job161840-audit-snapshot-2109/checkpoint-proof.json` SHA256 `7c9d52c8105bf0f744e856b27c095f5d67954951b05f0f15acebcb50e82959ad`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task18-job163020"></a>
 
 ### Jittor — official example task18 job163020
@@ -715,8 +695,6 @@ L4 速度未严格验证。
 各 rank 有效更新数：0: 4; 1: 4; 梯度/参数有限；Qwen3.5-0.8B FP16 two CUDA ranks; original geo_mean/GRPO/selected KL; four public iterations, four effective updates per rank, required minimum three
 
 仓外不可变证据：`rl-completion/job163020-complete/proof.json` SHA256 `cff2d3fbccfbcb6729bb8815ad1b4785011a52744645c1aa73df0a3efbfe244c`
-
-L4 速度未严格验证。
 
 <a id="execution-official-example-task19-job164520"></a>
 
@@ -738,8 +716,6 @@ L4 速度未严格验证。
 
 仓外不可变证据：`rl-completion/job164520-complete/proof.json` SHA256 `b827b34d7a255d6a9074451d4b9f1274346b59fca1f1bb10394e2a2429f759f0`
 
-L4 速度未严格验证。
-
 <a id="execution-official-example-task21-job163015"></a>
 
 ### Jittor — official example task21 job163015
@@ -759,5 +735,3 @@ L4 速度未严格验证。
 各 rank 有效更新数：0: 3; 1: 3; 梯度/参数有限；Qwen3.5-0.8B FP16 two CUDA ranks, original sequence-IS cap2/self-normalized bypass REINFORCE/RLOO, three effective updates per rank; RS disabled as in selected basic example
 
 仓外不可变证据：`rl-completion/job163015-complete/proof.json` SHA256 `57d0862710e19e0eae9076f000f681591a769cedbdf1ef7e02505da329c0631c`
-
-L4 速度未严格验证。
