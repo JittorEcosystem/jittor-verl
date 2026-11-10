@@ -23,7 +23,7 @@ python -m pip install 'peft==0.19.0' 'transformers==5.10.4' 'ray==2.60.0' 'datas
 python -m pip install 'git+https://github.com/Ascend/TransferQueue.git@690b01afb59d3e1a28516e66152a4577dbd66102'
 ```
 
-当前默认依赖 `0a23c241…` 不包含此次发现的 core/compat 修复。配套本地修复系列截至 `e09a2d74c14d529d6cccd4d60bc98b24bd8030ca`，包含命名空间序列化、Torch shape 元数据、内部 repeat/one_hot 形状规范化、jagged 轴推断、offsets 设备放置、nested 求和/设备内 padding，以及 where 标量的 dtype 与设备选择。提交尚未推送，需保留源码 bundle 或对应 wheel；不能假定远端已可下载。依赖安装完成后安装配套 wheel，再部署 shim：
+当前默认依赖 `0a23c241…` 不包含此次发现的 core/compat 修复。配套本地修复系列截至 `945022f1d0036b23428010e0956435ac7227b449`，包含命名空间序列化、Torch shape 元数据、内部 repeat/one_hot 形状规范化、jagged 轴推断、offsets 设备放置、nested 求和/设备内 padding，where 标量的 dtype 与设备选择，以及整数设备参数解析。提交尚未推送，需保留源码 bundle 或对应 wheel；不能假定远端已可下载。依赖安装完成后安装配套 wheel，再部署 shim：
 
 ```bash
 python -m pip install --no-deps "$JITTOR_WHEEL" "$COMPAT_WHEEL"
@@ -49,6 +49,6 @@ python tools/reproduction/run_grpo.py --model "$MODEL" \
 
 `launch.json` 校验实际安装的官方入口哈希，并记录命令、环境、模型/输入哈希、包含未跟踪文件的 adapter 源码哈希、相对 HEAD 的源码差异和包来源。`execution/` 保存生成阶段的计数、logits 显存证据和参与进程已加载源码的哈希。`ObservedAdamW` 直接调用原始 AdamW，额外记录各 rank 的梯度与参数有限性、实际参数变化、参数及梯度的 CUDA 指针和 fallback；不替换优化公式。Ray 使用独立短临时目录，避免 UNIX socket 路径长度限制。
 
-`proof.json` 记录 driver 返回码和各 rank 的有效更新数。功能检查要求完整流程成功、每 rank 至少三次有效更新、至少十二条生成记录、参数及梯度的真实 CUDA 存储，以及所观察的生成和优化器进程计数为零。这些观察尚未覆盖每个 Ray 进程的整个生命周期，因此 `whole_flow_zero_fallback_verified` 保持 false，不能据此认定完整验收标准已满足。它不证明训练收敛、完整模型数值对齐、恢复能力或性能达标；这些需要独立证据。使用修复 wheel 的结果不能归到原始固定依赖上。
+`proof.json` 记录 driver 返回码和各 rank 的有效更新数。命令成功返回只表示 `bounded_training_passed`，不表示完整功能验收通过。功能检查要求完整流程成功、每 rank 至少三次有效更新、至少十二条生成记录、参数及梯度的真实 CUDA 存储，以及所观察的生成和优化器进程计数为零。这些观察尚未覆盖每个 Ray 进程的整个生命周期，因此 `whole_flow_zero_fallback_verified` 保持 false，不能据此认定完整验收标准已满足。它不证明训练收敛、完整模型数值对齐、恢复能力或性能达标；这些需要独立证据。使用修复 wheel 的结果不能归到原始固定依赖上。
 
 历史归档的文件完整性检查见[支持记录](../support/README.md)。缺少原件时不能声称独立复核了历史结果。

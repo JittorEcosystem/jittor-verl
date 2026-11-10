@@ -39,6 +39,7 @@ def entry_receipt(run):
 
 def valid_cuda(records):
     return bool(records) and all(v.get('pointer_memory_type') == 2
+                               and v.get('is_jittor_tensor') is True
                                and isinstance(v.get('GPU_UUID'), str)
                                and v['GPU_UUID'].startswith('GPU-') for v in records)
 
@@ -157,7 +158,9 @@ def main():
     passed = (result.returncode == 0 and all(n >= 3 for n in updates.values())
               and observations_valid and distinct_devices and rollout_valid)
     proof = dict(driver_exit_code=result.returncode, effective_updates_by_rank=updates,
-                 functional_training_passed=passed, historical_replay=False,
+                 bounded_training_passed=passed, functional_training_passed=False,
+                 functional_acceptance_limitation='Whole-flow zero fallback is not yet audited',
+                 historical_replay=False,
                  gpu_uuids_by_rank=devices, distinct_rank_devices=distinct_devices,
                  rollout_observations=len(rollouts), rollout_observations_valid=rollout_valid,
                  zero_fallback_scope='Observed rollout generation and optimizer-worker counters only',

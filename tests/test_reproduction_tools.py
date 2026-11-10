@@ -85,3 +85,14 @@ def test_actor_archive_is_opt_in_and_binds_loaded_source(monkeypatch, tmp_path):
     monkeypatch.setenv(cuda_evidence.ARCHIVE_FLAG, str(ROOT/'forbidden-artifacts'))
     with pytest.raises(ValueError, match='outside'):
         cuda_evidence.write_execution_evidence('rollout', {})
+
+
+def test_candidate_cuda_evidence_requires_jittor_allocation_identity():
+    spec = importlib.util.spec_from_file_location('reproduction_identity', ROOT/'tools/reproduction/run_grpo.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    cuda = {'pointer_memory_type': 2, 'GPU_UUID': 'GPU-fixture', 'is_jittor_tensor': True}
+    assert module.valid_cuda([cuda])
+    assert not module.valid_cuda([dict(cuda, is_jittor_tensor=False)])
+    assert not module.valid_cuda([dict(cuda, pointer_memory_type=1)])
+    assert not module.valid_cuda([])
