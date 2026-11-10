@@ -1,5 +1,6 @@
 """Host-only migration guards. Fixtures grant no numerical support."""
 import base64
+from contextlib import contextmanager, ExitStack
 import hashlib
 import importlib.util
 import json
@@ -11,6 +12,40 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_candidate_runner_enters_and_restores_zero_fallback_policy(monkeypatch, tmp_path):
+    runner = load('candidate_runner_policy', ROOT/'tools/training/_ecosystem_runner.py')
+    transitions = []
+
+    @contextmanager
+    def scope(**settings):
+        assert settings == {'backend_fallback': 'error'}
+        transitions.append('enter')
+        try:
+            yield
+        finally:
+            transitions.append('exit')
+
+    class BuilderReached(Exception):
+        pass
+
+    def builder(torch):
+        assert transitions == ['enter']
+        raise BuilderReached
+
+    monkeypatch.setitem(sys.modules, 'jittor', SimpleNamespace(
+        runtime=SimpleNamespace(scope=scope),
+        core=SimpleNamespace(backend_fallback_count=lambda: 0)))
+    monkeypatch.setattr(runner, '_import_torch', lambda backend: SimpleNamespace(manual_seed=lambda seed: None))
+    monkeypatch.setattr(runner, '_select_device', lambda *args, **kwargs: None)
+    monkeypatch.setattr(runner, '_configure_tf32', lambda *args: None)
+    monkeypatch.setattr(runner, '_runtime_conditions', lambda *args: {})
+    monkeypatch.setitem(runner._ecosystem_cases.CASES, 'policy-fixture', (builder, []))
+    monkeypatch.setattr(sys, 'argv', ['runner', 'policy-fixture', str(tmp_path/'output.npz'), '--runtime', 'jittor'])
+    with ExitStack() as stack, pytest.raises(BuilderReached):
+        runner._run(stack)
+    assert transitions == ['enter', 'exit']
 
 
 def load(name, path):

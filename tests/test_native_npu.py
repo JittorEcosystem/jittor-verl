@@ -11,6 +11,9 @@ import types
 import unittest
 from unittest import mock
 
+# Load the extension before sys.modules fixtures: it cannot be reimported after rollback.
+import numpy  # noqa: F401
+
 from _verl_adapter_support import compat, patcher, transaction
 import jittor_verl as verl
 from jittor_verl import native_npu as adapter
@@ -153,6 +156,16 @@ class TestVerlNativeNpuPolicy(unittest.TestCase):
             callbacks = []
             adapter.register(lambda *args: callbacks.append(args))
             self.assertEqual(callbacks, [])
+
+    def test_cuda_profile_requests_api_version_without_enabling_npu(self):
+        with mock.patch.dict(os.environ, {adapter.OPT_IN: '0', 'VERL_DEVICE': 'cuda',
+                                         'JITTOR_VERL_FSDP2_RESIDENT_REFERENCE': '1'}):
+            calls = []
+            self.frontend.compat_report_torch_api_version = lambda enable: (
+                calls.append(enable) or self.frontend.__torch_version__)
+            self.assertFalse(adapter.enabled())
+            self.assertTrue(adapter.report_torch_api_version())
+            self.assertEqual(calls, [True])
 
     def test_torch_api_version_is_requested_from_public_owner(self):
         calls = []

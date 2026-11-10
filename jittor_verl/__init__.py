@@ -153,6 +153,9 @@ def patch_verl(module):
     # before assigning root __version__. Wait for root initialization to finish;
     # never infer a version from unrelated distribution metadata or import a
     # missing helper to make a changed upstream initialization order appear OK.
+    if (getattr(module, '__version__', None) is None
+            and getattr(getattr(module, '__spec__', None), '_initializing', False)):
+        return False
     from .native_npu import enabled as native_npu_enabled, report_torch_api_version
     from .worker_npu_context import patch_dataproto_serialization
 
@@ -185,6 +188,7 @@ def register(register_module_patch):
     from .optimizer_offload import register as register_optimizer_offload
     from .valuehead_attention import register as register_valuehead_attention
     from .worker_npu_context import register as register_worker_npu_context
+    from .transferqueue_nested import register as register_transferqueue_nested
 
     register_device_probe(register_module_patch)
     register_hf_async_rollout(register_module_patch)
@@ -194,6 +198,7 @@ def register(register_module_patch):
     register_native_npu(register_module_patch)
     register_optimizer_offload(register_module_patch)
     register_worker_npu_context(register_module_patch)
+    register_transferqueue_nested(register_module_patch)
     register_module_patch("verl", patch_verl)
     # Run after the existing root callback, when actual verl __version__ exists.
     register_jagged_positions(register_module_patch)

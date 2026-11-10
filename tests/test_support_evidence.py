@@ -1,5 +1,6 @@
 """Synthetic schema fixtures exercise rejection, not device support claims."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -7,6 +8,38 @@ import pytest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import support_matrix
+
+
+@pytest.mark.parametrize('mutation', ['none', 'missing', 'changed', 'escape', 'unknown', 'not-object'])
+def test_archive_verification_reads_actual_files(tmp_path, mutation):
+    from check_support import verify_archived_proofs
+    archive = tmp_path/'archive'
+    archive.mkdir()
+    content = b'{"fixture": true}'
+    proof = archive/'proof.json'
+    proof.write_bytes(content)
+    record = {'reference': 'proof.json', 'sha256': hashlib.sha256(content).hexdigest()}
+    results = {'runtime_runs': {'fixture': {'kind': 'official-example', 'proofs': [record]}}}
+    selected = ['fixture']
+    if mutation == 'missing':
+        proof.unlink()
+    elif mutation == 'changed':
+        proof.write_bytes(b'{"fixture": false}')
+    elif mutation == 'escape':
+        outside = tmp_path/'outside.json'
+        outside.write_bytes(content)
+        proof.unlink()
+        proof.symlink_to(outside)
+    elif mutation == 'unknown':
+        selected = ['unknown']
+    elif mutation == 'not-object':
+        proof.write_bytes(b'[]')
+        record['sha256'] = hashlib.sha256(b'[]').hexdigest()
+    if mutation == 'none':
+        assert verify_archived_proofs(results, archive, selected) == 1
+    else:
+        with pytest.raises((ValueError, FileNotFoundError)):
+            verify_archived_proofs(results, archive, selected)
 
 def fixture():
     compatibility=json.loads((ROOT/'compatibility.json').read_text())

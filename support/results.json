@@ -4,24 +4,26 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 454,
+  "passed": 490,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "f49a9ee9549c04b2575ffa4cf78c700950ded7f07f37d183180c44beb361cd83",
+  "raw_log_sha256": "eda7af007740102a722fc8c0629d3f38d08bf67c4df85ab1e69b15c13596eda9",
   "runtime_source_sha256": {
-    "jittor_verl/__init__.py": "8b0c2621c2f1c1808c9ba03456f7065a6b9b40d3681440aebcc67432b8e4e818",
+    "jittor_verl/__init__.py": "fa438ac142179e61a4f01d61bf16642687c84a545fa89f5645e55e9cbce76fe1",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
-    "jittor_verl/cuda_evidence.py": "c7348536cd58232b7f089c188a2a6a1210485a8277714be73f3431a1f22fb727",
+    "jittor_verl/cli_bootstrap.py": "e959ac5bc2d15f2d492fc0a4b61e548f4f6feff90e8fb10484691cebf8a6ecac",
+    "jittor_verl/cuda_evidence.py": "8dc11473fe53aaef8ef3f3108ef41dd7b82a260d359cf18debbfa7cfc382d2b5",
     "jittor_verl/cuda_sampling.py": "11a7d23c646481a3cb6c9d0c49eaebfbb96e250d09b15b545cfddaabfebbc1d4",
     "jittor_verl/device_probe.py": "cf64fed2d2c14f304d5b581a13ff7a4c90792ca9241c7e43279f397d038a58b1",
     "jittor_verl/fsdp2_resident_reference.py": "375d66c669d7ce3779a06ae797c268576cec3afed6beff408d25676e3a9b6941",
-    "jittor_verl/hf_async_rollout.py": "dc17c78f286f0b2c8b7b60eba3e3a84d063150adf447366f983be54a2250c02d",
-    "jittor_verl/jagged_positions.py": "c5563ad558a1fbbb746672bccc7fe80f8f6c13ec66ab05868e08561faf205436",
-    "jittor_verl/native_npu.py": "7bb71984bc19d385be34a5b5caa012ad1987d3764d6ae024afb3286d3f844ed4",
+    "jittor_verl/hf_async_rollout.py": "d87915e29ff746300c856c606ca6cd574e2c922207a36072e0d061a87d23f08d",
+    "jittor_verl/jagged_positions.py": "712aa1e618ed97a4c4fecfdb9431965322947f4b1cdbe90aea71455a35ec3650",
+    "jittor_verl/native_npu.py": "f6444618d3274efc1058efa34dfb88562da607767eff6da6d49fdacbb3a0d4c4",
     "jittor_verl/optimizer_offload.py": "01b34a666e5565b10c43390ba6228007f7b3f2f08729808b032068db33fda487",
     "jittor_verl/standalone_generation.py": "2d7ed218dac388f2e876139652d4eae97f6d4705ff7225e904d88af840a80c2c",
+    "jittor_verl/transferqueue_nested.py": "4ce2eec404ea3320627b8cbc23b36e0927933516f8f418f1fe40c065e17f6e7b",
     "jittor_verl/valuehead_attention.py": "bbf260a0a8555ffdf7a157f769c6c30a8e00b4304e2ae63b61e244bb33c9b89f",
     "jittor_verl/worker_npu_context.py": "8c077f709a6dfa7920ecf3509b57e8e2a813a313379bb2d0d0cf3f103ccc2fd4"
   },
@@ -29,16 +31,17 @@
     "tests/_verl_v091_jagged_fixture.py": "938c6641cfb122d484274f6898acce88e6cc0621f53261d8da40dfd6903e03ff",
     "tests/_qwen3_source_fixture.py": "23b23083ea137c212b170457e256360ce2cf413dc4327067a17e02d3f229748a",
     "tests/_npu_initializer_fixture.py": "eaaa73674bb6e17f3a881f4ec7e42e92fa4a53198479122ee8f853da573b3b2a",
-    "tests/_verl_v091_fixture.py": "71d79b6dd390d18f8d8f858031891dab70a3ddc23220dd4e763eb7bd1129d79e"
+    "tests/_verl_v091_fixture.py": "71d79b6dd390d18f8d8f858031891dab70a3ddc23220dd4e763eb7bd1129d79e",
+    "tests/_transferqueue_fixture.py": "eb9cd17d0c85f137e599fb50697a7e843c3251088962608f5f5f7d0d0d7366ea"
   },
   "validation_scope": "Host adapter fixtures and maintenance/tool contracts.",
   "workflow_tool_sha256": {
     "tests/test_feature_scope.py": "02cc5854a6a4ec8a21d5bde521607e64b13d4da73a55e2f1a7d1fb6d5153c472",
-    "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
+    "tests/test_support_evidence.py": "1d0119d0c2b7454c189529462faa4f06a2aefc68d3d429f60657cd63eb52d2a5",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tools/benchmark.py": "b5aec7711ea501dd6355b4eea6dc3ae4caf311b5c67a3092ada03002ae5001bb",
-    "tools/check_package.py": "f3d141bf10f20f38f775f751b44440a236cfe3bcf09b2893f5c9a11d8ae324d6",
-    "tools/check_support.py": "d042b56110a59b5beca44d6db328de6a5484cb6a321289142114bc56e5fbee64",
+    "tools/check_package.py": "04b9fa2ede13c7961f62d4425844c345c7af6777a5f0206e9442487110895fb7",
+    "tools/check_support.py": "249d9e11244c56d487c949cded75e8d916cee94a1f2451e513b099841dae3335",
     "tools/feature_inventory.py": "5ee21a8abebde19cec6a503a3859047db759a2c39845af5000af74ea42398dd8",
     "tools/run_host_tests.py": "aed9822092f5b62fc973328e7caed90b615399d39d7de033a8ef48a4c4b34175",
     "tools/run_upstream_tests.py": "e047c1cfe439bbb2e6102dd790fbc55ea06c083ddafcc4483d2943f9dcd7c8c2",
@@ -52,7 +55,17 @@
     "tests/test_task_priority.py": "01801fa3d329be2dd3fcbeb830205106471a621fc779c0df49595c7f6300ced9",
     "tools/task_sources.py": "51948091ca0f511b3e5b657ebf0031c3397f288f9bffd434d93b4d944d2981c2",
     "tools/example_evidence.py": "713b8e32ef597d85b551c9e6f82960797eff85c013195d0da8c18d2c3bd2f487",
-    "tests/test_example_evidence.py": "aef6f9a3d7a248159b44f36e57471222318bd2107bc51c32afde3b9b93889439"
+    "tests/test_example_evidence.py": "aef6f9a3d7a248159b44f36e57471222318bd2107bc51c32afde3b9b93889439",
+    "tools/training/_ecosystem_runner.py": "96a4d57faf6066a86a2946dda10ded5a6c2fb9c8ee7f75f291612382282bf3d0",
+    "tests/test_training_tools.py": "37f82865b3e1a1ccc563e0daac1cb481e7eaab49852d37e16299fee5df1c77b8",
+    "tests/test_native_npu.py": "5b622c50a022c77b0b3e0cacd6d6b828f7be611599c5aeaaaf04586a33045b5f",
+    "tools/reproduction/grpo_observer.py": "2fc3c8c5e75ecb3def4f6de3a51f13bdf85c420dbbd159f5f0f56130631e4eb3",
+    "tools/reproduction/prepare_gsm8k.py": "f2da6fbd5d36e4b441d6a2da0cf41ca9314337d978cc16a2edfbac8a06a3a602",
+    "tools/reproduction/run_grpo.py": "11c2940be4ba3576359d7daa4e31c0d1a5e4ef3e93b775bda579b9cc16a806b1",
+    "tests/test_cli_bootstrap.py": "c517ec50e072506c4deb8ba6bdfe557fba2c08df0aa6f963150a9b1fdb1ee9cf",
+    "tests/test_reproduction_tools.py": "e2b30ba722bc88a8c32f95a4640bab308da4d917d1ab581c3cb0e82cae22b2fa",
+    "tests/test_transferqueue_nested.py": "c4b6f0059680cd8d0c3449e92839f61eab7d656833655525b93a6196676d82e3",
+    "tests/test_jagged_positions.py": "bf37df02e0a2800cfe115033a800c97f98b7a374adf998e9eb4b8d92d3bbece3"
   },
   "runtime_runs": {
     "official-example-task02-job159415": {
@@ -853,11 +866,132 @@
       "command_scope": "Recorded public-entry command summary with portable paths. Reproduction uses the corresponding frozen runtime and archived observer/case assets; this summary is not a provisioner."
     }
   },
-  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/jittor-verl-publication/20261108-main13-v5/check-00.log",
+  "raw_log_reference": "External reproduction archive: logs/host-final-candidate.log",
   "example_acceptance_policy": {
     "training": "functional-training: original entry, >=3 finite effective updates/rank, declared restore, actual CUDA/zero fallback; no new training precision or speed gate",
     "generation": "independent same-device native PyTorch exact selected outputs",
     "data": "independent native PyTorch pure-data rows/schema/hash; no CUDA numerical claim",
     "raw_archives": "Content-addressed external archives; portable references in each run. Never pytest lifecycle evidence."
+  },
+  "maintenance_validation": {
+    "cuda_component_reproduction": {
+      "kind": "diagnostic-component",
+      "upstream_commit": "e5a627cf55c94d85406556854c2c1a22db4ff5e7",
+      "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "cases": [
+        "verl_ppo_gae_vanilla",
+        "verl_distillation_k3"
+      ],
+      "seeds": [
+        0,
+        7,
+        19
+      ],
+      "optimizer_updates": 3,
+      "compared_tensor_fields": 72,
+      "maximum_absolute_error": 2.384185791015625e-07,
+      "comparison_sha256": "236847e7618e25fde9e862a5d0e4aa96638624bef6f19976e0da8faf5e498f9d",
+      "limitations": "Direct CUDA probes with independent native PyTorch and shared initial weights. Complete provenance-wrapper gate not rerun; no full GRPO training or performance acceptance."
+    },
+    "compat_serialization": {
+      "baseline_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fix_commit": "efe047fc86310aafbbddcb6efdc56a8326648ef3",
+      "publication": "local-only",
+      "focused_host_tests_passed": 10,
+      "real_ray_cloudpickle_smoke": "passed; published torch and actor closure round trips, stdlib pickle still rejects modules",
+      "scope": "Optional serialization integration; no tensor arithmetic change",
+      "limitations": "Broader core structure has two remaining environment/baseline failures (missing asv and Git 2.34.1 ownership test). This serialization record does not establish full GRPO acceptance."
+    },
+    "grpo_shape_reproduction": {
+      "kind": "failed-functional-reproduction",
+      "upstream_commit": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+      "model": "Qwen/Qwen3.5-0.8B",
+      "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "device": "cuda",
+      "gpu_count": 2,
+      "effective_updates_by_rank": {
+        "0": 0,
+        "1": 0
+      },
+      "phase": "Four 128-token responses generated; metadata transfer failed before optimizer update",
+      "failure": "Tensor.shape exposed unpicklable NanoVector; subsequent missing seq_len was a consequence",
+      "proof_sha256": "85073fead8a6e1430885bf45b5dc3e3e47d6c33d2d76ec70a75faa4ced3a8364",
+      "launch_sha256": "e19d42cef00cb050912a2491188bf76853691ccf91aba059d0ff5bac00221854",
+      "driver_log_sha256": "3780e90aa9765914b2c8b7a8051632103768534128b523ad3d5aeb27747fd24e",
+      "limitations": "No full training acceptance; raw run-010 files retained outside repository. Historical records unchanged."
+    },
+    "compat_shape": {
+      "baseline_commit": "efe047fc86310aafbbddcb6efdc56a8326648ef3",
+      "fix_commit": "27bc9a11e0228bd99b9d432368bdc9bbb2aed616",
+      "publication": "local-only",
+      "cpu_adjacent_tests_passed": 101,
+      "cpu_accelerator_tests_skipped": 47,
+      "cuda_focused_tests_passed": 5,
+      "transferqueue_schema_roundtrip": "passed on CUDA",
+      "native_jittor_shape": "NanoVector unchanged",
+      "scope": "Torch Size metadata and internal repeat/one_hot shape normalization; requires paired core and compat wheels",
+      "structure": "1573 passed, 6 skipped; two environment/baseline failures retained"
+    },
+    "transferqueue_nested_bridge": {
+      "kind": "targeted-runtime-check",
+      "transferqueue_commit": "690b01afb59d3e1a28516e66152a4577dbd66102",
+      "tensordict_adapter_commit": "9aac1e305c537fbdf472b02834aedd02e3d70dc3",
+      "backend": "jittor",
+      "device": "cuda",
+      "scope": "Real Ray TransferQueue kv_batch_put/get of two nested four-axis rows with lengths 4 and 5; complete row values preserved",
+      "status": "passed",
+      "log_sha256": "100b85ab182cf4d20b25b9fea52af7023afa41b5d8eae407eff4c335fb222dc5",
+      "limitations": "Transport probe only; does not establish model training acceptance"
+    },
+    "compat_nested_axis": {
+      "fix_commit": "afe4501f2c7a71372169b049037ef7b5f15e2a2c",
+      "publication": "local-only",
+      "cuda_focused_tests_passed": 7,
+      "scope": "Single varying-axis inference, values, offsets, all constituent gradients; explicit-axis and negative cases; independent nested identity preserved"
+    },
+    "compat_nested_offsets": {
+      "fix_commit": "bb4b1b157905db3939f46d38b46b427f0791889c",
+      "publication": "local-only",
+      "cuda_focused_tests_passed": 12,
+      "scope": "Generated offsets follow actual values device and ordinal, independent of ambient defaults; cpu/to/clone/slice and explicit-buffer preservation; real pointer checks",
+      "strict_position_transport_check": "passed through encoded CPU payload and migration back to CUDA, with zero backend fallback"
+    },
+    "compat_nested_math": {
+      "scope": "Packed nested sum, shared integer/bool reduction dtype behavior, device pad/stack and public jagged arguments",
+      "fix_commit": "a8da867b3d747ffb8eacf14889dbfe064ffc4314",
+      "publication": "local-only",
+      "cuda_focused_tests_passed": 22,
+      "original_verl_model_input_probe": "passed on CUDA, including actual micro-batch split and model inputs with zero fallback",
+      "gradient_reference": "Native nested backward when supported; native dense pad+stack for axis-two padding where Torch 2.10 nested backward errors",
+      "limitations": "No whole-model gradient or end-to-end speed claim"
+    },
+    "compat_where": {
+      "fix_commit": "e09a2d74c14d529d6cccd4d60bc98b24bd8030ca",
+      "publication": "local-only",
+      "cuda_focused_tests_passed": 25,
+      "cpu_focused_tests_passed": 20,
+      "scope": "Python scalar weak dtype, actual CUDA ordinal, zero-dimensional outputs, CPU scalar gradients, strict conflicting-device checks",
+      "hf_eager_mask_probe": "passed on cuda:1 with official boolean preprocessing contract; direct int64 mask also rejected by independent native Torch",
+      "log_sha256": "4914b2c99b7c60dce05c3a39be00cc0d8a02e8f26c064f4647c107e4bba6a5aa",
+      "limitations": "No full model or performance acceptance. Native CUDA cross-GPU scalar corner cases were unstable; genuine cross-GPU operands are rejected."
+    },
+    "grpo_device_argument_reproduction": {
+      "kind": "failed-functional-reproduction",
+      "upstream_commit": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+      "core_fix_series_through": "e09a2d74c14d529d6cccd4d60bc98b24bd8030ca",
+      "device": "cuda",
+      "gpu_count": 2,
+      "effective_updates_by_rank": {
+        "0": 0,
+        "1": 0
+      },
+      "phase": "Four real 128-token responses generated; actual Qwen FSDP forward failed at RoPE before optimizer updates",
+      "failure": "torch._C._nn._parse_to(0) ignored the accelerator ordinal; upstream TensorDict.to(get_device_id()) left CPU positions unmoved",
+      "rollout_evidence": "Four observed generations have CUDA device pointers and zero actual Jittor fallback counters",
+      "proof_sha256": "214578d2b03a7674b413a4f6839e462b997391c63fb936c8114201721c18f5cf",
+      "launch_sha256": "1c86d6d5b93e3a4b8b88a2a395720c4437dbcd7c2ce2dc0d21cc7d47e04aa2f8",
+      "driver_log_sha256": "9a6b189b45b29e04cfc38e1bea00b42245a146925cebe0186377aae7c0c25257",
+      "limitations": "New run-015 archive; functional pass false, no whole-flow or numerical/performance acceptance; historical states unchanged"
+    }
   }
 }

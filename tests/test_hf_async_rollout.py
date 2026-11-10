@@ -19,7 +19,8 @@ class TestHFAsyncSampling(unittest.TestCase):
                 original = adapter._rollout_actor_runtime_env("2", backend)
                 self.assertNotIn("RAY_LOG_TO_STDERR", original["env_vars"])
                 self.assertNotIn("VERL_SOURCE_EVIDENCE_ROOT", original["env_vars"])
-                privacy = {"RAY_LOG_TO_STDERR": "1", "VERL_SOURCE_EVIDENCE_ROOT": "/task/private-source"}
+                privacy = {"RAY_LOG_TO_STDERR": "1", "VERL_SOURCE_EVIDENCE_ROOT": "/task/private-source",
+                           "JITTOR_VERL_EXECUTION_EVIDENCE_DIR": "/task/execution"}
                 with mock.patch.dict(os.environ, privacy):
                     forwarded = adapter._rollout_actor_runtime_env("2", backend)
                 self.assertEqual(forwarded, {"env_vars": dict(original["env_vars"], **privacy)})

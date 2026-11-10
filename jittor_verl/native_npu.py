@@ -49,7 +49,9 @@ QWEN35_HF_FUNCTIONS = {
 
 def report_torch_api_version():
     """Ask the frontend owner to expose its Torch API level for verl gates."""
-    if not enabled():
+    cuda_profile = (os.environ.get('VERL_DEVICE') == 'cuda'
+                    and os.environ.get('JITTOR_VERL_FSDP2_RESIDENT_REFERENCE') == '1')
+    if not enabled() and not cuda_profile:
         return False
     frontend = sys.modules.get("torch")
     reporter = getattr(frontend, "compat_report_torch_api_version", None)

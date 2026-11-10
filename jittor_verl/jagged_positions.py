@@ -295,6 +295,9 @@ def patch_root(module):
         return False
     if module.__name__ != "verl" or sys.modules.get("verl") is not module:
         raise UnsupportedAdapterVersion("unexpected verl root ownership")
+    if (getattr(module, '__version__', None) is None
+            and getattr(getattr(module, '__spec__', None), '_initializing', False)):
+        return False
     require_version("verl", SUPPORTED_VERSIONS)
     helper = sys.modules.get(TU_MODULE)
     if not isinstance(helper, types.ModuleType):

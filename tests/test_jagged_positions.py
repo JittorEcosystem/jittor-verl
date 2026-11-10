@@ -370,6 +370,16 @@ def test_version_is_from_actual_root_not_unrelated_distribution(setup, version):
         adapter.prepare(tu)
 
 
+def test_in_progress_root_defers_jagged_patch_until_version_is_published(setup):
+    adapter, root, _, _, _ = setup
+    root.__version__ = None
+    root.__spec__ = types.SimpleNamespace(_initializing=True)
+    assert adapter.patch_root(root) is False
+    root.__spec__._initializing = False
+    with pytest.raises(ImportError, match='supports'):
+        adapter.patch_root(root)
+
+
 def test_exact_module_function_source_and_counts_are_enforced(setup, monkeypatch):
     adapter, _, tu, _, _ = setup
     filename = Path(tu.__file__)

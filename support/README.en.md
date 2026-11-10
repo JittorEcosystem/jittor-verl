@@ -1,5 +1,7 @@
 # Support records
 
+`python tools/check_support.py` checks metadata, source identity and link consistency by default; it does not read external archives or rerun training. To review historical examples, also run `python tools/check_support.py --proof-root "$ARCHIVE_ROOT"`; optionally select GRPO with `--run-id official-example-task02-job159415`. This mode reads the actual JSON files and verifies SHA256, rejecting missing files, altered bytes and escaping paths. Matching hashes establish archive integrity, not correctness of their contents. Missing originals cannot support a claim of independent historical verification.
+
 | File | Purpose |
 |---|---|
 | `scope.json` | Tests, examples and per-device status |

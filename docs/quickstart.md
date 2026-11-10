@@ -8,6 +8,9 @@
 export STATE="${STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/jittor-verl}"
 python3.11 -m venv "$STATE/venv"
 source "$STATE/venv/bin/activate"
+git clone https://github.com/JittorEcosystem/jittor-tensordict.git "$STATE/jittor-tensordict"
+git -C "$STATE/jittor-tensordict" checkout 9aac1e305c537fbdf472b02834aedd02e3d70dc3
+python -m pip install --no-deps "$STATE/jittor-tensordict"
 python -m pip install '.[upstream,test]'
 python -m pip check
 # Deploy the torch frontend only inside this dedicated Jittor environment.
@@ -21,3 +24,5 @@ python tools/benchmark.py --backend jittor --device cpu --task grpo --output "$S
 `jittor.module_patches` 自动发现 `jittor_verl:register`。私有源码指纹不匹配会拒绝激活。PyTorch 对照必须使用另一个没有部署 shim 的环境并选择 `--backend torch`。
 
 先阅读[支持范围](support.md)，官方教程入口见[上游指南](upstream-guide.md)，验收步骤见[测试指南](testing.md)。
+
+`upstream` extra 包含嵌套 TensorDict 适配。上面的 clone 需要对应仓库的访问权限；离线机器可预先传入同一提交构建的 wheel。完整 GRPO 的额外配置与当前本地核心修复见[复现指南](reproduction.md)。

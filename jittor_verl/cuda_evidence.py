@@ -1,11 +1,46 @@
 """Opt-in process-local CUDA pointer and fallback metadata; no model arithmetic."""
 import ctypes
+import hashlib
 import importlib.util
+import json
 import os
+from pathlib import Path
 import sys
 import uuid
 
 FLAG = "JITTOR_VERL_HF_ASYNC_EVIDENCE"
+ARCHIVE_FLAG = "JITTOR_VERL_EXECUTION_EVIDENCE_DIR"
+
+
+def write_execution_evidence(kind, record):
+    """Persist opt-in observations and loaded source bytes in the actor process.
+
+    This records measured scopes only; it is not a whole-process fallback guard.
+    """
+    destination = os.environ.get(ARCHIVE_FLAG)
+    if not destination:
+        return
+    output = Path(destination)
+    if not output.is_absolute():
+        raise ValueError(ARCHIVE_FLAG + " must be an absolute external directory")
+    repository = Path(__file__).resolve().parent.parent
+    if output.resolve() == repository or repository in output.resolve().parents:
+        raise ValueError(ARCHIVE_FLAG + " must be outside the package directory")
+    output.mkdir(parents=True, exist_ok=True)
+    receipt = output / ("sources-pid%d.json" % os.getpid())
+    if not receipt.exists():
+        sources = {}
+        for name, module in list(sys.modules.items()):
+            if not name.startswith(('jittor', 'torch', 'verl', 'tensordict', 'transfer_queue')) or module is None:
+                continue
+            path = vars(module).get('__file__')
+            if path and Path(path).is_file():
+                path = str(Path(path).resolve())
+                if path not in sources:
+                    sources[path] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        receipt.write_text(json.dumps({'pid': os.getpid(), 'loaded_file_sha256': sources}, indent=2) + '\n')
+    with (output / (kind + '-pid%d.jsonl' % os.getpid())).open('a') as stream:
+        stream.write(json.dumps(dict(record, pid=os.getpid())) + '\n')
 
 
 def enabled():

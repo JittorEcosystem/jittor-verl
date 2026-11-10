@@ -13,7 +13,7 @@ dependencies = ["jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c
 
 [project.optional-dependencies]
 test = ["pytest==7.4.4", "build", "wheel"]
-upstream = ["verl==0.9.1"]
+upstream = ["verl==0.9.1", "jittor-tensordict==2.0.0.dev1"]
 
 [project.urls]
 Repository = "https://github.com/JittorEcosystem/jittor-verl"
@@ -21,6 +21,9 @@ Issues = "https://github.com/JittorEcosystem/jittor-verl/issues"
 
 [project.entry-points."jittor.module_patches"]
 jittor_verl = "jittor_verl:register"
+
+[project.entry-points."verl.plugins"]
+jittor_verl = "jittor_verl.cli_bootstrap"
 
 [tool.setuptools]
 include-package-data = false

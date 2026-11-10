@@ -11,6 +11,8 @@
 
 ## 执行证据
 
+`python tools/check_support.py` 默认只检查记录格式、源码身份和链接一致性，不读取仓外原件，也不复跑训练。审阅历史示例必须另外执行 `python tools/check_support.py --proof-root "$ARCHIVE_ROOT"`；可用 `--run-id official-example-task02-job159415` 选择 GRPO 记录。此模式读取真实 JSON 文件并核对 SHA256，缺失、篡改或越界路径均失败。哈希匹配只证明归档完整性，仍须按验收标准审阅内容；找不到原件时不能声称已独立复核历史结果。
+
 范围行通过 `test_nodes` 选择节点，用 `runtime_evidence.<device>` 引用稳定 run id。部分、失败、阻塞、不支持、不适用状态须填写 `limitations`。
 
 supported/partial 需通过 `tools/check_support.py`：记录实际 Jittor 运行、芯片与硬件、设备探针、零 fallback 增量、上游和框架/compat/adapter 版本与源码身份；选定节点 setup/call/teardown 全通过，skip/xfail 不计通过。`oracle_run_id` 指向同平台、硬件和上游的独立 PyTorch 参考，`comparison` 填写 `kind=official_assertions`、`reviewed_nodes`、`description`、`atol`、`rtol`。源码身份须有可追溯安装证据。原始日志与产物保存在仓库外。

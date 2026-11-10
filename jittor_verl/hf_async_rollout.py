@@ -115,7 +115,7 @@ def _rollout_actor_runtime_env(visible_device, backend="npu"):
         raise ValueError("hf_async supports only cuda or npu")
     # Optional driver-owned output policy must reach this independent actor env.
     # This forwards metadata only; actual profile/ownership checks are caller-owned.
-    for name in ("RAY_LOG_TO_STDERR", "VERL_SOURCE_EVIDENCE_ROOT"):
+    for name in ("RAY_LOG_TO_STDERR", "VERL_SOURCE_EVIDENCE_ROOT", "JITTOR_VERL_EXECUTION_EVIDENCE_DIR"):
         if name in os.environ:
             value = os.environ[name]
             if type(value) is not str or not value.strip():
@@ -386,6 +386,10 @@ def _ensure_classes() -> None:
                         "buffer_dtypes": dict(Counter(str(value.dtype) for value in self._buffers.values())),
                         "sampling": "CUDA FP32 probabilities/FP64 CDF; one Host uniform control scalar",
                     }
+                    from .cuda_evidence import write_execution_evidence
+                    write_execution_evidence('rollout', dict(
+                        execution_evidence, request_id=request_id, global_steps=self.global_steps,
+                        response_tokens=len(generated)))
                 return TokenOutput(
                     token_ids=generated,
                     log_probs=log_probs if sampling_params.get("logprobs", False) else None,

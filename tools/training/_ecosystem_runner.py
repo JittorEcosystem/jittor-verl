@@ -344,9 +344,8 @@ def _run(policy_stack):
     if options.runtime == "jittor":
         import jittor as jt
 
-        policy_stack.enter_context(jt.runtime.scope(backend_fallback="error"))
         fallback_before = jt.core.backend_fallback_count()
-        fallback_scope = forbid_backend_fallbacks()
+        fallback_scope = jt.runtime.scope(backend_fallback="error")
 
     with fallback_scope:
         torch.manual_seed(options.seed)
@@ -491,6 +490,8 @@ def _run(policy_stack):
 
     fallback_count = (jt.core.backend_fallback_count() - fallback_before
                       if fallback_before is not None else 0)
+    if fallback_count:
+        raise RuntimeError('Unexpected backend fallback during component measurement')
 
     np.savez(options.output, **arrays)
     print(
