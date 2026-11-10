@@ -1,7 +1,10 @@
 """Private leaf routing and owned lifecycle; host fixtures are not device evidence."""
 import ast
+import asyncio
 from contextvars import ContextVar
 import hashlib
+import inspect
+import os
 import pickle
 from pathlib import Path
 import sys
@@ -43,6 +46,8 @@ class Nested:
 
 class TensorDict(dict):
     batch_size = (2,)
+    def select(self, *keys):
+        return TensorDict((key, self[key]) for key in keys)
 
 
 class Encoder:
@@ -237,3 +242,86 @@ def test_tq_only_actor_uses_pinned_import_source_without_importing_verl(environm
 class SimpleSpec:
     def __init__(self, origin):
         self.origin = str(origin)
+
+
+@pytest.fixture
+def output_module(environment, monkeypatch):
+    fixture = Path(__file__).with_name('_verl_transferqueue_fixture.py')
+    module = types.ModuleType(adapter.VERL_OUTPUT)
+    module.__file__ = str(fixture)
+    module.torch = types.SimpleNamespace(Tensor=Dense)
+    module.TensorDict, module.BatchMeta = TensorDict, types.SimpleNamespace
+    module.NonTensorStack = type('NonTensorStack', (), {})
+    module.NonTensorData = type('NonTensorData', (), {'__init__': lambda self, value: setattr(self, 'data', value)})
+    module.os = os
+    module.time = types.SimpleNamespace(time=lambda: 0)
+    module.logger = types.SimpleNamespace(info=lambda *args: None)
+    writes = []
+    async def put(*, data, metadata):
+        writes.append((data, metadata))
+        return metadata
+    module.tq = types.SimpleNamespace(get_client=lambda: types.SimpleNamespace(async_put=put))
+    exec(compile(fixture.read_text(), str(fixture), 'exec'), vars(module))
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setitem(adapter.MODULE_SHA256, module.__name__, hashlib.sha256(fixture.read_bytes()).hexdigest())
+    aliases = types.ModuleType('verl.output_fixture_alias')
+    aliases._async_update_meta_with_output = module._async_update_meta_with_output
+    monkeypatch.setitem(sys.modules, aliases.__name__, aliases)
+    return module, aliases, writes
+
+
+def test_verl_async_output_preserves_await_metadata_and_owned_lifecycle(output_module):
+    module, aliases, writes = output_module
+    original = module._async_update_meta_with_output
+    nested = Nested([[1], [2, 3]])
+    data = TensorDict(log_probs=nested, dense=Dense([1, 2]),
+                      stack=module.NonTensorStack(), metric=module.NonTensorData(3.5))
+    meta = types.SimpleNamespace(extra_info={'old': True})
+    with pytest.raises(ValueError, match='Unsupported type'):
+        asyncio.run(original(data, meta))
+    assert not writes
+    install()
+    patched = module._async_update_meta_with_output
+    assert inspect.iscoroutinefunction(patched)
+    assert patched.__globals__ is vars(module)
+    assert patched.__defaults__ == original.__defaults__
+    assert aliases._async_update_meta_with_output is patched
+    assert asyncio.run(aliases._async_update_meta_with_output(data, meta, 'actor')) is meta
+    assert list(writes[0][0]) == ['log_probs', 'dense', 'stack']
+    assert writes[0][0]['log_probs'] is nested and not isinstance(nested, Dense)
+    assert meta.extra_info == {'metric': 3.5}
+    install()
+    assert module._async_update_meta_with_output is patched
+    patcher.uninstall_module_patches()
+    assert module._async_update_meta_with_output is aliases._async_update_meta_with_output is original
+
+
+def test_verl_async_output_retains_rejection_empty_and_transport_errors(output_module):
+    module, _, writes = output_module
+    install()
+    writer = module._async_update_meta_with_output
+    meta = types.SimpleNamespace(extra_info={'original': 1})
+    assert asyncio.run(writer(TensorDict(metric=module.NonTensorData(2)), meta)) is meta
+    assert not writes and meta.extra_info == {'original': 1}
+    with pytest.raises(ValueError, match='Unsupported type'):
+        asyncio.run(writer(TensorDict(invalid=object()), meta))
+    async def fail(**kwargs):
+        raise OSError('transport failure')
+    module.tq = types.SimpleNamespace(get_client=lambda: types.SimpleNamespace(async_put=fail))
+    with pytest.raises(OSError, match='transport failure'):
+        asyncio.run(writer(TensorDict(log_probs=Nested([[1], [2]])), meta))
+
+
+@pytest.mark.parametrize('damage', ['module-source', 'function-source', 'foreign-function'])
+def test_verl_async_output_fails_closed_on_source_change(output_module, monkeypatch, damage):
+    module, _, _ = output_module
+    if damage == 'module-source':
+        monkeypatch.setitem(adapter.MODULE_SHA256, module.__name__, '0'*64)
+    elif damage == 'function-source':
+        monkeypatch.setattr(adapter, 'VERL_OUTPUT_SHA256', '0'*64)
+    else:
+        async def foreign(*args, **kwargs):
+            return None
+        module._async_update_meta_with_output = foreign
+    with pytest.raises(UnsupportedAdapterVersion):
+        install()

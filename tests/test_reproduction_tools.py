@@ -36,6 +36,7 @@ def test_dry_run_retains_bounded_workload_and_never_launches(monkeypatch, tmp_pa
     assert 'hydra.run.dir=' + str(output/'hydra') in plan['command']
     assert 'actor_rollout_ref.actor.optim.optimizer_impl=grpo_observer' in plan['command']
     assert plan['worker_env']['VERL_CORRECT_JAGGED_POSITIONS'] == '1'
+    assert plan['worker_env']['PYTHONPATH'].split(module.os.pathsep)[0] == str(ROOT)
     assert 'jittor-tensordict' in plan['packages']
     assert not any('${' in arg for arg in plan['command'])
     assert not (output/'proof.json').exists()

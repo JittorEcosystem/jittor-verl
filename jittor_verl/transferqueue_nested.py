@@ -1,6 +1,6 @@
 """Opt-in verl V1 leaf dispatch for pinned TransferQueue sources.
 
-Only the private Tensor predicates change: schema extraction and the encoder's
+Only the private Tensor predicates change: verl output routing, schema extraction and the encoder's
 existing nested-tensor branch accept the frontend's independent nested type.
 No Torch membership, payload, tensor computation or encoding format changes.
 Source: Ascend/TransferQueue 690b01afb59d3e1a28516e66152a4577dbd66102.
@@ -22,10 +22,13 @@ FLAG = 'JITTOR_VERL_TRANSFERQUEUE_NESTED'
 POLICY = 'verl_v091_transferqueue_nested_leaf_v1'
 METADATA = 'transfer_queue.metadata'
 SERIAL = 'transfer_queue.utils.serial_utils'
+VERL_OUTPUT = 'verl.utils.transferqueue_utils'
 MODULE_SHA256 = {
     METADATA: '036ef53637c7cd23fa2f57c7d598a462460e527f3dbcae34d00fab4176107526',
     SERIAL: '6553d726f800bdbcb4d77151122a6bb973e456df278b2c17c2e08556880c1b06',
+    VERL_OUTPUT: '5c6bd084352811194e23f21920d4ab2a5bfbb3c0be3faf960126f143425e71ae',
 }
+VERL_OUTPUT_SHA256 = '39709a9978f3fd43a6be677b5f0702a774cfb1c664bd1df925bfc5ec736c63ed'
 SCHEMA_SHA256 = 'f84ad55ae5498cfbc26c591c301cc406c4351c148df39bb81ac5de225c8f171b'
 ENCODER_SHA256 = 'a7bcc2eee44a22353af7cad96702f0368aa6515ad93a44e4dcbd803475e533df'
 ENCODER_INIT_SHA256 = 'a4f23ea5e3d6e9bda6b50c4ad526d6036c537a6742f55b5f990cd9cbe80b0d51'
@@ -156,6 +159,30 @@ def _make_encoder_hook(original, nested):
 
 
 @required_patch
+def patch_verl_output(module):
+    if not _ready():
+        return False
+    _check_module(module, VERL_OUTPUT)
+    nested = _nested_type()
+    name = '_async_update_meta_with_output'
+    current = getattr(module, name)
+    owned = getattr(current, '_jittor_verl_tq_policy', None) == POLICY
+    original = getattr(current, '_jittor_verl_original', None) if owned else current
+    _check_function(original, module, VERL_OUTPUT_SHA256)
+    if not inspect.iscoroutinefunction(original):
+        raise UnsupportedAdapterVersion('verl output writer must remain asynchronous')
+    replacement = _clone_helper(original, nested, VERL_OUTPUT_SHA256, 1)
+    replacement._jittor_verl_tq_policy = POLICY
+    if owned:
+        if not _same_clone(current, replacement):
+            raise UnsupportedAdapterVersion('Owned verl output writer changed')
+        return False
+    replace(module, name, replacement, original)
+    replace_bound_aliases('verl', name, original, replacement)
+    return True
+
+
+@required_patch
 def patch_serializer(module):
     if not _ready():
         return False
@@ -196,7 +223,8 @@ def patch_loaded(module):
     if module.__name__ not in ('verl', 'transfer_queue') or sys.modules.get(module.__name__) is not module:
         raise UnsupportedAdapterVersion('Unexpected TransferQueue integration root')
     changed = False
-    for name, callback in ((METADATA, patch_metadata), (SERIAL, patch_serializer)):
+    for name, callback in ((METADATA, patch_metadata), (SERIAL, patch_serializer),
+                           (VERL_OUTPUT, patch_verl_output)):
         target = sys.modules.get(name)
         if target is not None:
             changed = callback(target) or changed
@@ -208,6 +236,7 @@ def register(register_module_patch):
         return
     register_module_patch(METADATA, patch_metadata)
     register_module_patch(SERIAL, patch_serializer)
+    register_module_patch(VERL_OUTPUT, patch_verl_output)
     # Both packages may be in progress when the frontend first loads.
     register_module_patch('transfer_queue', patch_loaded)
     register_module_patch('verl', patch_loaded)

@@ -35,6 +35,7 @@ FUNCTIONS = {
 _CAPTURE = "_jittor_verl_nested_type"
 _TENSOR = ast.dump(ast.parse("torch.Tensor", mode="eval").body)
 _UNION = ast.dump(ast.parse("torch.Tensor | list | np.ndarray", mode="eval").body)
+_STACK_UNION = ast.dump(ast.parse("torch.Tensor | NonTensorStack", mode="eval").body)
 
 
 class _ExpandTensorPredicate(ast.NodeTransformer):
@@ -56,6 +57,8 @@ class _ExpandTensorPredicate(ast.NodeTransformer):
             accepted = [predicate]
         elif spelling == _UNION:
             accepted = [predicate.left.left, predicate.left.right, predicate.right]
+        elif spelling == _STACK_UNION:
+            accepted = [predicate.left, predicate.right]
         else:
             raise UnsupportedAdapterVersion("Unrecognized verl Tensor predicate; refusing a broad rewrite")
         node.args[1] = ast.copy_location(ast.Tuple(
@@ -75,7 +78,7 @@ def _clone_helper(original, nested_type, expected_hash, expected_changes):
     if hashlib.sha256(source.encode("utf-8")).hexdigest() != expected_hash:
         raise UnsupportedAdapterVersion("verl helper source changed: " + original.__name__)
     tree = ast.parse(source)
-    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.FunctionDef):
+    if len(tree.body) != 1 or not isinstance(tree.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
         raise UnsupportedAdapterVersion("verl helper definition changed")
     function = tree.body[0]
     if function.decorator_list or any(isinstance(node, ast.Name) and node.id == _CAPTURE

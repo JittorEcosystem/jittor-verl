@@ -90,7 +90,7 @@ def main():
                   'JITTOR_VERL_EXECUTION_EVIDENCE_DIR': str(output/'execution'),
                   'VERL_REPRO_OUTPUT': str(output/'updates'), 'HF_HUB_OFFLINE': '1',
                   'TRANSFORMERS_OFFLINE': '1', 'TOKENIZERS_PARALLELISM': 'false',
-                  'PYTHONPATH': str(Path(__file__).resolve().parent)}
+                  'PYTHONPATH': os.pathsep.join((str(ROOT), str(Path(__file__).resolve().parent)))}
     # Propagate explicit SDK settings into Ray workers as well as the driver.
     for key, value in env.items():
         if key.startswith(('JT_BUILD_', 'JT_USE_', 'JITTOR_')) or key in ('LD_LIBRARY_PATH', 'CUDA_HOME'):

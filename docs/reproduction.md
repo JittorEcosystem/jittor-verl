@@ -23,7 +23,7 @@ python -m pip install 'peft==0.19.0' 'transformers==5.10.4' 'ray==2.60.0' 'datas
 python -m pip install 'git+https://github.com/Ascend/TransferQueue.git@690b01afb59d3e1a28516e66152a4577dbd66102'
 ```
 
-当前默认依赖 `0a23c241…` 不包含此次发现的 core/compat 修复。配套本地修复系列截至 `945022f1d0036b23428010e0956435ac7227b449`，包含命名空间序列化、Torch shape 元数据、内部 repeat/one_hot 形状规范化、jagged 轴推断、offsets 设备放置、nested 求和/设备内 padding，where 标量的 dtype 与设备选择，以及整数设备参数解析。提交尚未推送，需保留源码 bundle 或对应 wheel；不能假定远端已可下载。依赖安装完成后安装配套 wheel，再部署 shim：
+当前默认依赖 `0a23c241…` 不包含此次发现的 core/compat 修复。配套本地修复系列截至 `8dd304047b6bd6603b0320d4d249c4f596cecbaf`，包含命名空间序列化、Torch shape 元数据、内部 repeat/one_hot 形状规范化、jagged 轴推断、offsets 设备放置、nested 求和/设备内 padding，where 标量的 dtype 与设备选择，整数设备参数解析和 jagged narrow 视图/梯度。提交尚未推送，需保留源码 bundle 或对应 wheel；不能假定远端已可下载。依赖安装完成后安装配套 wheel，再部署 shim：
 
 ```bash
 python -m pip install --no-deps "$JITTOR_WHEEL" "$COMPAT_WHEEL"
@@ -43,7 +43,7 @@ python tools/reproduction/run_grpo.py --model "$MODEL" \
   --gpus 0,1 --output "$STATE/grpo-run"
 ```
 
-`--dry-run` 只写启动计划，仍需使用新的输出目录，不执行训练。实际运行保留记录中的双卡、FP16、三步 GRPO 配置。启动器显式启用 CUDA resident reference、HF async rollout、公开 jagged 位置构造和版本固定的 TransferQueue 嵌套叶节点分派。官方 `verl.plugins` 入口负责处理 verl 先于 torch 导入的顺序，不在原生 PyTorch 进程中启动 Jittor。
+`--dry-run` 只写启动计划，仍需使用新的输出目录，不执行训练。实际运行保留记录中的双卡、FP16、三步 GRPO 配置。启动器显式启用 CUDA resident reference、HF async rollout、公开 jagged 位置构造和版本固定的 TransferQueue 嵌套叶节点分派及 verl 异步输出分派。官方 `verl.plugins` 入口负责处理 verl 先于 torch 导入的顺序，不在原生 PyTorch 进程中启动 Jittor。
 
 ## 证据边界
 
