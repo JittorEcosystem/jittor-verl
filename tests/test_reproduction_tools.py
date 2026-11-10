@@ -33,6 +33,7 @@ def test_dry_run_retains_bounded_workload_and_never_launches(monkeypatch, tmp_pa
     assert 'algorithm.adv_estimator=grpo' in plan['command']
     assert 'trainer.total_training_steps=3' in plan['command']
     assert 'trainer.n_gpus_per_node=2' in plan['command']
+    assert 'hydra.run.dir=' + str(output/'hydra') in plan['command']
     assert 'actor_rollout_ref.actor.optim.optimizer_impl=grpo_observer' in plan['command']
     assert plan['worker_env']['VERL_CORRECT_JAGGED_POSITIONS'] == '1'
     assert 'jittor-tensordict' in plan['packages']

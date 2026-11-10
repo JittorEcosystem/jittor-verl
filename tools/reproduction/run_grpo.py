@@ -98,6 +98,7 @@ def main():
     ray_tmp = tempfile.mkdtemp(prefix='jv-ray-', dir='/tmp')
     env.update(worker_env, CUDA_VISIBLE_DEVICES=args.gpus, RAY_TMPDIR=ray_tmp)
     overrides += ['ray_kwargs.ray_init.num_cpus=8',
+                  'hydra.run.dir=' + str(output/'hydra'),
                   'trainer.default_local_dir=' + str(output/'checkpoints'),
                   'trainer.rollout_data_dir=' + str(output/'rollouts')]
     overrides += ['++ray_kwargs.ray_init.runtime_env.env_vars.' + key + '=' + json.dumps(value)
