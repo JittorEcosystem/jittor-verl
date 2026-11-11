@@ -44,6 +44,34 @@ def valid_cuda(records):
                                and v['GPU_UUID'].startswith('GPU-') for v in records)
 
 
+def training_numerics(execution):
+    """Check the actual actor/reference scores and loss presented to backward."""
+    import numpy as np
+    losses = [json.loads(line) for path in execution.glob('training-diagnostic-*.jsonl')
+              for line in path.read_text().splitlines()]
+    losses = [record for record in losses if record.get('stage') == 'loss_before_backward']
+    counts = {rank: sum(record.get('rank') == rank for record in losses) for rank in (0, 1)}
+    bad_losses = sum(record.get('finite') is not True or record.get('value') is None
+                     or not np.isfinite(record['value']) for record in losses)
+    invalid = []
+    for record in losses:
+        ref = record.get('batch_reference', '')
+        if not ref.startswith('batch-pid') or ref != Path(ref).name:
+            invalid.append('missing batch reference')
+            continue
+        try:
+            with np.load(execution/(ref+'.npz'), allow_pickle=False) as batch:
+                for name in ('old_log_probs', 'ref_log_prob'):
+                    key = name if name in batch else name+'.values'
+                    values = batch[key]
+                    if not values.size or not np.isfinite(values).all():
+                        invalid.append(ref+':'+name)
+        except (OSError, ValueError, KeyError) as exc:
+            invalid.append(ref+':'+type(exc).__name__)
+    return dict(losses_by_rank=counts, nonfinite_losses=int(bad_losses), invalid_score_fields=invalid,
+                passed=all(counts.values()) and not bad_losses and not invalid)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, required=True)
@@ -156,13 +184,15 @@ def main():
                for rank in (0, 1)}
     distinct_devices = (all(len(v) == 1 for v in devices.values())
                         and len({value for values in devices.values() for value in values}) == 2)
+    numerics = training_numerics(output/'execution')
     passed = (result.returncode == 0 and all(n >= 3 for n in updates.values())
-              and observations_valid and distinct_devices and rollout_valid)
+              and observations_valid and distinct_devices and rollout_valid and numerics['passed'])
     proof = dict(driver_exit_code=result.returncode, effective_updates_by_rank=updates,
                  optimizer_calls_by_rank={rank: sum(r['rank'] == rank for r in records) for rank in (0, 1)},
                  bounded_training_passed=passed, functional_training_passed=False,
                  functional_acceptance_limitation='Whole-flow zero fallback is not yet audited',
                  historical_replay=False,
+                 training_numerics=numerics,
                  gpu_uuids_by_rank=devices, distinct_rank_devices=distinct_devices,
                  rollout_observations=len(rollouts), rollout_observations_valid=rollout_valid,
                  zero_fallback_scope='Observed rollout generation and optimizer-worker counters only',

@@ -163,3 +163,25 @@ def test_batch_archive_preserves_exact_arrays_and_metadata(monkeypatch, tmp_path
     metadata=json.loads((tmp_path/(reference+'.json')).read_text())
     assert metadata['fields']['temperature']['value']==1.0
     assert metadata['fields']['groups']['value']==['a','b']
+
+
+def test_training_proof_checks_each_ranks_scores_and_loss(tmp_path):
+    import numpy as np
+    spec = importlib.util.spec_from_file_location('training_proof', ROOT/'tools/reproduction/run_grpo.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert not module.training_numerics(tmp_path)['passed']
+    records = []
+    for rank in (0, 1):
+        ref = f'batch-pid{rank}-1'
+        records.append(dict(stage='loss_before_backward', rank=rank, finite=True, value=0., batch_reference=ref))
+        np.savez(tmp_path/(ref+'.npz'), **{'old_log_probs.values': [-1.], 'ref_log_prob.values': [-1.]})
+    log = tmp_path/'training-diagnostic-pid0.jsonl'
+    log.write_text(''.join(json.dumps(record)+'\n' for record in records))
+    assert module.training_numerics(tmp_path)['passed']
+    np.savez(tmp_path/'batch-pid1-1.npz', **{'old_log_probs.values': [np.nan], 'ref_log_prob.values': [-1.]})
+    assert module.training_numerics(tmp_path)['invalid_score_fields'] == ['batch-pid1-1:old_log_probs']
+    records[0].update(finite=False, value=None)
+    log.write_text(''.join(json.dumps(record)+'\n' for record in records))
+    checked = module.training_numerics(tmp_path)
+    assert not checked['passed'] and checked['nonfinite_losses'] == 1
