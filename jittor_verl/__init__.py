@@ -175,7 +175,36 @@ def patch_verl(module):
     return protocol_changed or helper_changed
 
 
+def _report_frontend_api_version():
+    """Request the active Jittor frontend's public API policy before consumers."""
+    from jittor.compat.torch import namespace_owner
+
+    frontend = sys.modules.get("torch")
+    owner = namespace_owner(frontend)
+    reporter = getattr(frontend, "compat_report_torch_api_version", None)
+    api = getattr(frontend, "__torch_version__", None)
+    if owner is None or not callable(reporter) or not isinstance(api, str):
+        raise UnsupportedAdapterVersion(
+            "verl requires the active Jittor Torch namespace and public version policy")
+    native_version = getattr(owner, "__version__", None)
+    frontend_native_version = getattr(frontend, "__jittor_version__", None)
+    reported = reporter(True)
+    if (reported != api or getattr(frontend, "__version__", None) != api
+            or getattr(owner, "__version__", None) != native_version
+            or getattr(frontend, "__jittor_version__", None) != frontend_native_version):
+        raise UnsupportedAdapterVersion("Torch API version policy changed native identity")
+    return True
+
+
 def register(register_module_patch):
+    from .amp_checkpoint import register as register_amp_checkpoint
+    from .vlm_inputs import register as register_vlm_inputs
+    from .prefix_grouper_actor import (register as register_prefix_grouper_actor,
+                                       enabled as prefix_grouper_enabled)
+    # The prefix consumer needs the public Torch API level before upstream
+    # import. Keep existing CUDA/NPU registration unchanged when it is off.
+    if prefix_grouper_enabled():
+        _report_frontend_api_version()
     from .device_probe import register as register_device_probe
     from .fsdp2_resident_reference import register as register_fsdp2_resident_reference
     from .hf_async_rollout import register as register_hf_async_rollout
@@ -186,6 +215,8 @@ def register(register_module_patch):
     from .valuehead_attention import register as register_valuehead_attention
     from .worker_npu_context import register as register_worker_npu_context
 
+    register_amp_checkpoint(register_module_patch)
+    register_vlm_inputs(register_module_patch)
     register_device_probe(register_module_patch)
     register_hf_async_rollout(register_module_patch)
     register_standalone_generation(register_module_patch)
@@ -197,3 +228,4 @@ def register(register_module_patch):
     register_module_patch("verl", patch_verl)
     # Run after the existing root callback, when actual verl __version__ exists.
     register_jagged_positions(register_module_patch)
+    register_prefix_grouper_actor(register_module_patch)

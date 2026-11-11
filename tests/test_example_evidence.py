@@ -26,8 +26,8 @@ def test_recorded_examples_have_a_separate_cli_contract():
     compatibility = json.loads((ROOT / 'compatibility.json').read_text())
     support_matrix.validate(scope, results, compatibility)
     runs = [r for r in results['runtime_runs'].values() if r.get('kind') == 'official-example']
-    assert len(runs) == 13
-    assert sum(r['device'] == 'cuda' for r in runs) == 12
+    assert len(runs) == 19
+    assert sum(r['device'] == 'cuda' for r in runs) == 18
     assert all('reports' not in r and 'collected' not in r for r in runs)
 
 

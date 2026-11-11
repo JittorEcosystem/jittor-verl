@@ -12,7 +12,7 @@ Integrate a pinned **verl** release with **Jittor + jittor.compat**. After insta
 | Jittor / jittor-compat | 2.0.2 |
 | Adapter | 2.0.0.dev1 (development release) |
 
-Host contracts have passed. Official runtime and chip acceptance remain pending; see [support](docs/support.en.md) and [validation records](docs/validation.en.md).
+19 representative configurations are verified (18 CUDA and one CPU pure-data workflow); see [support](docs/support.en.md) and [validation records](docs/validation.en.md).
 
 ## Getting started
 
@@ -46,4 +46,11 @@ Maintain one repository per downstream project. General computation belongs in J
 
 [License](LICENSE.txt) · [Official verl](https://github.com/verl-project/verl)
 
-Completed representative configurations: **13/27** (12 CUDA, one CPU pure-data workflow; CUDA numerical execution not applicable to that data workflow). See the generated [support](docs/support.en.md) and [validation](docs/validation.en.md) records.
+Completed representative configurations: **19/27** (18 CUDA, one CPU pure-data workflow; CUDA numerical execution not applicable to that data workflow). See the generated [support](docs/support.en.md) and [validation](docs/validation.en.md) records.
+
+
+## Optional integrations
+
+The published records retain their actual model and historical runtime: LoRA and visual SFT use Qwen3.5-0.8B; PrefixGrouper uses dense Qwen3-0.6B with SDPA/FSDP2. Enable `JITTOR_VERL_AMP_CHECKPOINT=1` for the tested local AMP checkpoint sidecar, `JITTOR_VERL_QWEN35_VLM_INPUTS=1` for opaque visual-input placement, or `JITTOR_VERL_PREFIX_GROUPER_CONSUMER=1` for the source-pinned PrefixGrouper consumer. These integrations are off by default, validate upstream source identities and retain the original training objective. HF async rollout selects the original verl model factory so dense causal models and conditional-generation models retain their complete weight streams.
+
+The six newly published workflows are LoRA, visual SFT, REMAX, DPPO, SAPO and PrefixGrouper. Their effective commands and runtime/input digests are in `support/results.json`. Use the corresponding archived runtime and observer/case assets; this release does not claim that the default dependency pins alone reproduce every historical runtime.

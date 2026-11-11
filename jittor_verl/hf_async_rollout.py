@@ -267,7 +267,8 @@ def _ensure_classes() -> None:
             if not accelerator.is_available():
                 raise RuntimeError("hf_async requested unavailable " + backend)
             accelerator.set_device(0)
-            from transformers import AutoModelForImageTextToText
+            from transformers import AutoConfig
+            from verl.utils import model as verl_model_utils
 
             self.config = config
             self.model_config = model_config
@@ -284,13 +285,17 @@ def _ensure_classes() -> None:
             dtype = _rollout_dtype(torch, config["dtype"])
             self.backend = backend
             self.device = torch.device(backend)
-            # Qwen3.5's top-level checkpoint is a VLM even when a batch is
-            # text-only.  verl builds Qwen3_5ForConditionalGeneration and its
-            # state stream therefore includes the visual tower; the causal-LM
-            # auto class would silently build only Qwen3_5ForCausalLM and make
-            # actor/rollout weight synchronization incomplete.
-            self.model = AutoModelForImageTextToText.from_pretrained(
+            # Reuse the exact original Actor factory selector: standard
+            # Qwen3 uses its causal LM, while Qwen3.5 retains the full VLM
+            # including its visual tower and complete actor weight stream.
+            _check_source(verl_model_utils, "d38b260aa36c6eb93ae818c8e873008c49076a57fa8bae6d1a0e781661760f3c")
+            hf_config = AutoConfig.from_pretrained(
+                model_path, trust_remote_code=model_config["trust_remote_code"],
+            )
+            auto_class = verl_model_utils.get_hf_auto_model_class(hf_config=hf_config)
+            self.model = auto_class.from_pretrained(
                 model_path,
+                config=hf_config,
                 dtype=dtype,
                 attn_implementation="eager",
                 trust_remote_code=model_config["trust_remote_code"],

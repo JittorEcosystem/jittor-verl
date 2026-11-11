@@ -54,11 +54,11 @@ def server_fixture(backend, error=None):
         "verl.workers.config": module("verl.workers.config", HFModelConfig=object, RolloutConfig=object),
         "verl.workers.rollout.base": module("verl.workers.rollout.base", BaseRollout=object),
         "verl.workers.rollout.replica": module("verl.workers.rollout.replica", RolloutReplica=object),
-        "transformers": module("transformers", AutoModelForImageTextToText=SimpleNamespace(
-            from_pretrained=lambda *args, **kwargs: model)),
+        "transformers": module("transformers", AutoConfig=SimpleNamespace(from_pretrained=lambda *a, **k: SimpleNamespace(model_type="qwen3_5"))),
+        "verl.utils": module("verl.utils", model=module("verl.utils.model", get_hf_auto_model_class=lambda **k: SimpleNamespace(from_pretrained=lambda *a, **k: model))),
     }
     visible = "CUDA_VISIBLE_DEVICES" if backend == "cuda" else "ASCEND_RT_VISIBLE_DEVICES"
-    with mock.patch.dict(sys.modules, stubs), mock.patch.dict(adapter.__dict__, {
+    with mock.patch.object(adapter, "_check_source"), mock.patch.dict(sys.modules, stubs), mock.patch.dict(adapter.__dict__, {
         "_CLASSES_READY": False, "_CLASSES_BUILDING": False,
     }), mock.patch.dict(os.environ, {visible: "0"}):
         adapter._ensure_classes()

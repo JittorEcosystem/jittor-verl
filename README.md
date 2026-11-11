@@ -12,7 +12,7 @@
 | Jittor / jittor-compat | 2.0.2 |
 | 本 adapter | 2.0.0.dev1（开发版） |
 
-主机契约检查已通过，官方运行与芯片验收待验证。详见[支持范围](docs/support.md)与[验证记录](docs/validation.md)。
+已完成19项代表配置验收（18项CUDA、1项CPU纯数据流程）；逐项模型与设备范围见下方记录。详见[支持范围](docs/support.md)与[验证记录](docs/validation.md)。
 
 ## 开始使用
 
@@ -46,4 +46,11 @@ docs/               面向使用者与维护者的文档
 
 [许可证](LICENSE.txt) · [官方 verl](https://github.com/verl-project/verl)
 
-已完成代表配置 **13/27**（CUDA 12 项，CPU 纯数据 1 项；该数据流程 CUDA 数值执行不适用）。逐源范围见生成的[支持页](docs/support.md)和[验证记录](docs/validation.md)。
+已完成代表配置 **19/27**（CUDA 18 项，CPU 纯数据 1 项；该数据流程 CUDA 数值执行不适用）。逐源范围见生成的[支持页](docs/support.md)和[验证记录](docs/validation.md)。
+
+
+## 可选适配
+
+发布记录保留各自实际模型与历史运行环境：LoRA和视觉微调使用Qwen3.5-0.8B；前缀分组使用Qwen3-0.6B、SDPA/FSDP2。已测的本地AMP断点状态侧文件通过`JITTOR_VERL_AMP_CHECKPOINT=1`启用，视觉输入搬运通过`JITTOR_VERL_QWEN35_VLM_INPUTS=1`启用，固定源码的前缀分组消费者通过`JITTOR_VERL_PREFIX_GROUPER_CONSUMER=1`启用。三者默认关闭，启用后校验上游源码身份，训练目标沿用原实现。HF异步rollout复用verl原模型工厂，为稠密因果模型及条件生成模型保持完整权重流。
+
+本次新增LoRA、视觉微调、REMAX、DPPO、SAPO与前缀分组六项；实际有效命令、运行包及输入摘要保存在`support/results.json`。复现需使用对应归档运行环境与观察器/case资产；默认依赖版本不等于全部历史环境。

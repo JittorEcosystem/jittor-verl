@@ -149,11 +149,12 @@ class TestHFAsyncDtype(unittest.TestCase):
             "verl.workers.config": module("verl.workers.config", HFModelConfig=object, RolloutConfig=object),
             "verl.workers.rollout.base": module("verl.workers.rollout.base", BaseRollout=object),
             "verl.workers.rollout.replica": module("verl.workers.rollout.replica", RolloutReplica=object),
-            "transformers": module("transformers", AutoModelForImageTextToText=SimpleNamespace(from_pretrained=load_model)),
+            "transformers": module("transformers", AutoConfig=SimpleNamespace(from_pretrained=lambda *a, **k: SimpleNamespace(model_type="qwen3_5"))),
+            "verl.utils": module("verl.utils", model=module("verl.utils.model", get_hf_auto_model_class=lambda **k: SimpleNamespace(from_pretrained=load_model))),
         }
         # Restore lazy class-registration state so no stub-generated class can
         # leak into later tests or another adapter consumer in this process.
-        with mock.patch.dict(sys.modules, stubs), mock.patch.dict(
+        with mock.patch.object(adapter, "_check_source") as source_guard, mock.patch.dict(sys.modules, stubs), mock.patch.dict(
             adapter.__dict__, {"_CLASSES_READY": False, "_CLASSES_BUILDING": False}
         ), mock.patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": "0"}):
             adapter._ensure_classes()
@@ -176,6 +177,7 @@ class TestHFAsyncDtype(unittest.TestCase):
                     else:
                         server = adapter.HFAsyncServer(payload)
                         self.assertIs(recorded[-1], getattr(self.runtime, spelling))
+                        source_guard.assert_called_with(stubs["verl.utils"].model, "d38b260aa36c6eb93ae818c8e873008c49076a57fa8bae6d1a0e781661760f3c")
                         server._updated_names = {"a"}
                         with self.assertRaisesRegex(RuntimeError, "incomplete.*b"):
                             asyncio.run(server.finish_weight_update(global_steps=1))
