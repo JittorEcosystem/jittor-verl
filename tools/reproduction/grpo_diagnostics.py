@@ -139,6 +139,20 @@ def wrap_clip(original):
 def install():
     if os.environ.get('VERL_REPRO_DIAGNOSTICS') != '1':
         return
+    if os.environ.get('VERL_REPRO_STACK_INTERVAL'):
+        import atexit
+        import faulthandler
+        seconds = int(os.environ['VERL_REPRO_STACK_INTERVAL'])
+        if seconds <= 0:
+            raise ValueError('VERL_REPRO_STACK_INTERVAL must be positive')
+        directory = Path(os.environ['JITTOR_VERL_EXECUTION_EVIDENCE_DIR'])
+        directory.mkdir(parents=True, exist_ok=True)
+        stream = (directory / ('python-stacks-pid%d.log' % os.getpid())).open('a')
+        faulthandler.dump_traceback_later(seconds, repeat=True, file=stream)
+        def finish_stack_capture():
+            faulthandler.cancel_dump_traceback_later()
+            stream.close()
+        atexit.register(finish_stack_capture)
     if importlib.import_module('verl').__version__ != '0.9.1':
         raise RuntimeError('Diagnostic observation requires pinned verl 0.9.1')
     modules = {name: importlib.import_module(name) for name in MODULE_HASHES}

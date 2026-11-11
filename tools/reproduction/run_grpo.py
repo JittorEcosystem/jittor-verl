@@ -122,7 +122,9 @@ def main():
                   'PYTHONPATH': os.pathsep.join((str(ROOT), str(Path(__file__).resolve().parent)))}
     # Propagate explicit SDK settings into Ray workers as well as the driver.
     for key, value in env.items():
-        if key.startswith(('JT_BUILD_', 'JT_USE_', 'JITTOR_')) or key in ('LD_LIBRARY_PATH', 'CUDA_HOME'):
+        if key.startswith(('JT_BUILD_', 'JT_USE_', 'JITTOR_')) or key in (
+                'LD_LIBRARY_PATH', 'CUDA_HOME', 'VERL_REPRO_STACK_INTERVAL',
+                'NCCL_DEBUG', 'NCCL_DEBUG_SUBSYS', 'NCCL_DEBUG_FILE'):
             worker_env.setdefault(key, value)
     # Ray appends a session/socket suffix; long artifact paths exceed AF_UNIX's limit.
     ray_tmp = tempfile.mkdtemp(prefix='jv-ray-', dir='/tmp')

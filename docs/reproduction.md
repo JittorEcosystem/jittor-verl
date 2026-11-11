@@ -56,3 +56,5 @@ python tools/reproduction/run_grpo.py --model "$MODEL" \
 `proof.json` 记录 driver 返回码和各 rank 的有效更新数。命令成功返回只表示 `bounded_training_passed`，不表示完整功能验收通过。功能检查要求完整流程成功、每 rank 至少三次有效更新、至少十二条生成记录、参数及梯度的真实 CUDA 存储，以及所观察的生成和优化器进程计数为零。这些观察尚未覆盖每个 Ray 进程的整个生命周期，因此 `whole_flow_zero_fallback_verified` 保持 false，不能据此认定完整验收标准已满足。它不证明训练收敛、完整模型数值对齐、恢复能力或性能达标；这些需要独立证据。使用修复 wheel 的结果不能归到原始固定依赖上。
 
 历史归档的文件完整性检查见[支持记录](../support/README.md)。缺少原件时不能声称独立复核了历史结果。
+
+各次运行的有效更新数、失败位置和归档哈希记录在 [maintenance_validation](../support/results.json)。

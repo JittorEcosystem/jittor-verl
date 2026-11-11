@@ -22,6 +22,8 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer)
 
+The CUDA entry cites historical job159415. The audit located its command and proof hashes. The original archive was unavailable in the locations checked. The [independent reproduction guide](reproduction.en.md) links the new configuration, measurements and evidence.
+
 <a id="examples-ascend-extras-grpo-trainer"></a>
 
 [Ascend configurations](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/ascend_extras/grpo_trainer)

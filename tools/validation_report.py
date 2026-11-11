@@ -218,6 +218,11 @@ def render(tasks, results, lock, english):
     for task in tasks:
         lines += ['<a id="'+anchor(task['id'])+'"></a>', '', '## '+task['title']['en' if english else 'zh'], '']
         if task['url']:lines += ['['+('Official examples' if english else '官方示例')+']('+task['url']+')', '']
+        note = results.get('task_reproduction_notes', {}).get(task['id'])
+        if note:
+            if set(note) != {'zh', 'en'} or not all(isinstance(text, str) and text.strip() for text in note.values()):
+                raise ValueError('Reproduction notes require both Chinese and English text')
+            lines += [note['en' if english else 'zh'], '']
         for alias in task.get('aliases',[]):
             variant_url=task['url'].rsplit('/examples/',1)[0]+'/'+alias
             lines += ['<a id="'+anchor(alias)+'"></a>', '', '['+('Ascend configurations' if english else 'Ascend 配置')+']('+variant_url+')', '']
