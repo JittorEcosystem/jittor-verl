@@ -4,6 +4,32 @@
 
 `tools/reproduction/` 为新运行提供固定输入准备、优化器观察器和启动器。每次运行使用新的仓外输出目录，保留失败日志和证明。新结果不覆盖缺失的历史归档，也不自动提升支持表状态。
 
+<a id="run-027"></a>
+
+## run-027 验收结果
+
+**训练功能验收未通过。** 标准要求每个 rank 至少有 3 次真实参数更新。原始 verl 0.9.1 CLI 在两张 RTX 4090 上跑完了三步，每卡调用 AdamW 三次，每次逐个比较 473 个参数张量，变化数均为零。[验收标准](testing.md#acceptance-criteria) · [机器可读结果](../support/results.json)（`maintenance_validation.grpo_final_reproduction`）
+
+| 检查项 | 实测值 | 归档内的核查位置 |
+|---|---|---|
+| CLI 与参数 | driver 返回 0。rank 0 和 rank 1 的有效更新都是 0/3 | `evidence/run-027/proof.json` 和 `updates/`（该运行目录下） |
+| 更新前的训练信号 | 12 条回答各得 0 分，组内优势均为 0。12 个微批损失均有限。两卡仍观测到微小的非零梯度 | `evidence/run-027/rollouts/`、`execution/` 和 `updates/` |
+| 保存与恢复 | 每个 rank 的模型分片在第 1、2、3 步的 SHA256 相同。新进程恢复了两卡的模型、优化器、随机数和学习率调度器，停在第 3 步 | `evidence/checkpoint-manifest-027.json` 和 `evidence/restore-027/checked-restore.json` |
+| 耗时 | 三步共 269.002 秒，生成占 188.432 秒（70.0%）。这是带诊断的单次运行，尚无受控加速比 | `evidence/timings-027.json` |
+
+**如何解释零更新。** 本次固定使用 GSM8K 各 split 的前两条，回答上限为 128 token。同一提示的回答得分相同，GRPO 的组内奖励差异为零。独立原生 PyTorch 对照使用较早一次运行捕获的首步 rank 0 微批，从同一权重重算 old/ref 后，473 个参数的梯度全零。按相同超参数执行一次 FP16 AdamW，比较的 1,705,971,840 字节均未改变。该对照覆盖单步。run-027 的逐步观测另存于上表。全模型多步数值对齐与全流程 fallback 覆盖仍待验证。
+
+**提交范围。** `run-027` 使用下游提交 `72d4cee`，基线为 `ee8919f`。本分支包含后续证据和文档整理。框架侧对应提交为 `378fe4722`，在归档的 `core.bundle` 中，可相对 `0a23c241` 查看差异。本仓的修复涉及 CLI 导入顺序、TransferQueue 嵌套张量传输和训练观察器。框架侧修复涉及混合精度溢出、RoPE 缓冲初始化、分片梯度裁剪及导致双卡通信错序的图重放。远端 main 后续提交 `a810570` 修改了 rollout 的模型加载逻辑，本次数字对应上述实测版本。
+
+历史 job159415 的原始证明包和输入清单在已核查位置未找到，其结论仍待独立复核。审阅本次运行可取仓外归档，先验证压缩包，再核对包内文件。以下命令使用团队 SSH 别名 `q27`。
+
+```bash
+scp q27:~/mzh/jittor-verl-reproduction/handoff/grpo-audit-kit.tar.gz .
+echo '2ec5b640ce4b94c6607c7b762b9609e4675587ee7d44b11b4b5b1484f42af2c5  grpo-audit-kit.tar.gz' | shasum -a 256 -c -
+tar -xzf grpo-audit-kit.tar.gz
+(cd grpo-audit-kit && shasum -a 256 -c SHA256SUMS)
+```
+
 ## 固定来源与环境
 
 | 组件 | 来源 |

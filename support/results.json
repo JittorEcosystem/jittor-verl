@@ -1218,6 +1218,62 @@
         "total_steps": 269.002,
         "generation": 188.43200000000002,
         "scope": "Instrumented three-step run, no comparative speedup claim."
+      },
+      "optimizer_observations_by_rank": {
+        "0": [
+          {
+            "call": 1,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 185,
+            "max_abs_gradient": 3.6954879760742188e-06
+          },
+          {
+            "call": 2,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 179,
+            "max_abs_gradient": 5.304813385009766e-06
+          },
+          {
+            "call": 3,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 172,
+            "max_abs_gradient": 3.039836883544922e-06
+          }
+        ],
+        "1": [
+          {
+            "call": 1,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 100,
+            "max_abs_gradient": 3.159046173095703e-06
+          },
+          {
+            "call": 2,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 104,
+            "max_abs_gradient": 2.5033950805664062e-06
+          },
+          {
+            "call": 3,
+            "changed_parameter_tensors": 0,
+            "nonzero_gradient_tensors": 90,
+            "max_abs_gradient": 1.9073486328125e-06
+          }
+        ]
+      },
+      "model_shard_sha256_at_each_of_steps_1_2_3": {
+        "0": "2babd84a3c91b4eee4dddedce761d7bc95a3fad9d1e23d827be4a1453e9b4263",
+        "1": "87225160c34b1fbb2e45aef9a1c0bd27f6ee14c96be82243680664379ce0db3c"
+      },
+      "handoff_archive": {
+        "filename": "grpo-audit-kit.tar.gz",
+        "sha256": "2ec5b640ce4b94c6607c7b762b9609e4675587ee7d44b11b4b5b1484f42af2c5",
+        "evidence_directory": "evidence/run-027",
+        "checkpoint_manifest": "evidence/checkpoint-manifest-027.json",
+        "restore_receipt": "evidence/restore-027/checked-restore.json",
+        "native_control": "evidence/native-adamw-run018.json",
+        "timings": "evidence/timings-027.json",
+        "core_source": "core.bundle"
       }
     }
   },

@@ -4,6 +4,8 @@
 
 为固定版本的 **verl** 提供 **Jittor + jittor.compat** 适配。安装并启用 Jittor 前端后，保持官方 Python API、训练入口和配置方式。
 
+双卡 GRPO 复验中，每个 rank 调用优化器 3 次，**有效参数更新均为 0 次**。查看[分析交接、验收标准和原始证据入口](docs/reproduction.md#run-027)。
+
 ## 版本与状态
 
 | 组件 | 配套版本 |

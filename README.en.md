@@ -4,6 +4,8 @@
 
 Integrate a pinned **verl** release with **Jittor + jittor.compat**. After installing and activating the Jittor frontend, retain official Python APIs, training entry points and configuration.
 
+**Two-GPU GRPO audit.** Both ranks completed three optimizer calls and recorded zero effective parameter updates. See the [review, acceptance criteria and evidence archive](docs/reproduction.en.md#run-027).
+
 ## Versions and status
 
 | Component | Compatible version |
