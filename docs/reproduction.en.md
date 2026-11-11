@@ -23,7 +23,7 @@ python -m pip install 'peft==0.19.0' 'transformers==5.10.4' 'ray==2.60.0' 'datas
 python -m pip install 'git+https://github.com/Ascend/TransferQueue.git@690b01afb59d3e1a28516e66152a4577dbd66102'
 ```
 
-The default `0a23c241…` dependency lacks the core/compat fixes found during reproduction. The local fix series through `8dd304047b6bd6603b0320d4d249c4f596cecbaf` covers namespace serialization, Torch shape metadata, internal repeat/one_hot shape normalization, jagged-axis inference, offsets placement, nested sum/device padding where scalar dtype/device selection integer device argument parsing and jagged narrow views/gradients. These commits are unpushed: retain their source bundle or matching wheels rather than assuming remote availability. Install both matching wheels after dependencies, then deploy the shim:
+The two-GPU replay uses local Jittor commit `378fe4722cb33ecc880c2694ac425cdf247962c1` on top of `0a23c241…`. The archive includes the source bundle and both matching wheels. The fixes cover nested tensors, pretrained model buffers, mixed precision, sharded gradient clipping and graph replay around collective operations. Install the two wheels after provisioning dependencies, then deploy the shim.
 
 ```bash
 python -m pip install --no-deps "$JITTOR_WHEEL" "$COMPAT_WHEEL"

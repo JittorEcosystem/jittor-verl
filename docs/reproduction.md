@@ -23,7 +23,7 @@ python -m pip install 'peft==0.19.0' 'transformers==5.10.4' 'ray==2.60.0' 'datas
 python -m pip install 'git+https://github.com/Ascend/TransferQueue.git@690b01afb59d3e1a28516e66152a4577dbd66102'
 ```
 
-当前默认依赖 `0a23c241…` 不包含此次发现的 core/compat 修复。配套本地修复系列截至 `8dd304047b6bd6603b0320d4d249c4f596cecbaf`，包含命名空间序列化、Torch shape 元数据、内部 repeat/one_hot 形状规范化、jagged 轴推断、offsets 设备放置、nested 求和/设备内 padding，where 标量的 dtype 与设备选择，整数设备参数解析和 jagged narrow 视图/梯度。提交尚未推送，需保留源码 bundle 或对应 wheel；不能假定远端已可下载。依赖安装完成后安装配套 wheel，再部署 shim：
+本次双卡复验使用 Jittor 基线 `0a23c241…` 上的本地提交 `378fe4722cb33ecc880c2694ac425cdf247962c1`。归档包含对应的源码 bundle 和两个 wheel，涵盖嵌套张量、预训练模型缓冲区、混合精度、分片梯度裁剪及集合通信的图重放保护。环境依赖安装完成后安装这两个 wheel，再部署 shim。
 
 ```bash
 python -m pip install --no-deps "$JITTOR_WHEEL" "$COMPAT_WHEEL"

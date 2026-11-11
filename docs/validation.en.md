@@ -22,7 +22,7 @@ Rules: [testing](testing.en.md#acceptance-criteria). Maintenance: [record contra
 
 [Official examples](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer)
 
-The CUDA entry cites historical job159415. The audit located its command and proof hashes. The original archive was unavailable in the locations checked. The [independent reproduction guide](reproduction.en.md) links the new configuration, measurements and evidence.
+The CUDA entry cites historical job159415. Its original proof archive was unavailable during the audit. An independent run on two RTX 4090s finished three steps and saved three checkpoints. Each rank called the optimizer three times and recorded zero effective parameter updates. The requirement is at least three per rank. See the [independent reproduction guide](reproduction.en.md).
 
 <a id="examples-ascend-extras-grpo-trainer"></a>
 

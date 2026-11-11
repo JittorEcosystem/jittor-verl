@@ -22,7 +22,7 @@
 
 [官方示例](https://github.com/verl-project/verl/tree/1876b06d0a3e4e71e06230be10af14492ca8a75b/examples/grpo_trainer)
 
-CUDA 单元格引用历史运行 job159415。本次核验找到了命令和证明文件哈希，在已核查位置未找到原始证明包。新运行的配置、实测结果及证据入口见[独立复现说明](reproduction.md)。
+CUDA 单元格引用历史运行 job159415。本次核验未找到历史原始证明包。独立复验在两张 RTX 4090 上跑完三步并保存三份 checkpoint，每个 rank 调用优化器 3 次，有效参数更新均为 0 次，未达到每 rank 至少 3 次有效更新的标准。参见[独立复现说明](reproduction.md)。
 
 <a id="examples-ascend-extras-grpo-trainer"></a>
 
