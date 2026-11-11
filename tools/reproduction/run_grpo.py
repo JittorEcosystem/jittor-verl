@@ -85,6 +85,7 @@ def main():
                   'JITTOR_DIST_RENDEZVOUS_DIR': str(output/'nccl'),
                   'JT_BACKEND_FALLBACK': 'error', 'JT_USE_CUDA': '1',
                   'VERL_REPRO_REQUIRE_JITTOR': '1',
+                  'VERL_REPRO_DIAGNOSTICS': '1',
                   'VERL_CORRECT_JAGGED_POSITIONS': '1',
                   'JITTOR_VERL_TRANSFERQUEUE_NESTED': '1',
                   'JITTOR_VERL_EXECUTION_EVIDENCE_DIR': str(output/'execution'),

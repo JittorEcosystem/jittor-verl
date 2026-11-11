@@ -97,3 +97,62 @@ def test_candidate_cuda_evidence_requires_jittor_allocation_identity():
     assert not module.valid_cuda([dict(cuda, is_jittor_tensor=False)])
     assert not module.valid_cuda([dict(cuda, pointer_memory_type=1)])
     assert not module.valid_cuda([])
+
+
+def test_diagnostic_wrappers_preserve_original_calls_returns_and_errors(monkeypatch):
+    spec = importlib.util.spec_from_file_location('grpo_diagnostics_test', ROOT/'tools/reproduction/grpo_diagnostics.py')
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    events = []
+    monkeypatch.setattr(module, 'emit', lambda *args: events.append(args))
+    monkeypatch.setattr(module, 'summarize', lambda *args: {'fixture': True})
+    monkeypatch.setattr(module, 'capture_batch', lambda batch: 'fixture-batch')
+    monkeypatch.setattr(module, 'observe_loss', lambda *args: events.append(args))
+    sentinel = object(); result = (sentinel, {'metric': 1})
+    def forward(self, batch, loss_function, forward_only):
+        assert batch is sentinel and forward_only is False
+        assert loss_function(sentinel) is result
+        return result
+    def loss(value):
+        assert value is sentinel
+        return result
+    instance = SimpleNamespace(scaler=None)
+    assert module.wrap_forward(forward)(instance, sentinel, loss, False) is result
+    assert events == [(sentinel, None, 'fixture-batch')]
+    parameters = [object(), object()]
+    def clip(values, threshold):
+        assert values == parameters and threshold == 1
+        return sentinel
+    assert module.wrap_clip(clip)(iter(parameters), threshold=1) is sentinel
+    def fail(self):
+        raise RuntimeError('original failure')
+    instance.module = SimpleNamespace(named_parameters=lambda: [('p', parameters[0])])
+    with pytest.raises(RuntimeError, match='original failure'):
+        module.wrap_step(fail)(instance)
+
+
+def test_batch_archive_preserves_exact_arrays_and_metadata(monkeypatch, tmp_path):
+    import numpy as np
+    from jittor_verl import cuda_evidence
+    spec = importlib.util.spec_from_file_location('grpo_diagnostics_archive', ROOT/'tools/reproduction/grpo_diagnostics.py')
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    monkeypatch.setenv('JITTOR_VERL_EXECUTION_EVIDENCE_DIR', str(tmp_path))
+    monkeypatch.setattr(cuda_evidence, 'write_execution_evidence', lambda *args: None)
+    class Dense:
+        def __init__(self, data): self.data=data; self.dtype=data.dtype
+        def detach(self): return self
+        def cpu(self): return self
+        def numpy(self): return self.data
+    class Batch(dict): batch_size=(1,)
+    ids=np.array([[123456789012345]],dtype=np.int64)
+    advantages=np.array([0.125,-0.25],dtype=np.float16)
+    nested=SimpleNamespace(is_nested=True, shape=(1,-1), dtype='torch.float16',
+        values=lambda:Dense(advantages), offsets=lambda:Dense(np.array([0,2],dtype=np.int64)), lengths=lambda:None)
+    batch=Batch(input_ids=Dense(ids), advantages=nested, temperature=SimpleNamespace(is_non_tensor=True,data=1.0))
+    reference=module.capture_batch(batch)
+    with np.load(tmp_path/(reference+'.npz'),allow_pickle=False) as values:
+        np.testing.assert_array_equal(values['input_ids'],ids)
+        assert values['input_ids'].dtype==np.int64
+        np.testing.assert_array_equal(values['advantages.values'],advantages)
+        assert values['advantages.values'].dtype==np.float16
+    metadata=json.loads((tmp_path/(reference+'.json')).read_text())
+    assert metadata['fields']['temperature']['value']==1.0

@@ -7,6 +7,9 @@ import sys
 import numpy as np
 import torch
 
+from grpo_diagnostics import install as install_diagnostics
+install_diagnostics()
+
 
 def local_tensor(value):
     return value.to_local() if hasattr(value, 'to_local') else value
@@ -47,7 +50,8 @@ class ObservedAdamW(torch.optim.AdamW):
         nonzero_gradients = 0
         gradient_max_abs = 0.0
         gradient_devices = []
-        for p in parameters:
+        bad_gradients = []
+        for index, p in enumerate(parameters):
             if p.grad is not None:
                 gradient_count += 1
                 value = local_tensor(p.grad)
@@ -55,10 +59,24 @@ class ObservedAdamW(torch.optim.AdamW):
                     gradient_devices.append(tensor_cuda_evidence(value))
                 gradient = snapshot(p.grad)
                 if not np.isfinite(gradient).all():
-                    raise RuntimeError('Nonfinite gradient before optimizer step')
+                    finite = gradient[np.isfinite(gradient)]
+                    bad_gradients.append(dict(parameter_index=index, shape=list(value.shape),
+                        dtype=str(value.dtype), device=str(value.device),
+                        nan_count=int(np.isnan(gradient).sum()),
+                        positive_inf_count=int(np.isposinf(gradient).sum()),
+                        negative_inf_count=int(np.isneginf(gradient).sum()),
+                        finite_max_abs=float(np.abs(finite).max()) if finite.size else None))
+                    continue
                 nonzero_gradients += int(np.any(gradient != 0))
                 if gradient.size:
                     gradient_max_abs = max(gradient_max_abs, float(np.abs(gradient).max()))
+        if bad_gradients:
+            rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
+            write_execution_evidence('optimizer-failure', dict(
+                rank=rank, stage='before optimizer update, after upstream gradient clipping',
+                gradients=gradient_count, bad_gradients=bad_gradients,
+                fallback_count=fallback_count()))
+            raise RuntimeError('Nonfinite gradient before optimizer step')
         fallback_before = fallback_count()
         result = super().step(*args, **kwargs)
         changed = 0

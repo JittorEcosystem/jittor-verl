@@ -389,7 +389,10 @@ def _ensure_classes() -> None:
                     from .cuda_evidence import write_execution_evidence
                     write_execution_evidence('rollout', dict(
                         execution_evidence, request_id=request_id, global_steps=self.global_steps,
-                        response_tokens=len(generated)))
+                        response_tokens=len(generated), replica_rank=self.replica_rank,
+                        prompt_ids=list(prompt_ids), token_ids=generated, log_probs=log_probs,
+                        effective_seed=int.from_bytes(seed_bytes, 'little'),
+                        temperature=temperature, top_k=top_k, top_p=top_p, max_tokens=max_tokens))
                 return TokenOutput(
                     token_ids=generated,
                     log_probs=log_probs if sampling_params.get("logprobs", False) else None,

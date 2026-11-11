@@ -4,12 +4,12 @@
   "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py",
-  "passed": 496,
+  "passed": 498,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "d51d170c221936041f2045a01beff81482c6a024a0323e56ea2cc796c3724a53",
+  "raw_log_sha256": "08d3dda0979780a13d80760addb6b7d10d69d528ebb37f0f51c50b149e49c5fa",
   "runtime_source_sha256": {
     "jittor_verl/__init__.py": "09b48ba38bc2884cbd485975eb30bb9cfb4a095c44a61ea4082b1200df265718",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
@@ -18,7 +18,7 @@
     "jittor_verl/cuda_sampling.py": "11a7d23c646481a3cb6c9d0c49eaebfbb96e250d09b15b545cfddaabfebbc1d4",
     "jittor_verl/device_probe.py": "cf64fed2d2c14f304d5b581a13ff7a4c90792ca9241c7e43279f397d038a58b1",
     "jittor_verl/fsdp2_resident_reference.py": "375d66c669d7ce3779a06ae797c268576cec3afed6beff408d25676e3a9b6941",
-    "jittor_verl/hf_async_rollout.py": "d87915e29ff746300c856c606ca6cd574e2c922207a36072e0d061a87d23f08d",
+    "jittor_verl/hf_async_rollout.py": "3127d9b57a191c229f0aff57c2d2d6941124bb8266a87221ffce119305741cd8",
     "jittor_verl/jagged_positions.py": "712aa1e618ed97a4c4fecfdb9431965322947f4b1cdbe90aea71455a35ec3650",
     "jittor_verl/native_npu.py": "f6444618d3274efc1058efa34dfb88562da607767eff6da6d49fdacbb3a0d4c4",
     "jittor_verl/optimizer_offload.py": "01b34a666e5565b10c43390ba6228007f7b3f2f08729808b032068db33fda487",
@@ -60,13 +60,14 @@
     "tools/training/_ecosystem_runner.py": "96a4d57faf6066a86a2946dda10ded5a6c2fb9c8ee7f75f291612382282bf3d0",
     "tests/test_training_tools.py": "37f82865b3e1a1ccc563e0daac1cb481e7eaab49852d37e16299fee5df1c77b8",
     "tests/test_native_npu.py": "5b622c50a022c77b0b3e0cacd6d6b828f7be611599c5aeaaaf04586a33045b5f",
-    "tools/reproduction/grpo_observer.py": "2fc3c8c5e75ecb3def4f6de3a51f13bdf85c420dbbd159f5f0f56130631e4eb3",
+    "tools/reproduction/grpo_observer.py": "e361e487e55842fe46e71a5cc2c8c34564c6c85618abc71fea468efb4c4584f4",
     "tools/reproduction/prepare_gsm8k.py": "f2da6fbd5d36e4b441d6a2da0cf41ca9314337d978cc16a2edfbac8a06a3a602",
-    "tools/reproduction/run_grpo.py": "b67cc61511655e440b2791605a9a0f7d1b092b1373bf730312aa5510a1a55b3d",
+    "tools/reproduction/run_grpo.py": "71b58c549967f15c86cc7993f1f4ef53f2782a229a4f9dfa13fb6d765cfa68ed",
     "tests/test_cli_bootstrap.py": "c517ec50e072506c4deb8ba6bdfe557fba2c08df0aa6f963150a9b1fdb1ee9cf",
-    "tests/test_reproduction_tools.py": "4248beb7e0084166605ac88890c2190b55027548b304cd1105846e1d47e08b94",
+    "tests/test_reproduction_tools.py": "335006cfd4c35168369808664efb5ade2849408d2a7ce954dcc56ab8c83f862c",
     "tests/test_transferqueue_nested.py": "1daac437987fbdf1838aadd0b06a5d43902ea7f8d73c51f9cf99084c2b10c8c1",
-    "tests/test_jagged_positions.py": "bf37df02e0a2800cfe115033a800c97f98b7a374adf998e9eb4b8d92d3bbece3"
+    "tests/test_jagged_positions.py": "bf37df02e0a2800cfe115033a800c97f98b7a374adf998e9eb4b8d92d3bbece3",
+    "tools/reproduction/grpo_diagnostics.py": "ef225dca782c7d4342f67f61572302fec01629e009ec0fa2822fc4be095a1bcd"
   },
   "runtime_runs": {
     "official-example-task02-job159415": {
@@ -867,7 +868,7 @@
       "command_scope": "Recorded public-entry command summary with portable paths. Reproduction uses the corresponding frozen runtime and archived observer/case assets; this summary is not a provisioner."
     }
   },
-  "raw_log_reference": "External reproduction archive: logs/host-async-output-v2.log",
+  "raw_log_reference": "External reproduction archive: logs/host-gradient-diagnostics.log",
   "example_acceptance_policy": {
     "training": "functional-training: original entry, >=3 finite effective updates/rank, declared restore, actual CUDA/zero fallback; no new training precision or speed gate",
     "generation": "independent same-device native PyTorch exact selected outputs",
@@ -1040,6 +1041,22 @@
       "log_sha256": "1a75eae0b7686e713f48f6337941375e3209ea0c96c949b4ad44375929be69bb",
       "fallback_count": 0,
       "limitations": "Transport probe, not GRPO acceptance; explicit checkout source selected"
+    },
+    "grpo_nonfinite_gradient_reproduction": {
+      "kind": "failed-functional-reproduction",
+      "device": "cuda",
+      "gpu_count": 2,
+      "core_fix_series_through": "8dd304047b6bd6603b0320d4d249c4f596cecbaf",
+      "integration_commit": "a1f7ada",
+      "effective_updates_by_rank": {
+        "0": 0,
+        "1": 0
+      },
+      "phase": "Actor training backward reached optimizer_step; observer rejected nonfinite gradients after upstream clipping",
+      "failure": "Nonfinite gradient before optimizer step; ShardedGradScaler separately identified as no-op and unconditional step",
+      "proof_sha256": "483922b8d4dcec7b6decad6bbdb76bc2b8c919b9702cec3303773721f85768ea",
+      "driver_log_sha256": "4cefcc7981324658ae961c67e7d6a8e1fba624c51ac73ac26fedd212190cde37",
+      "limitations": "NaN/Inf origin not yet localized; no training acceptance or evidence that scaler stub alone caused nonfinite gradients"
     }
   }
 }

@@ -49,6 +49,8 @@ python tools/reproduction/run_grpo.py --model "$MODEL" \
 
 `launch.json` 校验实际安装的官方入口哈希，并记录命令、环境、模型/输入哈希、包含未跟踪文件的 adapter 源码哈希、相对 HEAD 的源码差异和包来源。`execution/` 保存生成阶段的计数、logits 显存证据和参与进程已加载源码的哈希。`ObservedAdamW` 直接调用原始 AdamW，额外记录各 rank 的梯度与参数有限性、实际参数变化、参数及梯度的 CUDA 指针和 fallback；不替换优化公式。Ray 使用独立短临时目录，避免 UNIX socket 路径长度限制。
 
+训练诊断将每个微批的模型输入与优势值保存为 `batch-*.npz`，并记录反向传播前的损失、反缩放前后的梯度和裁剪后的梯度。生成记录包含实际采样种子、提示与响应 token，可用于重放同一批次。
+
 `proof.json` 记录 driver 返回码和各 rank 的有效更新数。命令成功返回只表示 `bounded_training_passed`，不表示完整功能验收通过。功能检查要求完整流程成功、每 rank 至少三次有效更新、至少十二条生成记录、参数及梯度的真实 CUDA 存储，以及所观察的生成和优化器进程计数为零。这些观察尚未覆盖每个 Ray 进程的整个生命周期，因此 `whole_flow_zero_fallback_verified` 保持 false，不能据此认定完整验收标准已满足。它不证明训练收敛、完整模型数值对齐、恢复能力或性能达标；这些需要独立证据。使用修复 wheel 的结果不能归到原始固定依赖上。
 
 历史归档的文件完整性检查见[支持记录](../support/README.md)。缺少原件时不能声称独立复核了历史结果。
