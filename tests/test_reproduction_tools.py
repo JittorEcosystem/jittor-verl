@@ -143,11 +143,17 @@ def test_batch_archive_preserves_exact_arrays_and_metadata(monkeypatch, tmp_path
         def cpu(self): return self
         def numpy(self): return self.data
     class Batch(dict): batch_size=(1,)
+    class Metadata(Dense):
+        def __init__(self, value): self.data=value; self.dtype=None
+        def numpy(self): return np.array({}, dtype=object)
+    class Stack(Metadata):
+        def tolist(self): return self.data
+    monkeypatch.setitem(sys.modules, 'tensordict', SimpleNamespace(NonTensorDataBase=Metadata, NonTensorStack=Stack))
     ids=np.array([[123456789012345]],dtype=np.int64)
     advantages=np.array([0.125,-0.25],dtype=np.float16)
     nested=SimpleNamespace(is_nested=True, shape=(1,-1), dtype='torch.float16',
         values=lambda:Dense(advantages), offsets=lambda:Dense(np.array([0,2],dtype=np.int64)), lengths=lambda:None)
-    batch=Batch(input_ids=Dense(ids), advantages=nested, temperature=SimpleNamespace(is_non_tensor=True,data=1.0))
+    batch=Batch(input_ids=Dense(ids), advantages=nested, temperature=Metadata(1.0), groups=Stack(['a','b']))
     reference=module.capture_batch(batch)
     with np.load(tmp_path/(reference+'.npz'),allow_pickle=False) as values:
         np.testing.assert_array_equal(values['input_ids'],ids)
@@ -156,3 +162,4 @@ def test_batch_archive_preserves_exact_arrays_and_metadata(monkeypatch, tmp_path
         assert values['advantages.values'].dtype==np.float16
     metadata=json.loads((tmp_path/(reference+'.json')).read_text())
     assert metadata['fields']['temperature']['value']==1.0
+    assert metadata['fields']['groups']['value']==['a','b']

@@ -51,6 +51,8 @@ python tools/reproduction/run_grpo.py --model "$MODEL" \
 
 Training diagnostics save model inputs and advantages for each microbatch in `batch-*.npz`. Records include the loss before backward and gradients before unscaling, after unscaling and after clipping. Rollout records include the effective sampling seed and prompt and response tokens for replay.
 
+When the optimizer returns with unchanged parameters, the observer counts the call, preserves the effective-update count and allows training to continue.
+
 `proof.json` records the driver return code and effective updates per rank. A successful launcher exit means `bounded_training_passed`, not complete functional acceptance. The functional check requires successful driver completion, at least three effective updates per rank, twelve generation records, real CUDA parameter/gradient storage and zero observed generation/optimizer-worker counters. These observations do not cover every Ray process throughout its lifetime: `whole_flow_zero_fallback_verified` stays false, so this check does not establish the complete acceptance standard. This does not establish convergence, full-model numerical parity, restoration or performance acceptance; those require separate evidence. Results with patched wheels must not be attributed to the original pinned dependency.
 
 See [support records](../support/README.en.md) for historical archive integrity checks. Missing originals cannot establish independent verification of historical results.

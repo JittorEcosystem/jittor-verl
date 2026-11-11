@@ -9,7 +9,7 @@
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "08d3dda0979780a13d80760addb6b7d10d69d528ebb37f0f51c50b149e49c5fa",
+  "raw_log_sha256": "f5df4e61a1c9ec994bb0f42efa322d699e965736001c9aae5ef14114f07e86a0",
   "runtime_source_sha256": {
     "jittor_verl/__init__.py": "09b48ba38bc2884cbd485975eb30bb9cfb4a095c44a61ea4082b1200df265718",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
@@ -60,14 +60,14 @@
     "tools/training/_ecosystem_runner.py": "96a4d57faf6066a86a2946dda10ded5a6c2fb9c8ee7f75f291612382282bf3d0",
     "tests/test_training_tools.py": "37f82865b3e1a1ccc563e0daac1cb481e7eaab49852d37e16299fee5df1c77b8",
     "tests/test_native_npu.py": "5b622c50a022c77b0b3e0cacd6d6b828f7be611599c5aeaaaf04586a33045b5f",
-    "tools/reproduction/grpo_observer.py": "e361e487e55842fe46e71a5cc2c8c34564c6c85618abc71fea468efb4c4584f4",
+    "tools/reproduction/grpo_observer.py": "c0e9cc1599325787a7909b9c9acd0898549536e1fdeec6392d40600cea9d9836",
     "tools/reproduction/prepare_gsm8k.py": "f2da6fbd5d36e4b441d6a2da0cf41ca9314337d978cc16a2edfbac8a06a3a602",
-    "tools/reproduction/run_grpo.py": "71b58c549967f15c86cc7993f1f4ef53f2782a229a4f9dfa13fb6d765cfa68ed",
+    "tools/reproduction/run_grpo.py": "f99532189dd24e09a0748cf30d035420731ba01f93567bf2cdc2487e83e83e67",
     "tests/test_cli_bootstrap.py": "c517ec50e072506c4deb8ba6bdfe557fba2c08df0aa6f963150a9b1fdb1ee9cf",
-    "tests/test_reproduction_tools.py": "335006cfd4c35168369808664efb5ade2849408d2a7ce954dcc56ab8c83f862c",
+    "tests/test_reproduction_tools.py": "f8e6d4ce324354b9305c337dd8224bd9c235e4523b0863595db5d98759990036",
     "tests/test_transferqueue_nested.py": "1daac437987fbdf1838aadd0b06a5d43902ea7f8d73c51f9cf99084c2b10c8c1",
     "tests/test_jagged_positions.py": "bf37df02e0a2800cfe115033a800c97f98b7a374adf998e9eb4b8d92d3bbece3",
-    "tools/reproduction/grpo_diagnostics.py": "ef225dca782c7d4342f67f61572302fec01629e009ec0fa2822fc4be095a1bcd"
+    "tools/reproduction/grpo_diagnostics.py": "8907f0fd842912b870b886b519ee83cc544f52d278b495e513b4e0cda152a088"
   },
   "runtime_runs": {
     "official-example-task02-job159415": {
@@ -868,7 +868,7 @@
       "command_scope": "Recorded public-entry command summary with portable paths. Reproduction uses the corresponding frozen runtime and archived observer/case assets; this summary is not a provisioner."
     }
   },
-  "raw_log_reference": "External reproduction archive: logs/host-gradient-diagnostics.log",
+  "raw_log_reference": "External reproduction archive: logs/host-zero-update.log",
   "example_acceptance_policy": {
     "training": "functional-training: original entry, >=3 finite effective updates/rank, declared restore, actual CUDA/zero fallback; no new training precision or speed gate",
     "generation": "independent same-device native PyTorch exact selected outputs",
@@ -1057,6 +1057,28 @@
       "proof_sha256": "483922b8d4dcec7b6decad6bbdb76bc2b8c919b9702cec3303773721f85768ea",
       "driver_log_sha256": "4cefcc7981324658ae961c67e7d6a8e1fba624c51ac73ac26fedd212190cde37",
       "limitations": "NaN/Inf origin not yet localized; no training acceptance or evidence that scaler stub alone caused nonfinite gradients"
+    },
+    "grpo_logprob_reproduction": {
+      "kind": "failed-functional-reproduction",
+      "integration_commit": "479574c",
+      "core_series": "8dd304047b6bd6603b0320d4d249c4f596cecbaf",
+      "gpu_count": 2,
+      "effective_updates_by_rank": {
+        "0": 0,
+        "1": 0
+      },
+      "observation": "Captured actor old and reference log probabilities were nonfinite before the PPO loss and backward. Sampled rollout log probabilities were finite. Four 128-token completions received zero using the official GSM8K scorer.",
+      "proof_sha256": "483922b8d4dcec7b6decad6bbdb76bc2b8c919b9702cec3303773721f85768ea",
+      "driver_log_sha256": "c1fa776f84470c1d4d86615edf6c90a0940d0fe42db4216385465c18d4be7f4a",
+      "capture_limitation": "Numeric model inputs, masks and advantages were captured. This run did not preserve the TensorDict scalar metadata values."
+    },
+    "sharded_grad_scaler": {
+      "fix_commit": "5551de38f2b4c4e42c4f81fbf01a4b7c077ee175",
+      "publication": "local-only",
+      "cuda_tests_two_rank_per_rank": 3,
+      "scope": "Real NCCL nonfinite-peer and empty-gradient skip, scale backoff and recovery, CPU offload, fully_shard backward and finite update",
+      "wheel_sha256": "13b98569926efa6f8c785051636696736c66bb339ac51603dac7d7a47c88c338",
+      "limitations": "Focused optimizer test. Upstream training needs separate forward and effective-update checks."
     }
   }
 }

@@ -26,16 +26,22 @@ _BATCH_SEQUENCE = itertools.count(1)
 def capture_batch(batch):
     """Archive exact small training inputs, preserving numeric array dtypes."""
     import numpy as np
+    from tensordict import NonTensorDataBase, NonTensorStack
     from jittor_verl.cuda_evidence import write_execution_evidence
     reference = 'batch-pid%d-%d' % (os.getpid(), next(_BATCH_SEQUENCE))
     write_execution_evidence('batch-index', {'reference': reference})
     destination = Path(os.environ['JITTOR_VERL_EXECUTION_EVIDENCE_DIR'])
     arrays, metadata = {}, {'fields': {}, 'batch_size': list(batch.batch_size)}
     def array(value):
-        return value.detach().cpu().numpy().copy()
+        result = value.detach().cpu().numpy().copy()
+        if result.dtype.hasobject:
+            raise ValueError('Training tensor archive cannot contain object arrays')
+        return result
     for key, value in batch.items():
         key = str(key)
-        if getattr(value, 'is_non_tensor', False):
+        if isinstance(value, NonTensorStack):
+            metadata['fields'][key] = {'kind': 'metadata', 'value': value.tolist()}
+        elif isinstance(value, NonTensorDataBase):
             metadata['fields'][key] = {'kind': 'metadata', 'value': value.data}
         elif getattr(value, 'is_nested', False):
             arrays[key+'.values'] = array(value.values())

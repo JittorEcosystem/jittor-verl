@@ -27,6 +27,7 @@ def fallback_count():
 class ObservedAdamW(torch.optim.AdamW):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.attempted_steps = 0
         self.observed_steps = 0
         jt = sys.modules.get('jittor')
         if os.environ.get('VERL_REPRO_REQUIRE_JITTOR') == '1' and (
@@ -92,11 +93,12 @@ class ObservedAdamW(torch.optim.AdamW):
         fallback_after = fallback_count()
         if fallback_before is not None and (fallback_before != 0 or fallback_after != 0):
             raise RuntimeError('Fallback observed in training worker')
-        if not changed or not gradient_count:
-            raise RuntimeError('Optimizer step had no effective parameter update or gradients')
-        self.observed_steps += 1
+        self.attempted_steps += 1
+        effective = bool(changed and gradient_count)
+        self.observed_steps += int(effective)
         rank = torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
         record = dict(rank=rank, pid=os.getpid(), step=self.observed_steps,
+                      optimizer_call=self.attempted_steps, effective_update=effective,
                       backend='jittor' if sys.modules.get('jittor') is not None else 'torch',
                       changed_parameters=changed, parameters=len(parameters), gradients=gradient_count,
                       nonzero_gradients=nonzero_gradients, gradient_max_abs=gradient_max_abs,
@@ -104,12 +106,14 @@ class ObservedAdamW(torch.optim.AdamW):
                       fallback_after=fallback_after, cuda=device_records,
                       gradient_cuda=gradient_devices)
         write_execution_evidence('optimizer', {'rank': rank, 'step': self.observed_steps,
+                                              'optimizer_call': self.attempted_steps,
+                                              'effective_update': effective,
                                               'fallback_before': fallback_before,
                                               'fallback_after': fallback_after})
         output = Path(os.environ['VERL_REPRO_OUTPUT'])
         output.mkdir(parents=True, exist_ok=True)
         with (output / ('updates-rank%d-pid%d.jsonl' % (rank, os.getpid()))).open('a') as stream:
             stream.write(json.dumps(record) + '\n')
-        print('GRPO_EFFECTIVE_UPDATE ' + json.dumps({k: v for k, v in record.items()
+        print('GRPO_OPTIMIZER_OBSERVATION ' + json.dumps({k: v for k, v in record.items()
                                                    if k not in ('cuda', 'gradient_cuda')}), flush=True)
         return result

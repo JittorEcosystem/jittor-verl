@@ -159,6 +159,7 @@ def main():
     passed = (result.returncode == 0 and all(n >= 3 for n in updates.values())
               and observations_valid and distinct_devices and rollout_valid)
     proof = dict(driver_exit_code=result.returncode, effective_updates_by_rank=updates,
+                 optimizer_calls_by_rank={rank: sum(r['rank'] == rank for r in records) for rank in (0, 1)},
                  bounded_training_passed=passed, functional_training_passed=False,
                  functional_acceptance_limitation='Whole-flow zero fallback is not yet audited',
                  historical_replay=False,
