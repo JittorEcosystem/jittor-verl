@@ -74,3 +74,15 @@ The support table shows NVIDIA / CUDA, AMD / ROCm and Ascend. CPU remains availa
 `kind=official-example` is separate from `official-tests`: it records the unchanged original public entry, fixed upstream source SHA, model/input identities, immutable historical runtime receipt, original return and reviewed raw-proof digests. It never manufactures pytest setup/call/teardown. The existing official-test lifecycle and independent-oracle gate remain unchanged.
 
 Training representatives use functional acceptance: at least three finite effective parameter updates per rank, complete original flow, real CUDA and zero fallback; declared restore is linked to its own historical proof. A retained three-step run and a supplementary SFT validation/save tail are separate executions. Generation retains the independent native PyTorch CUDA full selected-output comparison; pure-data preprocessing retains rows/fields/schema/Parquet comparisons and grants no CUDA numerical support. Historical environments are not presented as one rerun of the latest checkout. Other model/device/script variants remain unverified.
+
+
+## Checking effective GRPO updates
+
+`tools/reproduction/` provides fixed-input preparation and a two-GPU, three-step check. The model and raw GSM8K files must already be available; the scripts do not download models. The default selects the first six questions, two per batch, preserving the original scorer and GRPO formula.
+
+```bash
+python tools/reproduction/prepare_gsm8k.py --raw-dir /path/to/gsm8k --output /tmp/grpo-data --rows 6
+python tools/reproduction/run_grpo.py --model /path/to/model --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet --output /tmp/grpo-run --gpus 0,1
+```
+
+Checks cover finite advantages on valid responses, nonzero global policy signal across ranks, and three actual parameter changes on each rank. Optimizer calls alone, signal confined to padding, a missing rank, or incomplete records fail. Reports separate effective training from CUDA/fallback evidence for observed roles; use the original acceptance entry points for the complete workflow and save/resume.

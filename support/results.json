@@ -14,7 +14,7 @@
     "jittor_verl/__init__.py": "7449ffe4653407e4993e1bcc5286497b9bc9876817d8f828461061d51bb94b67",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
     "jittor_verl/amp_checkpoint.py": "69fbe4b2d1d088df8eadf1870b08387a7c70f1cb0ec6e5bc4e05c0a0f4cdeec7",
-    "jittor_verl/cuda_evidence.py": "c7348536cd58232b7f089c188a2a6a1210485a8277714be73f3431a1f22fb727",
+    "jittor_verl/cuda_evidence.py": "26df01c91f931983c54b1eb7fa8f45dbd98d09b2dd2614f0e1941c018d4d0184",
     "jittor_verl/cuda_sampling.py": "11a7d23c646481a3cb6c9d0c49eaebfbb96e250d09b15b545cfddaabfebbc1d4",
     "jittor_verl/device_probe.py": "cf64fed2d2c14f304d5b581a13ff7a4c90792ca9241c7e43279f397d038a58b1",
     "jittor_verl/fsdp2_resident_reference.py": "375d66c669d7ce3779a06ae797c268576cec3afed6beff408d25676e3a9b6941",

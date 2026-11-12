@@ -91,7 +91,9 @@ def tensor_cuda_evidence(tensor):
     status = get_uuid(ctypes.byref(value), ordinal.value)
     if status != 0:
         raise RuntimeError("CUDA device UUID query failed: " + str(status))
-    return {"pid": os.getpid(), "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES"),
+    jt = sys.modules.get("jittor")
+    is_jittor_tensor = jt is not None and isinstance(tensor, jt.Var)
+    return {"is_jittor_tensor": is_jittor_tensor, "pid": os.getpid(), "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES"),
             "pointer": pointer, "pointer_memory_type": memory_type.value,
             "pointer_device_ordinal": ordinal.value,
             "GPU_UUID": "GPU-" + str(uuid.UUID(bytes=bytes(value.bytes))),

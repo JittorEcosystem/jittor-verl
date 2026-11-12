@@ -72,3 +72,15 @@ candidate 环境；环境缺失、空回执或安装内容变化都会被拒绝�
 `kind=official-example` 与 `official-tests` 分开：记录未改的原公开入口、固定上游源码 SHA、模型/输入身份、不可变历史运行回执、原流程返回与已核原件摘要，不制造 pytest setup/call/teardown。原单测完整生命周期与独立 oracle 门禁保持不变。
 
 训练代表配置采用功能验收：每 rank 至少三次真实有效参数更新、梯度与参数有限、完整原流程、真实 CUDA 与零回退；声明恢复时链接该历史运行自身的证明。历史三步和 SFT 补充验证/保存尾部是分开的执行。生成保留独立原生 PyTorch CUDA 全部选定输出对照；纯数据预处理保留行/字段/schema/Parquet 对照，不声明 CUDA 数值能力。历史环境不写成最新 checkout 的统一复验，其他模型、设备及脚本变体仍未验证。
+
+
+## GRPO 有效更新检查
+
+`tools/reproduction/` 提供固定输入预处理和双卡三步检查。模型和原始 GSM8K 文件需已在本机准备；脚本不下载模型。默认选择前六题，每批两题，保留原评分器和 GRPO 公式。
+
+```bash
+python tools/reproduction/prepare_gsm8k.py --raw-dir /path/to/gsm8k --output /tmp/grpo-data --rows 6
+python tools/reproduction/run_grpo.py --model /path/to/model --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet --output /tmp/grpo-run --gpus 0,1
+```
+
+检查原始有效回答上的有限优势、跨 rank 的非零策略信号，以及每个 rank 三次真实参数变化。仅调用优化器、仅在 padding 上出现非零优势、缺少某个 rank 或记录不完整均会失败。脚本分别报告有效训练与已观察角色的 CUDA／回退证据；完整流程与保存恢复仍使用原验收入口。
