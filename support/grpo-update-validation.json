@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "status": "training_validated",
+  "date": "2026-11-17",
+  "scope": "Qwen3.5-0.8B FP16 model and gradients, two CUDA GPUs, three original GRPO updates per rank; not a whole-library or whole-process zero-fallback claim",
+  "model": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "original_train_parquet_sha256": "54489e7636c8a724dd1ad9663e49f9072143767a91b0cc2b327cba4f420642cb",
+  "original_validation_parquet_sha256": "e30bc367261372093d206cea9179c13d7f5879dcafbee594c429d453f8f1af5e",
+  "framework_source_commit": "648e6484ef39eb90f9e5404b34706e0aca9a8818",
+  "Jittor_source_modified": false,
+  "upstream_version": "0.9.1",
+  "upstream_commit": "1876b06d0a3e4e71e06230be10af14492ca8a75b",
+  "integration_base_commit": "c0872362a963c867fc869aaf01c9d417d2f51f98",
+  "validated_runtime_source_sha256": {
+    "jittor_verl/__init__.py": "b0e63fe1feb5d726b96935db7ea8678084ec94c8acfe7b82858f8bb5ca47fdc9",
+    "jittor_verl/transfer_queue_tensors.py": "8c57bdabf1b077819d26cd6f15f42e92756479fdff346bc7445585c8209d33c1",
+    "jittor_verl/logprob_row_shapes.py": "ea10ee4e004732e4341f88fc554ac43c3743dc4105135364cefb143c81c9a4e8",
+    "jittor_verl/device_probe.py": "cf64fed2d2c14f304d5b581a13ff7a4c90792ca9241c7e43279f397d038a58b1",
+    "jittor_verl/transfer_queue_schema.py": "0c6d06a9d1198fd7c55ab18c25452990bacd62f25b74242518af4d815dd2f105",
+    "jittor_verl/cuda_sampling.py": "11a7d23c646481a3cb6c9d0c49eaebfbb96e250d09b15b545cfddaabfebbc1d4",
+    "jittor_verl/rope_position_indices.py": "0aa0e6e0070dc1496e2c0d8d1e7884c63dbea14923d69cc6f89fda566234e4a5",
+    "jittor_verl/ray_cuda_context.py": "db25ad306a8aa1c962d1b403aef46f5fa91aeb65198ded485aebc3f7d208a52c",
+    "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
+    "jittor_verl/standalone_generation.py": "2d7ed218dac388f2e876139652d4eae97f6d4705ff7225e904d88af840a80c2c",
+    "jittor_verl/grpo_initial_scale.py": "adacdff1c3f7f60b9fbcf963f68390b6f7abe5e0d1ea25234290a9c9d96f0a5c",
+    "jittor_verl/hf_async_rollout.py": "1ab666c723c3a503daa1b0c82a86f87592c6fc8c168078fc73957cef3f4747b7",
+    "jittor_verl/native_npu.py": "7bb71984bc19d385be34a5b5caa012ad1987d3764d6ae024afb3286d3f844ed4",
+    "jittor_verl/valuehead_attention.py": "bbf260a0a8555ffdf7a157f769c6c30a8e00b4304e2ae63b61e244bb33c9b89f",
+    "jittor_verl/fsdp_global_clip.py": "9055ba0650e15b7f3b2552c4e0bdd58e554c31d36c4ac0a33ac2f41e14a7aa20",
+    "jittor_verl/eager_mask_device.py": "cb1942dd83ac21ba3bdca7006a8c7024f69b8e26c4a641ecd893cad06cd4576f",
+    "jittor_verl/amp_checkpoint.py": "69fbe4b2d1d088df8eadf1870b08387a7c70f1cb0ec6e5bc4e05c0a0f4cdeec7",
+    "jittor_verl/jagged_loss_mask.py": "5a12ae6fbcd4c69cf052cec084491191238d7accf6c8ae537f0bb87697826fb9",
+    "jittor_verl/jagged_engine_fields.py": "8067b05c526650051b4af55d98aa3898c7d5c868d250d5497e5372c6bb3e720a",
+    "jittor_verl/jagged_positions.py": "7d2eda6ad65d099c44b958afc64f3ac622ea7f92fdf28a7c332a58ca854f497c",
+    "jittor_verl/grpo_fp16_policy.py": "e26feec0224bad9866f5d3d2e0f8a51582fa0ef862b5e47935c3b33590e40b48",
+    "jittor_verl/fp32_master_optimizer.py": "124db2667489ed66d4a3c7313ceacfea9caf6015d5ebf46e31e161a540271895",
+    "jittor_verl/worker_npu_context.py": "8c077f709a6dfa7920ecf3509b57e8e2a813a313379bb2d0d0cf3f103ccc2fd4",
+    "jittor_verl/prefix_grouper_actor.py": "a28b67a8f44b6c139006d4ebc13e4f5dfa431095fdef406411bda9945ec3ee2b",
+    "jittor_verl/transformers_registration.py": "121a4ba2e75a3caf34927a87f6847adbb28d95a01f96a0a1df3fd12aeb7ca544",
+    "jittor_verl/cuda_evidence.py": "9f6a3f4a366b9db740277f7ca119a9761a91ef319f2dadfad3d78b256a2f63fc",
+    "jittor_verl/fsdp2_resident_reference.py": "375d66c669d7ce3779a06ae797c268576cec3afed6beff408d25676e3a9b6941",
+    "jittor_verl/grpo_entry.py": "4ef7f32f855e3ddc3785cc86491645f0816bc6f2f2f1d816aebcaba30112d674",
+    "jittor_verl/optimizer_offload.py": "01b34a666e5565b10c43390ba6228007f7b3f2f08729808b032068db33fda487",
+    "jittor_verl/vlm_inputs.py": "6aa4990dde2121aa51cc9fcb0a09ed4de071d1e2246445d37012dd07d4e43fee"
+  },
+  "software": {
+    "jittor": "2.0.2",
+    "jittor-compat": "2.0.2",
+    "transformers": "5.9.0",
+    "tensordict": "0.10.0",
+    "transferqueue": "0.1.9",
+    "ray": "2.58.0",
+    "numpy": "2.2.6",
+    "jittor-transformers_commit": "58a834f1c3590f84a33beb98fe80a480e6640b2d",
+    "jittor-transformers_wheel_sha256": "57f775214366ff21abc054a29538b7dede5760326e4fc1a4bb86a3ce5c3ad096",
+    "jittor-tensordict_wheel_sha256": "d00613233163b201710ecce7e0ce1d2b5a19e7bd2c15abc46a415770d017c9d7"
+  },
+  "configuration": {
+    "train_rows": 6,
+    "validation_rows": 6,
+    "train_batch_size": 2,
+    "responses_per_prompt": 4,
+    "max_response_length": 512,
+    "global_steps": 3,
+    "model_dtype": "float16",
+    "master_optimizer_state_dtype": "float32",
+    "optimizer": "public AdamW",
+    "learning_rate": 1e-06,
+    "epsilon": 0.0001,
+    "optimizer_chunk_elements": 262144,
+    "gradient_checkpointing": false,
+    "zero_advantage_batches_allowed": true,
+    "component_preflight": "inherit"
+  },
+  "job_id": 188961,
+  "runtime": "03:10:56",
+  "original_driver_exit_code": 0,
+  "original_outer_CLI_exit_code": 1,
+  "legacy_outer_failure": "Original policy predicate required three positive-advantage windows; this run has two. User explicitly permits zero-advantage batches. The original outer proof also keeps whole-flow zero fallback unverified. Original exit remains immutable.",
+  "results": {
+    "actual_numeric_updates_each_rank": 3,
+    "numeric_changed_parameter_groups": {
+      "0": [
+        157,
+        158,
+        157
+      ],
+      "1": [
+        84,
+        88,
+        86
+      ]
+    },
+    "raw_accumulated_clipped_gradient_max_matches_optimizer_every_update": true,
+    "parameters_and_gradients_observed_finite_each_rank": 473,
+    "actual_finite_original_losses": 24,
+    "actual_training_rollouts": 24,
+    "training_windows": [
+      {
+        "valid_tokens": 2494,
+        "nonzero_advantage_tokens": 2494,
+        "microbatches": 8
+      },
+      {
+        "valid_tokens": 2938,
+        "nonzero_advantage_tokens": 2938,
+        "microbatches": 8
+      },
+      {
+        "valid_tokens": 3212,
+        "nonzero_advantage_tokens": 0,
+        "microbatches": 8
+      }
+    ],
+    "model_parameter_snapshot_dtype": "float16",
+    "observed_rollout_and_training_counters_all_zero": true,
+    "whole_flow_zero_fallback_final_audit_complete": false,
+    "three_numeric_update_training_scope_passed": true
+  },
+  "model_checkpoint_reports": 6,
+  "evidence": {
+    "independent_training_proof_sha256": "489176316d7f0484b70d3a41b3f691a1b57fd64877ee2199f417a02bce9111f3",
+    "filtered_source_packet_sha256": "4e29ff1d9bc7719964867f1b2d081f766e857dbda8112a7a6d3432784b585da6",
+    "installed_source_receipt_sha256": "6850af731da380f2c1d64e29d457a05ba9bfb013c9b230f7e5f7c7047c3f8743",
+    "after_run_source_and_installed_payload_audit_sha256": "29218dc18800d02ad8d45c857311c646286b04ba59bc8a7eaf6a6436dd654fed",
+    "new_policy_actual_run_reassessment_sha256": "860ebe5f1a1f9a0d9e31cb59dc5177a770a45c69360f423450033e417a91da3d"
+  },
+  "remaining": [
+    "Whole-flow lifecycle zero-fallback audit; recorded rollout/optimizer counters were zero",
+    "Fresh save/resume and independent PyTorch full-model numerical comparison were not performed in this run"
+  ],
+  "review_when": "Any validated runtime file, pinned Jittor/compat, upstream private-source guard, optimizer or launch configuration changes",
+  "new_policy_reassessment": {
+    "passed": true,
+    "valid_global_windows": 3,
+    "positive_global_signal_windows": 2,
+    "new_training_executed": false,
+    "original_outer_exit_preserved": 1
+  },
+  "publication_delta": {
+    "runtime_change": "Pass the supplied public registrar through root registration to TransferQueue schema registration; retain no-argument registration for existing callers. No tensor, optimizer or training math changes.",
+    "files": {
+      "jittor_verl/__init__.py": "8b87ce7dea365e0aea09737b1bf85d98735f3c0cd1ac9e628cf351ac234b69b1",
+      "jittor_verl/transfer_queue_schema.py": "cfe63fbb6a5ea8714966cfa3624c7e2c798e7f2824a85a67b26dcfd2ce162d3f"
+    },
+    "validation": "Host registration regression; real three-step source hashes remain recorded separately."
+  },
+  "publication_checks": {
+    "host_passed": 759,
+    "host_subtests_passed": 421,
+    "host_skipped": 9,
+    "skip_reason": "External independent oracle bootstrap unavailable; original skips retained",
+    "host_log_sha256": "bfd2be1db870de8eed88b8e9220a270ddd1ac11014b88b353841ba768614c318",
+    "wheel_and_sdist_checked": true,
+    "upstream_inventory_checked": true,
+    "support_evidence_checked": true,
+    "host_location": "validation server",
+    "model_training_repeated_for_publication": false
+  }
+}

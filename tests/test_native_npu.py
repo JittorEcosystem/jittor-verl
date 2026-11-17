@@ -14,7 +14,7 @@ from unittest import mock
 from _verl_adapter_support import compat, patcher, transaction
 import jittor_verl as verl
 from jittor_verl import native_npu as adapter
-from jittor_verl import device_probe, optimizer_offload
+from jittor_verl import device_probe, optimizer_offload, transfer_queue_schema
 from jittor_verl._common import UnsupportedAdapterVersion
 
 
@@ -140,6 +140,8 @@ class TestVerlNativeNpuPolicy(unittest.TestCase):
                         # Optimizer reconciliation is registered whenever verl
                         # loads; its bridge remains an explicit runtime check.
                         self.assertEqual(callbacks, [
+                            ("transfer_queue.storage.managers.base",
+                             transfer_queue_schema.patch_storage_manager),
                             ("verl.utils.device", device_probe.patch_deferred_device_probe),
                             ("verl", device_probe.patch_root_device_probe),
                             ("verl.utils.fsdp_utils",

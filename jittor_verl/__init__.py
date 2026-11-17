@@ -197,7 +197,15 @@ def _report_frontend_api_version():
 
 
 def register(register_module_patch):
+    from .ray_cuda_context import register as register_ray_cuda_context
+    from .grpo_fp16_policy import register as register_grpo_fp16_policy
+    from .jagged_loss_mask import register as register_jagged_loss_mask
+    from .grpo_initial_scale import register as register_grpo_initial_scale
     from .amp_checkpoint import register as register_amp_checkpoint
+    from .eager_mask_device import register as register_eager_mask_device
+    from .rope_position_indices import register as register_rope_position_indices
+    from .logprob_row_shapes import register as register_logprob_row_shapes
+    from .jagged_engine_fields import register as register_jagged_engine_fields
     from .vlm_inputs import register as register_vlm_inputs
     from .prefix_grouper_actor import (register as register_prefix_grouper_actor,
                                        enabled as prefix_grouper_enabled)
@@ -212,10 +220,23 @@ def register(register_module_patch):
     from .jagged_positions import register as register_jagged_positions
     from .native_npu import register as register_native_npu
     from .optimizer_offload import register as register_optimizer_offload
+    from .fsdp_global_clip import register as register_fsdp_global_clip
     from .valuehead_attention import register as register_valuehead_attention
     from .worker_npu_context import register as register_worker_npu_context
 
+    from .transfer_queue_schema import register as register_transfer_queue_schema
+    register_transfer_queue_schema(register_module_patch)
+    from .transfer_queue_tensors import register as register_transfer_queue_tensors
+    register_transfer_queue_tensors(register_module_patch)
+    register_ray_cuda_context(register_module_patch)
+    register_grpo_fp16_policy(register_module_patch)
+    register_jagged_loss_mask(register_module_patch)
+    register_grpo_initial_scale(register_module_patch)
     register_amp_checkpoint(register_module_patch)
+    register_eager_mask_device(register_module_patch)
+    register_rope_position_indices(register_module_patch)
+    register_logprob_row_shapes(register_module_patch)
+    register_jagged_engine_fields(register_module_patch)
     register_vlm_inputs(register_module_patch)
     register_device_probe(register_module_patch)
     register_hf_async_rollout(register_module_patch)
@@ -224,6 +245,7 @@ def register(register_module_patch):
     register_fsdp2_resident_reference(register_module_patch)
     register_native_npu(register_module_patch)
     register_optimizer_offload(register_module_patch)
+    register_fsdp_global_clip(register_module_patch)
     register_worker_npu_context(register_module_patch)
     register_module_patch("verl", patch_verl)
     # Run after the existing root callback, when actual verl __version__ exists.

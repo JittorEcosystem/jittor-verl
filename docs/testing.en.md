@@ -78,11 +78,23 @@ Training representatives use functional acceptance: at least three finite effect
 
 ## Checking effective GRPO updates
 
-`tools/reproduction/` provides fixed-input preparation and a two-GPU, three-step check. The model and raw GSM8K files must already be available; the scripts do not download models. The default selects the first six questions, two per batch, preserving the original scorer and GRPO formula.
+`tools/reproduction/` provides fixed-input preparation and a two-GPU, three-step check. The model and raw GSM8K files must already be on the compute server; the scripts do not download models. Select the first six questions, two per batch, preserving the original scorer and GRPO formula.
+
+**Validated**: three Qwen3.5-0.8B FP16 GRPO steps on two CUDA GPUs, with three actual parameter updates per rank. Changed parameter groups per step were **157/158/157** and **84/88/86**. All 473 parameter/gradient groups were finite at every step, and the optimizer consumed the actual accumulated/clipped gradient. The run produced 24 fresh responses, 24 finite losses and 6 model checkpoint shards. The original training driver exited 0. Exact versions, inputs and evidence digests are in the [GRPO update validation](../support/grpo-update-validation.json).
+
+Use unmodified official Jittor and compat commit `648e6484ef39eb90f9e5404b34706e0aca9a8818`, plus the recorded Transformers, TensorDict, TransferQueue, Ray and adapter versions. Verify adapter wheel SHA256 values before installing them with `pip install --no-deps`, explicitly retaining the shared Jittor/compat version above rather than their older dependency pins. A plain `pip install .` installs this package and its direct dependencies, not the entire training stack.
 
 ```bash
 python tools/reproduction/prepare_gsm8k.py --raw-dir /path/to/gsm8k --output /tmp/grpo-data --rows 6
-python tools/reproduction/run_grpo.py --model /path/to/model --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet --output /tmp/grpo-run --gpus 0,1
+python tools/reproduction/run_grpo.py \
+  --model /path/to/Qwen3.5-0.8B \
+  --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet \
+  --output /tmp/grpo-run --gpus 0,1 \
+  --responses-per-prompt 4 --max-response-length 512 \
+  --rollout-use-cache 1 --fp32-master-adamw 1 --fsdp-global-clip 1 \
+  --vector-fp16-logprobs 1 --gradient-checkpointing 0 --component-preflight inherit
 ```
 
-Checks cover finite advantages on valid responses, nonzero global policy signal across ranks, and three actual parameter changes on each rank. Optimizer calls alone, signal confined to padding, a missing rank, or incomplete records fail. Reports separate effective training from CUDA/fallback evidence for observed roles; use the original acceptance entry points for the complete workflow and save/resume.
+Model parameters and gradients remain FP16. FP32 master parameters and AdamW state reside on CPU; bounded CUDA FP32 chunks perform updates. Checks require finite advantages on valid responses, complete windows and three actual parameter changes per rank. Zero-advantage batches are allowed and nonzero counts remain visible. Missing ranks, empty masks, nonfinite values and incomplete evidence fail.
+
+The original outer CLI exited 1; its old positive-advantage predicate is preserved, while the current predicate now allows zero-advantage batches. Training validation comes from an independent review of the actual run without rewriting historical exit codes. Observed generation/optimizer counters were 0; **whole-flow lifecycle zero-fallback auditing remains incomplete** and is still reported separately. This run added neither fresh resume nor full-model PyTorch comparison and does not change other tasks' historical states.

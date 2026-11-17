@@ -55,8 +55,19 @@ def test_three_real_signal_windows_pass(tmp_path, nested):
     assert value['positive_signal_windows_by_rank'] == {0: 3, 1: 3}
 
 
-@pytest.mark.parametrize('kind', ['zero', 'padding_only', 'nonfinite', 'empty_mask', 'mask_shape', 'missing_mask'])
-def test_zero_or_invalid_signal_is_not_accepted(tmp_path, kind):
+@pytest.mark.parametrize('kind', ['zero', 'padding_only'])
+def test_finite_zero_advantage_windows_are_accepted(tmp_path, kind):
+    fixture(tmp_path, kind=kind)
+    value = load().training_policy_signal(tmp_path)
+    assert value['passed']
+    assert value['valid_global_windows'] == 3
+    assert value['zero_advantage_batches_allowed']
+    assert value['positive_global_signal_windows'] == 0
+    assert value['positive_signal_windows_by_rank'] == {0: 0, 1: 0}
+
+
+@pytest.mark.parametrize('kind', ['nonfinite', 'empty_mask', 'mask_shape', 'missing_mask'])
+def test_invalid_signal_is_not_accepted(tmp_path, kind):
     fixture(tmp_path, kind=kind)
     value = load().training_policy_signal(tmp_path)
     assert not value['passed']

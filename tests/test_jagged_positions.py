@@ -89,6 +89,16 @@ class Nested:
         shape = [len(offsets.tolist()) - 1] + list(values.shape)
         shape[jagged_dim] = SymInt("j")
         self.shape = tuple(shape)
+        # Public from_jagged preserves its actual per-sample tensors; unbind
+        # reads those tensors rather than recomputing from mutable metadata.
+        starts = offsets.tolist()
+        self.sample_rows = []
+        for index, (start, stop) in enumerate(zip(starts, starts[1:])):
+            if lengths is not None:
+                stop = start + lengths.tolist()[index]
+            selection = [slice(None)] * values.dim()
+            selection[jagged_dim - 1] = slice(start, stop)
+            self.sample_rows.append(values[tuple(selection)])
 
     def __setattr__(self, name, value):
         if name == "_ragged_idx" and hasattr(self, "_ragged_idx"):
@@ -106,10 +116,6 @@ class Nested:
     def device(self):
         return self.payload.device
 
-    @property
-    def requires_grad(self):
-        return self.payload.requires_grad
-
     def values(self):
         return self.payload
 
@@ -119,12 +125,10 @@ class Nested:
     def lengths(self):
         return self.holes
 
-    def unbind(self):
-        offsets = self.metadata.tolist()
-        axis = self._ragged_idx - 1
-        if offsets[-1] != self.payload.shape[axis]:
-            raise RuntimeError("split sizes do not match the chosen dimension")
-        return tuple(Tensor(row) for row in np.split(self.payload.array, offsets[1:-1], axis=axis))
+    def unbind(self, dim=0):
+        if dim != 0:
+            raise ValueError("HOST nested unbind only supports dim=0")
+        return tuple(self.sample_rows)
 
 
 class Torch:
@@ -153,7 +157,10 @@ class Torch:
         out.array[...] = np.cumsum(tensor.array, axis=dim)
         return out
 
-    def from_jagged(self, values, offsets, jagged_dim=None, lengths=None):
+    def from_jagged(self, values, offsets, jagged_dim=None, lengths=None, ragged_idx=None):
+        if ragged_idx is not None:
+            assert jagged_dim is None or jagged_dim == ragged_idx
+            jagged_dim = ragged_idx
         self.calls.append((values.shape, offsets.tolist(), jagged_dim))
         return Nested(values, offsets, 1 if jagged_dim is None else jagged_dim, lengths)
 
@@ -165,11 +172,32 @@ class Torch:
 @pytest.fixture(autouse=True)
 def no_framework_imports(monkeypatch):
     original = builtins.__import__
+    # Explicit metadata-only modules model the public carrier identities.
+    # They never import a real framework, compile JIT, or provide computation.
+    names = ("jittor", "jittor.compat", "jittor.compat.torch", "jittor.compat.torch.nested")
+    metadata = {name: types.ModuleType(name) for name in names}
+    for module in metadata.values():
+        module.__path__ = []
+    metadata["jittor"].Var = Tensor
+    metadata["jittor"].compat = metadata["jittor.compat"]
+    metadata["jittor.compat"].torch = metadata["jittor.compat.torch"]
+    metadata["jittor.compat.torch"].nested = metadata["jittor.compat.torch.nested"]
+    metadata["jittor.compat.torch.nested"].nested_tensor_type = lambda: Nested
+    metadata["jittor.compat.torch"].nested_tensor_type = metadata[
+        "jittor.compat.torch.nested"].nested_tensor_type
+    exports = {name: dict(vars(module)) for name, module in metadata.items()}
+    for name, module in metadata.items():
+        monkeypatch.setitem(sys.modules, name, module)
 
-    def guarded(name, *args, **kwargs):
+    def guarded(name, globals=None, locals=None, fromlist=(), level=0):
         if name.split(".", 1)[0] in ("jittor", "torch", "torch_npu", "torchvision"):
-            raise ImportError("host policy forbids real framework imports: " + name)
-        return original(name, *args, **kwargs)
+            allowed = metadata.get(name)
+            if (allowed is None or sys.modules.get(name) is not allowed
+                    or any(item == "*" or item not in exports[name]
+                           or vars(allowed).get(item) is not exports[name][item]
+                           for item in (fromlist or ()))):
+                raise ImportError("host policy forbids real framework imports: " + name)
+        return original(name, globals, locals, fromlist, level)
 
     monkeypatch.setattr(builtins, "__import__", guarded)
 
@@ -244,8 +272,12 @@ def test_original_constructor_and_blind_fix_are_negative_controls(setup):
     assert original.shape[1] == "j" and original.private_writes == 1
     bad = torch.nested.as_nested_tensor(rows((3, 3)), layout=torch.jagged)
     tu.maybe_fix_3d_position_ids({"position_ids": bad})
-    with pytest.raises(RuntimeError, match="split sizes"):
-        bad.unbind()
+    # Public unbind retains the actual original rows after a metadata-only
+    # axis mutation. The wrong values/offset geometry still must be rejected.
+    for actual, expected in zip(bad.unbind(), rows((3, 3))):
+        np.testing.assert_array_equal(actual.array, expected.array)
+    with pytest.raises(ValueError, match="jagged|multi-axis"):
+        adapter._validate_positions({"position_ids": bad}, torch)
     assert bad.private_writes == 1
 
 
@@ -597,7 +629,11 @@ def test_candidate_register_invokes_jagged_after_existing_root_callback():
 def stale_batch():
     values = Tensor(np.arange(32, dtype=np.int64).reshape(4, 8))
     offsets = Tensor([0, 3, 8], dtype=np.int64)
-    stale = Nested(values, offsets, jagged_dim=1)
+    stale = Nested(values, offsets, jagged_dim=2)
+    # A transported object retains its actual samples/buffers while losing
+    # only the private axis metadata, as public _NestedTensor does.
+    object.__setattr__(stale, "_ragged_idx", 1)
+    stale.shape = (2, SymInt("j"), 8)
     ids = Nested(Tensor(np.arange(8, dtype=np.int64)), Tensor([0, 3, 8]), jagged_dim=1)
     return {"position_ids": stale, "input_ids": ids}
 
@@ -714,3 +750,34 @@ def test_transport_constructor_failure_does_not_replace_downstream_object(setup,
     with pytest.raises(RuntimeError, match="constructor failed"):
         tu.maybe_fix_3d_position_ids(data)
     assert data["position_ids"] is old and old.private_writes == 0
+
+
+@pytest.mark.parametrize("is_jittor_frontend", (True, False))
+def test_public_frontend_keyword_preserves_ambiguous_four_channel_axis(setup, is_jittor_frontend):
+    adapter, _, tu, _, torch = setup
+    calls = []
+    if is_jittor_frontend:
+        torch.compat_report_torch_api_version = lambda: 'metadata-only capability'
+    def pinned_public_factory(values, offsets, **kwargs):
+        calls.append(dict(kwargs))
+        if not is_jittor_frontend:
+            assert 'ragged_idx' not in kwargs
+            return Nested(values, offsets, kwargs.get('jagged_dim', 1), kwargs.get('lengths'))
+        # Exact official1779 public keyword selection and automatic-axis rule.
+        axis = kwargs.get('ragged_idx')
+        if axis is None:
+            axis = next(i + 1 for i, size in enumerate(values.shape)
+                        if size == offsets.tolist()[-1])
+        return Nested(values, offsets, axis, kwargs.get('lengths'))
+    torch.nested.nested_tensor_from_jagged = pinned_public_factory
+    sample = rows((4,))[0]
+    negative = pinned_public_factory(sample, Tensor([0, 4]), jagged_dim=2)
+    assert negative.shape == ((1, 'j', 4) if is_jittor_frontend else (1, 4, 'j'))
+    apply_prepared(adapter, tu)
+    observed = tu.nested_tensor_from_tensor_list([sample], ragged_idx=2)
+    assert observed.shape == (1, 4, 'j')
+    assert observed.private_writes == 0
+    assert calls[-1] == ({'jagged_dim': 2, 'ragged_idx': 2} if is_jittor_frontend else {'jagged_dim': 2})
+    np.testing.assert_array_equal(observed.values().array, sample.array)
+    np.testing.assert_array_equal(observed.unbind()[0].array, sample.array)
+    tu.maybe_fix_3d_position_ids({'position_ids': observed})

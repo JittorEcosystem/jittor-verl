@@ -94,6 +94,9 @@ def _ray_worker_location(worker):
     import ray
     from verl.utils.device import get_resource_name
 
+    if os.environ.get("JITTOR_VERL_RAY_CUDA_CONTEXT") == "1":
+        from .ray_cuda_context import assigned_visible_selector
+        return ray.get_runtime_context().get_node_id(), assigned_visible_selector(worker)
     return (
         ray.get_runtime_context().get_node_id(),
         ray.get_runtime_context().get_accelerator_ids()[get_resource_name()][0],
@@ -391,7 +394,7 @@ def _ensure_classes() -> None:
                         "buffer_dtypes": dict(Counter(str(value.dtype) for value in self._buffers.values())),
                         "sampling": "CUDA FP32 probabilities/FP64 CDF; one Host uniform control scalar",
                     }
-                return TokenOutput(
+                result = TokenOutput(
                     token_ids=generated,
                     log_probs=log_probs if sampling_params.get("logprobs", False) else None,
                     stop_reason="completed",
@@ -401,6 +404,9 @@ def _ensure_classes() -> None:
                                   "eos_token_ids": sorted(self._eos_ids),
                                   "execution_evidence": execution_evidence},
                 )
+                from .cuda_evidence import record_completed_rollout
+                return record_completed_rollout(result, request_id=request_id,
+                    prompt_tokens=len(prompt_ids), replica_rank=self.replica_rank)
 
         async def begin_weight_update(self):
             self._updated_names.clear()

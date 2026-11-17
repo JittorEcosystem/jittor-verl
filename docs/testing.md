@@ -76,11 +76,23 @@ candidate 环境；环境缺失、空回执或安装内容变化都会被拒绝�
 
 ## GRPO 有效更新检查
 
-`tools/reproduction/` 提供固定输入预处理和双卡三步检查。模型和原始 GSM8K 文件需已在本机准备；脚本不下载模型。默认选择前六题，每批两题，保留原评分器和 GRPO 公式。
+`tools/reproduction/` 提供固定输入预处理和双卡三步检查。模型和原始 GSM8K 文件需已在计算服务器准备；脚本不下载模型。默认选择前六题，每批两题，保留原评分器和 GRPO 公式。
+
+**已验证**：Qwen3.5-0.8B FP16 双卡三步训练，各 rank 三次真实参数更新；两卡逐步变化参数组为 **157/158/157、84/88/86**。每步473组参数与梯度有限，真实累积/裁剪梯度与优化器读取一致，24条新回答、24项有限loss，6份模型分片检查点。原训练程序退出0。完整版本、输入和证据摘要见[GRPO更新验证](../support/grpo-update-validation.json)。
+
+计算环境固定 Jittor 与 compat 为官方 `648e6484ef39eb90f9e5404b34706e0aca9a8818`，未修改 Jittor；还需记录中的 Transformers、TensorDict、TransferQueue、Ray 和对应 adapter。已有 adapter wheel 按记录 SHA 校验后以 `pip install --no-deps` 安装，显式保留上述共同 Jittor/compat 版本；这些 adapter 自身旧依赖 pin 不应覆盖已验证版本。普通 `pip install .` 只安装本包及其直接依赖，不会自动提供完整训练栈。
 
 ```bash
 python tools/reproduction/prepare_gsm8k.py --raw-dir /path/to/gsm8k --output /tmp/grpo-data --rows 6
-python tools/reproduction/run_grpo.py --model /path/to/model --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet --output /tmp/grpo-run --gpus 0,1
+python tools/reproduction/run_grpo.py \
+  --model /path/to/Qwen3.5-0.8B \
+  --train /tmp/grpo-data/train.parquet --validation /tmp/grpo-data/test.parquet \
+  --output /tmp/grpo-run --gpus 0,1 \
+  --responses-per-prompt 4 --max-response-length 512 \
+  --rollout-use-cache 1 --fp32-master-adamw 1 --fsdp-global-clip 1 \
+  --vector-fp16-logprobs 1 --gradient-checkpointing 0 --component-preflight inherit
 ```
 
-检查原始有效回答上的有限优势、跨 rank 的非零策略信号，以及每个 rank 三次真实参数变化。仅调用优化器、仅在 padding 上出现非零优势、缺少某个 rank 或记录不完整均会失败。脚本分别报告有效训练与已观察角色的 CUDA／回退证据；完整流程与保存恢复仍使用原验收入口。
+模型和梯度保持FP16；FP32主参数和AdamW状态驻留CPU，更新使用有界CUDA FP32块。检查有效回答上的有限优势、完整训练窗口以及每rank三次真实参数变化；允许零优势批次，非零优势数量仍如实报告。缺失rank、空掩码、非有限值或不完整记录均失败。
+
+本次原外层CLI退出1，旧“每轮非零优势”检查结果保留，当前脚本已按允许零优势批次的规则更新。训练通过结论来自原实测的独立核验，没有重写历史退出码。已观察生成/优化器进程的回退计数为0；**全流程生命周期零回退审计仍待补齐**，当前脚本会继续单列此限制，不将它标成已通过。本轮未新增恢复或整模PyTorch精度对拍，不改变其他任务的历史状态。

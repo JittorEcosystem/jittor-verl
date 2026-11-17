@@ -62,10 +62,31 @@ def tensor_cuda_evidence(tensor):
     """Query this process's actual allocation, not the CUDA device label alone."""
     import torch
 
-    if tensor.device.type != "cuda":
+    device = tensor.device
+    device_type = getattr(device, "type", None)
+    if device_type is None and isinstance(device, str):
+        device_type = device.split(":", 1)[0]
+    if device_type != "cuda":
         raise RuntimeError("CUDA evidence requires a real CUDA tensor")
+    native = not callable(getattr(tensor, "data_ptr", None))
+    if native:
+        jt = sys.modules.get("jittor")
+        if jt is None or not isinstance(tensor, jt.Var):
+            raise TypeError("CUDA evidence requires a supported tensor storage accessor")
+        # Native Var already has a public device pointer API. Only use it after
+        # materialization proves device residency; never migrate a CPU tensor
+        # merely to obtain evidence or wrap it through a different frontend.
+        tensor.sync()
     torch.cuda.synchronize()
-    pointer = int(tensor.data_ptr())
+    if native:
+        before = (str(tensor.device), tensor.location())
+        if before[0].split(":", 1)[0] != "cuda" or before[1] != "device":
+            raise RuntimeError("CUDA evidence requires existing device storage")
+        pointer = int(tensor.device_raw_ptr)
+        if (str(tensor.device), tensor.location()) != before:
+            raise RuntimeError("Native pointer observation changed tensor residency")
+    else:
+        pointer = int(tensor.data_ptr())
     driver = ctypes.CDLL("libcuda.so.1")
     driver.cuInit.argtypes = [ctypes.c_uint]
     driver.cuInit.restype = ctypes.c_int
@@ -100,3 +121,83 @@ def tensor_cuda_evidence(tensor):
             "tensor_device": str(tensor.device), "tensor_dtype": str(tensor.dtype),
             "torch_file": module_origin("torch"),
             "torch_provenance": module_provenance("torch")}
+
+
+def write_execution_evidence(kind, fields):
+    """Append real caller metadata; never synthesize training success flags."""
+    import json
+    from pathlib import Path
+    import re
+    import time
+
+    if not isinstance(kind, str) or re.fullmatch(r"[a-z][a-z0-9-]{0,63}", kind) is None:
+        raise ValueError("Execution evidence kind must be a plain event name")
+    if not isinstance(fields, dict):
+        raise TypeError("Execution evidence fields must be a dict")
+    directory = os.environ.get("JITTOR_VERL_EXECUTION_EVIDENCE_DIR")
+    if not directory or not Path(directory).is_absolute():
+        raise RuntimeError("An absolute execution evidence directory is required")
+    pid = os.getpid()
+    record = dict(fields, writer_pid=pid, event_kind=kind, writer_time=time.time())
+    line = json.dumps(record, allow_nan=False) + "\n"
+    root = Path(directory)
+    root.mkdir(parents=True, exist_ok=True)
+    destination = root / (kind + "-pid" + str(pid) + ".jsonl")
+    with destination.open("a") as stream:
+        stream.write(line)
+    return str(destination)
+
+
+def record_completed_rollout(output, *, request_id, prompt_tokens, replica_rank):
+    """Record an already constructed real TokenOutput, returning it unchanged.
+
+    This consumes only its existing completed-generation metadata. It performs
+    no tensor read, model call, sampling, gradient or parameter operation.
+    """
+    evidence = output.extra_fields.get("execution_evidence")
+    if evidence is None:
+        return output
+    if not isinstance(evidence, dict):
+        raise TypeError("Completed rollout execution evidence must be a dict")
+    tokens = output.token_ids
+    if not isinstance(tokens, list) or not tokens or any(type(token) is not int for token in tokens):
+        raise ValueError("Completed rollout evidence requires actual nonempty integer token IDs")
+    if type(prompt_tokens) is not int or prompt_tokens < 0:
+        raise ValueError("Completed rollout prompt length must be a nonnegative integer")
+    if type(replica_rank) is not int or replica_rank < 0:
+        raise ValueError("Completed rollout replica rank must be a nonnegative integer")
+    write_execution_evidence("rollout", dict(
+        evidence, request_id=request_id, prompt_tokens=prompt_tokens,
+        response_tokens=len(tokens), token_ids=list(tokens), replica_rank=replica_rank,
+        global_steps=output.extra_fields.get("global_steps"),
+        finish_reason=output.extra_fields.get("finish_reason"),
+        scope="Actual completed HF generation metadata; not whole-flow acceptance"))
+    return output
+
+
+def visible_cuda_devices():
+    """Read this process's actual CUDA ordinal/UUID enumeration without Torch."""
+    driver = ctypes.CDLL("libcuda.so.1")
+    driver.cuInit.argtypes = [ctypes.c_uint]
+    driver.cuInit.restype = ctypes.c_int
+    driver.cuDeviceGetCount.argtypes = [ctypes.POINTER(ctypes.c_int)]
+    driver.cuDeviceGetCount.restype = ctypes.c_int
+    if driver.cuInit(0) != 0:
+        raise RuntimeError("CUDA driver initialization failed for inventory")
+    count = ctypes.c_int(-1)
+    if driver.cuDeviceGetCount(ctypes.byref(count)) != 0 or count.value < 1:
+        raise RuntimeError("CUDA inventory is unavailable")
+    class UUID(ctypes.Structure):
+        _fields_ = [("bytes", ctypes.c_ubyte * 16)]
+    get_uuid = getattr(driver, "cuDeviceGetUuid_v2", None) or driver.cuDeviceGetUuid
+    get_uuid.argtypes = [ctypes.POINTER(UUID), ctypes.c_int]
+    get_uuid.restype = ctypes.c_int
+    result = []
+    for index in range(count.value):
+        value = UUID()
+        if get_uuid(ctypes.byref(value), index) != 0:
+            raise RuntimeError("CUDA UUID inventory query failed")
+        result.append(dict(ordinal=index, GPU_UUID="GPU-" + str(uuid.UUID(bytes=bytes(value.bytes)))))
+    if len({row['GPU_UUID'] for row in result}) != len(result):
+        raise RuntimeError("CUDA inventory contains duplicate UUIDs")
+    return result

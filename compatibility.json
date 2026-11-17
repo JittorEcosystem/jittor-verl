@@ -3,7 +3,7 @@
   "package": "jittor-verl",
   "version": "2.0.0.dev1",
   "entry_point": "jittor_verl",
-  "framework_source_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+  "framework_source_commit": "648e6484ef39eb90f9e5404b34706e0aca9a8818",
   "upstream_versions": [
     "0.9.1"
   ],

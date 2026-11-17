@@ -75,12 +75,12 @@ def emit(stage, record):
 
 def summarize(parameters, names=None):
     import numpy as np
+    from jittor_verl.fp32_master_optimizer import local_gradient
     count, bad, maximum = 0, [], 0.0
     for index, parameter in enumerate(parameters):
         if parameter.grad is None:
             continue
-        value = parameter.grad
-        value = value.to_local() if hasattr(value, 'to_local') else value
+        value = local_gradient(parameter.grad)
         array = value.detach().float().cpu().numpy()
         count += 1
         finite = np.isfinite(array)
@@ -120,7 +120,7 @@ def wrap_step(original):
     @wraps(original)
     def step(self):
         named = list(self.module.named_parameters())
-        emit('before_unscale', summarize([p for _, p in named], [name for name, _ in named]))
+        emit('before_optimizer', dict(summarize([p for _, p in named], [name for name, _ in named]), scaling_policy='UNSCALED_FP16' if getattr(self, 'scaler', None) is None else 'original_scaler'))
         return original(self)
     return step
 
@@ -129,7 +129,7 @@ def wrap_clip(original):
     @wraps(original)
     def clip(parameters, *args, **kwargs):
         parameters = list(parameters)
-        emit('after_unscale_before_clip', summarize(parameters))
+        emit('before_original_clip', summarize(parameters))
         result = original(parameters, *args, **kwargs)
         emit('after_clip', summarize(parameters))
         return result
@@ -166,8 +166,25 @@ def install():
     prepared = []
     for owner, name, wrap, original_module in targets:
         original = getattr(owner, name)
-        if (original.__globals__ is not vars(original_module)
-                or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != FUNCTION_HASHES[name]):
+        pinned = original
+        if name == 'fsdp2_clip_grad_norm_':
+            from jittor_verl import fsdp_global_clip
+        if name == 'fsdp2_clip_grad_norm_' and fsdp_global_clip.enabled():
+            if original is not getattr(clip_module, name):
+                raise RuntimeError('Diagnostic clip alias differs from the canonical consumer')
+            # Revalidate the exact installed owner, closure, defaults, runtime
+            # code and upstream source. Do not observe the old local-only clip.
+            if fsdp_global_clip.patch_module(clip_module) is not False:
+                raise RuntimeError('Diagnostic clip consumer was not already installed')
+            pinned = original.__wrapped__
+            if (pinned.__module__ != CLIP or pinned.__qualname__ != name
+                    or pinned.__closure__ is not None or hasattr(pinned, '__wrapped__')
+                    or not fsdp_global_clip._valid_defaults(pinned)
+                    or fsdp_global_clip._code_contract(pinned.__code__) != fsdp_global_clip._code_contract(
+                        fsdp_global_clip._original_code(Path(clip_module.__file__).read_bytes(), clip_module.__file__))):
+                raise RuntimeError('Diagnostic wrapped original runtime differs: ' + name)
+        if (pinned.__globals__ is not vars(original_module)
+                or hashlib.sha256(inspect.getsource(pinned).encode()).hexdigest() != FUNCTION_HASHES[name]):
             raise RuntimeError('Diagnostic function differs: ' + name)
         prepared.append((owner, name, wrap(original)))
     for owner, name, replacement in prepared:

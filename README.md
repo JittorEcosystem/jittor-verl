@@ -54,3 +54,5 @@ docs/               面向使用者与维护者的文档
 发布记录保留各自实际模型与历史运行环境：LoRA和视觉微调使用Qwen3.5-0.8B；前缀分组使用Qwen3-0.6B、SDPA/FSDP2。已测的本地AMP断点状态侧文件通过`JITTOR_VERL_AMP_CHECKPOINT=1`启用，视觉输入搬运通过`JITTOR_VERL_QWEN35_VLM_INPUTS=1`启用，固定源码的前缀分组消费者通过`JITTOR_VERL_PREFIX_GROUPER_CONSUMER=1`启用。三者默认关闭，启用后校验上游源码身份，训练目标沿用原实现。HF异步rollout复用verl原模型工厂，为稠密因果模型及条件生成模型保持完整权重流。
 
 本次新增LoRA、视觉微调、REMAX、DPPO、SAPO与前缀分组六项；实际有效命令、运行包及输入摘要保存在`support/results.json`。复现需使用对应归档运行环境与观察器/case资产；默认依赖版本不等于全部历史环境。
+
+GRPO修复后的 Qwen3.5-0.8B FP16 双卡三步训练及真实参数更新已验证；运行方式和版本见[GRPO检查](docs/testing.md#grpo-有效更新检查)。

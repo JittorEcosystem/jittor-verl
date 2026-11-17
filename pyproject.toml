@@ -9,7 +9,7 @@ description = "Version-pinned verl integration for Jittor"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.txt"}
-dependencies = ["jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf", "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/0a23c2410cf3571e15200466b4caf4019f90d8cf#subdirectory=compat", "numpy>=1.26,<3"]
+dependencies = ["jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/648e6484ef39eb90f9e5404b34706e0aca9a8818", "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/648e6484ef39eb90f9e5404b34706e0aca9a8818#subdirectory=compat", "numpy>=1.26,<3"]
 
 [project.optional-dependencies]
 test = ["pytest==7.4.4", "build", "wheel"]
