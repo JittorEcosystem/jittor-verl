@@ -201,9 +201,18 @@ Model / input / dtype / tolerance: model=repo: Qwen/Qwen3.5-0.8B; revision: 2fc0
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task10 job173706](#execution-official-example-task10-job173706) | Other configurations and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configuration: Original on-policy distillation entry; Qwen3.5-0.8B FP16 student2CUDA+differentQwen3.5-2B frozen teacher1CUDA; 2prompts x2responses,512tokens,3globalsteps,originalK1/usePG=True/useTaskRewards=False; L4
+
+Candidate command: `DEVICE=gpu VERL_USE_UV=0 INFER_BACKEND=hf_async STUDENT_MODEL='${MODEL}' TEACHER_MODEL='${TEACHER_MODEL}' TRAIN_FILE='${TRAIN_PARQUET}' VAL_FILE='${VALIDATION_PARQUET}' NGPUS_PER_NODE=2 NNODES=1 TEACHER_WORLD_SIZE=1 ROLLOUT_TP=1 TEACHER_TP=1 TEACHER_EP=1 TRAIN_BATCH_SIZE=2 PPO_MINI_BATCH_SIZE=2 MAX_PROMPT_LENGTH=512 MAX_RESPONSE_LENGTH=512 PPO_MAX_TOKEN_LEN_PER_GPU=1024 TOTAL_EPOCHS=3 SAVE_FREQ=-1 TEST_FREQ=-1 bash "${VERL_SOURCE}/examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh" trainer.use_v1=true trainer.v1.trainer_mode=sync algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false 'data.train_files=['"'"'${TRAIN_PARQUET}'"'"']' 'data.val_files=['"'"'${VALIDATION_PARQUET}'"'"']' data.train_batch_size=2 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=true data.truncation=error 'actor_rollout_ref.model.path=${MODEL}' actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.actor.fsdp_config.dtype=float16 actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.use_torch_compile=false actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_max_token_len_per_gpu=1024 actor_rollout_ref.actor.optim.lr=1e-6 ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.top_k=0 actor_rollout_ref.rollout.top_p=1.0 actor_rollout_ref.rollout.max_model_len=1025 actor_rollout_ref.rollout.enforce_eager=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false reward.reward_model.rollout.name=hf distillation.enabled=true distillation.nnodes=1 distillation.n_gpus_per_node=1 'distillation.teacher_models.teacher_model.model_path=${TEACHER_MODEL}' distillation.teacher_models.teacher_model.num_replicas=1 distillation.teacher_models.teacher_model.inference.name=hf_async distillation.teacher_models.teacher_model.inference.dtype=float16 +distillation.teacher_models.teacher_model.inference.mode=async distillation.teacher_models.teacher_model.inference.tensor_model_parallel_size=1 distillation.teacher_models.teacher_model.inference.data_parallel_size=1 distillation.teacher_models.teacher_model.inference.expert_parallel_size=1 +distillation.teacher_models.teacher_model.inference.pipeline_model_parallel_size=1 distillation.teacher_models.teacher_model.inference.temperature=1.0 distillation.teacher_models.teacher_model.inference.max_model_len=1025 distillation.teacher_models.teacher_model.inference.max_num_batched_tokens=1025 distillation.teacher_models.teacher_model.inference.max_num_seqs=4 distillation.teacher_models.teacher_model.inference.enforce_eager=true distillation.distillation_loss.loss_mode=k1 distillation.distillation_loss.topk=64 distillation.distillation_loss.use_task_rewards=false distillation.distillation_loss.use_policy_gradient=true distillation.distillation_loss.policy_loss_mode=vanilla distillation.distillation_loss.loss_max_clamp=10.0 distillation.distillation_loss.log_prob_min_clamp=-10.0 trainer.nnodes=1 trainer.n_gpus_per_node=2 trainer.total_epochs=3 trainer.total_training_steps=3 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=-1 transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 trainer.resume_mode=disable 'trainer.logger=['"'"'console'"'"']' trainer.project_name=jittor_verl_opd trainer.experiment_name=qwen35_08b_teacher2b_fp16_3steps 'trainer.default_local_dir=${ALLOCATION_ROOT}/checkpoints' trainer.default_hdfs_dir=null 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}/worker-python' actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW data.shuffle=false data.seed=42 data.dataloader_num_workers=0 +data.apply_chat_template_kwargs.enable_thinking=false trainer.device=cuda critic.enable=false reward.num_workers=1 reward.reward_model.enable=false actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.checkpoint_engine.backend=naive actor_rollout_ref.rollout.seed=42 '+ray_kwargs.ray_init.address=${RAY_ADDRESS}' 'trainer.rollout_data_dir=${CASE_ASSET}/runs/original-rollouts'`
+
+Reference command: `Not selected: functional training acceptance`
+
+Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=Not recorded; dtype=float16; atol=Not recorded; rtol=Not recorded
+
 
 <a id="examples-reinforce-plus-plus-trainer"></a>
 
@@ -496,9 +505,18 @@ Model / input / dtype / tolerance: model=repo: Qwen/Qwen3-0.6B; revision: c1899d
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | examples/otb_trainer/run_qwen3_8b_fsdp.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task26 job173434](#execution-official-example-task26-job173434) | Other configurations and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configuration: Original optimal_token_baseline / V0 sum_pi_squared, Qwen3.5-0.8B FP16 FSDP2 two realCUDA ranks, two original prompts x four responses,512 tokens, original five-step entry; L4
+
+Candidate command: `python -m verl.trainer.main_ppo algorithm.adv_estimator=optimal_token_baseline algorithm.use_kl_in_reward=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error 'actor_rollout_ref.model.path=${MODEL}' actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_max_token_len_per_gpu=24576 actor_rollout_ref.actor.use_kl_loss=false actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.calculate_sum_pi_squared=true actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.gpu_memory_utilization=0.75 actor_rollout_ref.rollout.n=4 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=24576 actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=24576 actor_rollout_ref.ref.fsdp_config.param_offload=false trainer.balance_batch=True trainer.critic_warmup=0 'trainer.logger=[console]' trainer.project_name=official_otb_cuda_entry trainer.experiment_name=qwen35-08b-otb-173434 trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.save_freq=1 trainer.test_freq=-1 trainer.total_epochs=5 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' model_engine=dp actor_rollout_ref.actor.loss_agg_mode=token-mean actor_rollout_ref.actor.clip_ratio_c=3.0 reward.reward_manager.name=naive reward.reward_model.rollout.name=hf_async actor_rollout_ref.actor.policy_loss.loss_mode=vanilla actor_rollout_ref.actor.clip_ratio_low=0.2 actor_rollout_ref.actor.clip_ratio_high=0.2 critic.enable=false data.shuffle=false data.seed=42 data.dataloader_num_workers=0 +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=false trainer.total_training_steps=5 trainer.val_before_train=false 'trainer.default_local_dir=${CASE_ASSET}' trainer.resume_mode=disable transfer_queue.enable=false transfer_queue.backend.SimpleStorage.num_data_storage_units=1 '+ray_kwargs.ray_init.address=${RAY_ADDRESS}' 'trainer.rollout_data_dir=${CASE_ASSET}'`
+
+Reference command: `Not selected: functional training acceptance`
+
+Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=Not recorded; dtype=float16; atol=Not recorded; rtol=Not recorded
+
 
 <a id="examples-profile"></a>
 
@@ -508,9 +526,18 @@ Model / input / dtype / tolerance: model=repo: Qwen/Qwen3-0.6B; revision: c1899d
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | examples/profile/run_qwen2_5_7b_torch_profile.sh; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld) | Verified | [Jittor — official example task27 job168670](#execution-official-example-task27-job168670) | Other configurations and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configuration: Formal original dual-GPU512-token three-step workflow and its prior accepted A/B/E/G are retained; full Qwen3.5-0.8B FP16 floating1x8x1024 profiler-on/off five-phase case supplies C/D only, not PyTorch precision or a rerun of the formal training. No untested model/device scopes added.; L4
+
+Candidate command: `python -m verl.trainer.main_ppo algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=false 'data.train_files=${TRAIN_PARQUET}' 'data.val_files=${VALIDATION_PARQUET}' data.train_batch_size=2 data.max_prompt_length=512 data.max_response_length=512 data.filter_overlong_prompts=false data.truncation=error 'actor_rollout_ref.model.path=${MODEL}' actor_rollout_ref.model.use_remove_padding=false actor_rollout_ref.model.enable_gradient_checkpointing=false actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.ppo_mini_batch_size=2 actor_rollout_ref.actor.use_dynamic_bsz=false actor_rollout_ref.actor.ppo_max_token_len_per_gpu=8192 actor_rollout_ref.actor.use_kl_loss=true actor_rollout_ref.actor.kl_loss_coef=0.001 actor_rollout_ref.actor.kl_loss_type=low_var_kl actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.fsdp_config.param_offload=false actor_rollout_ref.actor.fsdp_config.optimizer_offload=false actor_rollout_ref.actor.profiler.enable=true 'actor_rollout_ref.actor.profiler.ranks=[0]' actor_rollout_ref.actor.profiler.all_ranks=false actor_rollout_ref.actor.profiler.tool_config.torch.discrete=false 'actor_rollout_ref.actor.profiler.tool_config.torch.contents=[cpu,cuda,memory]' actor_rollout_ref.actor.profiler.tool_config.torch.schedule.active=0 actor_rollout_ref.actor.profiler.tool_config.torch.schedule.skip_first=0 actor_rollout_ref.actor.profiler.tool_config.torch.schedule.wait=0 actor_rollout_ref.actor.profiler.tool_config.torch.schedule.warmup=0 actor_rollout_ref.actor.profiler.tool_config.torch.schedule.repeat=0 actor_rollout_ref.rollout.name=hf_async actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.gpu_memory_utilization=0.6 actor_rollout_ref.rollout.n=2 actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=false actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=8192 actor_rollout_ref.rollout.max_model_len=2048 actor_rollout_ref.rollout.profiler.enable=true 'actor_rollout_ref.rollout.profiler.ranks=[0]' actor_rollout_ref.rollout.profiler.all_ranks=false actor_rollout_ref.rollout.profiler.tool_config.torch.discrete=true 'actor_rollout_ref.rollout.profiler.tool_config.torch.contents=[cpu,cuda,memory]' actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_start=null actor_rollout_ref.rollout.profiler.tool_config.torch.profile_token_end=null actor_rollout_ref.ref.log_prob_use_dynamic_bsz=false actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=8192 actor_rollout_ref.ref.fsdp_config.param_offload=false trainer.balance_batch=True 'trainer.logger=[console]' trainer.project_name=official_profile_cuda_entry trainer.experiment_name=profile-168670 trainer.n_gpus_per_node=2 trainer.nnodes=1 trainer.save_freq=-1 trainer.test_freq=-1 trainer.total_epochs=3 global_profiler.tool=torch 'global_profiler.steps=[1,2,3]' 'global_profiler.save_path=${CASE_ASSET}' global_profiler.relocate_results=true global_profiler.finish_hook_cmd=null actor_rollout_ref.actor.policy_loss.loss_mode=vanilla critic.enable=false data.shuffle=false data.seed=42 data.dataloader_num_workers=0 +data.apply_chat_template_kwargs.enable_thinking=false actor_rollout_ref.model.use_fused_kernels=false +actor_rollout_ref.model.override_config.attn_implementation=eager actor_rollout_ref.actor.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.strategy=fsdp2 actor_rollout_ref.actor.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.actor.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.actor.fsdp_config.use_torch_compile=false actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=1 actor_rollout_ref.actor.optim.optimizer_impl=grpo_optimizer_observer actor_rollout_ref.actor.optim.optimizer=ActorObservedAdamW ++actor_rollout_ref.actor.optim.override_optimizer_config.eps=0.0001 actor_rollout_ref.actor.fsdp_config.offload_policy=false actor_rollout_ref.actor.fsdp_config.entropy_checkpointing=false actor_rollout_ref.ref.fsdp_config.optimizer_offload=false actor_rollout_ref.ref.fsdp_config.offload_policy=false actor_rollout_ref.ref.fsdp_config.strategy=fsdp2 actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 '+actor_rollout_ref.ref.fsdp_config.mixed_precision={param_dtype:fp16,reduce_dtype:fp16,buffer_dtype:fp16}' actor_rollout_ref.ref.fsdp_config.use_torch_compile=false actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.mode=async actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.seed=42 actor_rollout_ref.rollout.data_parallel_size=1 actor_rollout_ref.rollout.pipeline_model_parallel_size=1 actor_rollout_ref.rollout.free_cache_engine=true actor_rollout_ref.rollout.calculate_log_probs=true actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=1 actor_rollout_ref.rollout.do_sample=true actor_rollout_ref.rollout.temperature=1 actor_rollout_ref.rollout.top_p=1 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.max_num_seqs=2 actor_rollout_ref.rollout.agent.num_workers=1 actor_rollout_ref.rollout.checkpoint_engine.backend=naive reward.num_workers=1 reward.reward_model.enable=false trainer.device=cuda trainer.use_v1=true trainer.v1.trainer_mode=sync trainer.total_training_steps=3 trainer.val_before_train=false 'trainer.default_local_dir=${CASE_ASSET}' trainer.resume_mode=disable transfer_queue.enable=true transfer_queue.backend.SimpleStorage.num_data_storage_units=1 '+ray_kwargs.ray_init.address=${RAY_ADDRESS}' 'ray_kwargs.ray_init.runtime_env.py_executable=${CASE_ASSET}' 'trainer.rollout_data_dir=${CASE_ASSET}'`
+
+Reference command: `Archived same-Jittor profiler-off/on full-model noninterference case`
+
+Model / input / dtype / tolerance: model=Qwen/Qwen3.5-0.8B; input=Not recorded; dtype=float16; atol=Not recorded; rtol=Not recorded
+
 
 <a id="execution-results"></a>
 
@@ -520,7 +547,7 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 759 passed, 9 skipped.
+Local host contracts: 807 passed, 9 skipped.
 
 <a id="execution-official-example-task02-job159415"></a>
 
@@ -911,3 +938,73 @@ Selected model: repo: Qwen/Qwen3-0.6B; revision: c1899de289a04d12100db370d81485c
 Effective updates by rank: 0: 3; finite gradients/parameters; Qwen3-0.6B FP16 SDPA/FSDP2 original PrefixGrouper, one CUDA rank; three effective updates and all310 parameters/gradients finite. Complete UID groups and original output order preserved.
 
 Immutable external proofs: `prefix-grouper-20261108/job168463-formal-three-effective-updates-complete-v1/root-admitted.json` SHA256 `6138a1168f73f81c48b3c6b02dd3788369ecf5fb51c5b4c0e5a8a012f93edd05`; `prefix-grouper-20261108/job168463-formal-three-effective-updates-complete-v1/source/source-template.json` SHA256 `4b7f1270220051d813feedc4b6e0c3a3c3e5da91e81f2738add0eb8f29df26ab`; `external-runtime/prefix/receipt.json` SHA256 `c7735e63d75270f40536288b91894072d0559fa30de75f0d1bcff5bd034f124f`
+
+<a id="execution-official-example-task10-job173706"></a>
+
+### Jittor — official example task10 job173706
+
+Original CLI/example; no pytest lifecycle claim.
+
+Source: `examples/on_policy_distillation_trainer/run_qwen3_5_2b_fsdp.sh`; SHA256 `3d08ecf130f5bcc55f5beb37ac8cbc3fcfc0f181fafaf08a4c8e8626282b1c72`
+
+Entry / return: `verl.trainer.main_ppo`; 0
+
+Device: cuda; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld)
+
+Historical runtime receipt: `f279b8254c00343b6f20805c72baf7d918bcd89dfddb570e59e225c71df8e8e0`
+
+Selected model: repo: Qwen/Qwen3.5-0.8B; revision: 2fc06364715b967f1860aea9cf38778875588b17; dtype: float16; manifest_sha256: 6a0555157f3baa6cc7f28ac967e21d05072c7c1845a076dd3d797ce1d327a701
+
+Effective updates by rank: 0: 3; 1: 3; finite gradients/parameters; Original on-policy distillation entry; Qwen3.5-0.8B FP16 student2CUDA+differentQwen3.5-2B frozen teacher1CUDA; 2prompts x2responses,512tokens,3globalsteps,originalK1/usePG=True/useTaskRewards=False
+
+Frozen teacher: repo: Qwen/Qwen3.5-2B; revision: 15852e8c16360a2fea060d615a32b45270f8a8fc; GPU_count: 1; parameter_slots: 617; score_executions: 12; real CUDA scoring; no actor weight updates.
+
+Immutable external proofs: `rl-completion/job173706-OPD-complete/root-admitted.json` SHA256 `9e1ac32657f68fa5c172628ee3515abe071a53be1de05568041bb7095bf57f47`; `rl-completion/job173706-OPD-complete/case/source-template.json` SHA256 `fad6c7f5a64ed53320d935408cff1d624a41be914564869e7095afe9e2259ddb`; `rl-completion/job173706-OPD-complete/runtime/payload-proof.json` SHA256 `e00b6430bad4595d67ad25770edb58b9c0b47a3c822add8535e2d88801710d57`; `external-case/OPD/train_driver.py` SHA256 `1ad0b7da9099c8bbc0142845bb7df7c5b0487f00f2c2744e764164432d203b92`; `external-case/OPD/opd-overrides.json` SHA256 `7a0351edfb7f2d3e5fe31f19f0ed8306c4ac7a8ac0e190d47829e7766af38ba0`
+
+<a id="execution-official-example-task26-job173434"></a>
+
+### Jittor — official example task26 job173434
+
+Original CLI/example; no pytest lifecycle claim.
+
+Source: `examples/otb_trainer/run_qwen3_8b_fsdp.sh`; SHA256 `034b8421179d80c11cd1470360d206095149d4c3381abd944d5ebd7884aea90a`
+
+Entry / return: `verl.trainer.main_ppo`; 0
+
+Device: cuda; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld)
+
+Historical runtime receipt: `ef83bff60f362112f3152a918d2a17ff4bcc0bc32b2765da2e5bfb779fb82d9a`
+
+Selected model: repo: Qwen/Qwen3.5-0.8B; revision: 2fc06364715b967f1860aea9cf38778875588b17; dtype: float16; manifest_sha256: 6a0555157f3baa6cc7f28ac967e21d05072c7c1845a076dd3d797ce1d327a701
+
+Effective updates by rank: 0: 5; 1: 5; finite gradients/parameters; Original optimal_token_baseline / V0 sum_pi_squared, Qwen3.5-0.8B FP16 FSDP2 two realCUDA ranks, two original prompts x four responses,512 tokens, original five-step entry
+
+Immutable external proofs: `rl-completion/job173434-OTB-complete/root-admitted.json` SHA256 `e3477a21bdccc9a39d3166b73fdbda8f0343e79f3e3f35fd0e6103f13027d7f0`; `rl-completion/job173434-OTB-complete/case/source-template.json` SHA256 `932d2a7673473705421a6a53f29ea413bd7a11bf267c1815402954d14e77c822`; `rl-completion/job173434-OTB-complete/runtime/payload-proof.json` SHA256 `bab34f85d07ed46cb00b234b9e8901e6fa6287fb8b0f5b4010970272fabe399c`
+
+<a id="execution-official-example-task27-job168670"></a>
+
+### Jittor — official example task27 job168670
+
+Original CLI/example; no pytest lifecycle claim.
+
+Source: `examples/profile/run_qwen2_5_7b_torch_profile.sh`; SHA256 `e555b361f8816e14cf0055e9fb08f76d3c7a2e9494b7518e249d5c34081e7724`
+
+Entry / return: `verl.trainer.main_ppo`; 0
+
+Device: cuda; NVIDIA CUDA; physical pointer, ordinal, memory type2 and UUID checked (identifiers withheld)
+
+Historical runtime receipt: `518192b4c8b3e77d8b8f0422e0ff8312220143ea31fe0195eac0941aba7f5e22`
+
+Selected model: repo: Qwen/Qwen3.5-0.8B; revision: 2fc06364715b967f1860aea9cf38778875588b17; dtype: float16; manifest_sha256: 6a0555157f3baa6cc7f28ac967e21d05072c7c1845a076dd3d797ce1d327a701
+
+Profiling steps by rank: 0: [1, 2, 3]; 1: [1, 2, 3]; changed parameter groups: 0: [0, 212, 212]; 1: [0, 206, 205]
+
+The first step changed zero groups; this is not three effective training updates.
+
+Profiler-off/on comparison: 12/12 output checks, 1284/1284 gradient checks; input gradients and all 473 parameter slots checked, including 153 unused None slots; same Jittor, not PyTorch precision comparison.
+
+Recorded tolerances: atol: 0.0001; rtol_float16: 0.001; rtol_float32: 1.3e-06; maximum absolute difference: 0.0001220703125
+
+Actor/rollout traces: 3/6; complete gzip streams, positive-duration GPU kernels and memory events; zero fallback.
+
+Immutable external proofs: `task27-formal168670-20261109-v1/root-admitted.json` SHA256 `a5a491f9bf7dc2deb2ef6aa41a6d39ceaa8079ce85b9fb8e997f13585db4ec28`; `task27-formal168670-20261109-v1/case/source-template.json` SHA256 `83ed9ea47446aaf5f400d715dabe9db0e80d6012ed0d9cbecd7f259713a4a3d5`; `task27-complete-job174934-20261111-v1/root-admitted-complete.json` SHA256 `390549e5aa4fe6bfe513854099cd504c7d74dc1eead4b6009ba22e087900914f`; `task27-complete-job174934-20261111-v1/retained-formal-B-E-G.json` SHA256 `a5a491f9bf7dc2deb2ef6aa41a6d39ceaa8079ce85b9fb8e997f13585db4ec28`

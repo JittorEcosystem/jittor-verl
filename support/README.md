@@ -44,3 +44,5 @@ supported/partial 需通过 `tools/check_support.py`：记录实际 Jittor 运�
 训练代表配置采用功能验收：每 rank 至少三次真实有效参数更新、梯度与参数有限、完整原流程、真实 CUDA 与零回退；声明恢复时链接该历史运行自身的证明。历史三步和 SFT 补充验证/保存尾部是分开的执行。生成保留独立原生 PyTorch CUDA 全部选定输出对照；纯数据预处理保留行/字段/schema/Parquet 对照，不声明 CUDA 数值能力。历史环境不写成最新 checkout 的统一复验，其他模型、设备及脚本变体仍未验证。
 
 示例命令保留实测公开选项，路径和 Ray 地址参数化。复现时提供对应冻结环境、本地模型/数据与归档观察器/case 资产；运行包回执包含已测 Jittor/compat 修复集合。发布检查不重复执行模型训练。
+
+性能分析使用独立的 `category=profiling` 合同：三次原流程训练步、真实actor/rollout GPU与内存trace、完整模型profiler关闭/开启输出及梯度无干扰验证。实际首步零更新如实保留，不套用训练算法三次有效更新门槛；C/D的独立输入、运行回执和容差单列，不能冒称PyTorch对拍。OPD的学生与冻结教师设备计数分别记录，教师不得计入Actor更新rank。

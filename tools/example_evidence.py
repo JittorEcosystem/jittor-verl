@@ -14,7 +14,8 @@ SHA256 = re.compile(r'^[0-9a-f]{64}$')
 COMMIT = re.compile(r'^[0-9a-f]{40}$')
 ENTRIES = {'training': 'verl.trainer.main_ppo', 'sft': 'verl.trainer.sft_trainer',
            'generation': 'verl.trainer.main_generation_server',
-           'data': 'examples/data_preprocess/gsm8k.py'}
+           'data': 'examples/data_preprocess/gsm8k.py',
+           'profiling': 'verl.trainer.main_ppo'}
 
 
 def digest(value, label):
@@ -71,7 +72,8 @@ def validate_example(case, device, results, compatibility=None):
         raise ValueError('Original public entry source SHA differs')
     if type(run.get('exit_code')) is not int or run.get('exit_code') != 0 or run.get('original_flow_returned') is not True:
         raise ValueError('Original CLI flow did not return successfully')
-    if not run.get('command') or not isinstance(run['command'], str):
+    if (not run.get('command') or not isinstance(run['command'], str)
+            or run['command'].startswith('PENDING_')):
         raise ValueError('Original CLI reproduction command missing')
     identity = run.get('historical_runtime', {})
     if category != 'data':
@@ -113,10 +115,22 @@ def validate_example(case, device, results, compatibility=None):
     if category in ('training', 'sft'):
         training = run.get('training', {})
         updates = training.get('effective_updates_by_rank', {})
-        if (not isinstance(updates, dict) or len(updates) != run['GPU_count']
+        actor_count = training.get('actor_GPU_count', run['GPU_count'])
+        if (type(actor_count) is not int or not 1 <= actor_count <= run['GPU_count']
+                or not isinstance(updates, dict) or len(updates) != actor_count
                 or any(type(n) is not int or n < 3 for n in updates.values())
                 or training.get('all_gradients_parameters_finite') is not True):
             raise ValueError('At least three real finite effective updates per rank required')
+        if actor_count != run['GPU_count']:
+            teacher = run.get('teacher', {})
+            if (run.get('task_id') != 10 or teacher.get('GPU_count') != run['GPU_count'] - actor_count
+                    or teacher.get('all_parameters_frozen') is not True
+                    or teacher.get('actual_CUDA_scoring_reviewed') is not True
+                    or type(teacher.get('score_executions')) is not int
+                    or teacher['score_executions'] < 1):
+                raise ValueError('Dedicated frozen teacher CUDA role evidence required')
+            digest(teacher.get('manifest_sha256'), 'teacher model manifest')
+            commit(teacher.get('revision'), 'teacher model revision')
         if training.get('acceptance') != 'functional-training':
             raise ValueError('Explicit functional-training scope required')
         if training.get('historical_segments'):
@@ -130,6 +144,47 @@ def validate_example(case, device, results, compatibility=None):
             digest(restore.get('proof_sha256'), 'restore proof')
             if not restore.get('scope'):
                 raise ValueError('Restore scope must retain its own historical source')
+    elif category == 'profiling':
+        profile = run.get('profiling', {})
+        steps = profile.get('steps_by_rank', {})
+        changed = profile.get('changed_parameter_groups_by_rank', {})
+        if (run.get('task_id') != 27 or not source.startswith('examples/profile/')
+                or profile.get('acceptance') != 'profiler-noninterference'
+                or profile.get('three_effective_updates_claimed') is not False
+                or not isinstance(steps, dict) or not isinstance(changed, dict)
+                or len(steps) != run['GPU_count']
+                or set(steps) != set(changed)
+                or any(value != [1, 2, 3] for value in steps.values())
+                or any(len(value) != 3 or any(type(n) is not int or n < 0 for n in value)
+                       for value in changed.values())
+                or profile.get('all_gradients_parameters_finite') is not True):
+            raise ValueError('Three finite profiling steps with actual update counts required')
+        traces = profile.get('traces', {})
+        if (type(traces.get('actor')) is not int or traces['actor'] < 1
+                or type(traces.get('rollout')) is not int or traces['rollout'] < 1
+                or traces.get('complete_stream_and_gzip_CRC') is not True
+                or type(traces.get('positive_duration_GPU_kernel_events')) is not int
+                or traces['positive_duration_GPU_kernel_events'] < 1
+                or type(traces.get('memory_events')) is not int or traces['memory_events'] < 1):
+            raise ValueError('Real complete actor/rollout GPU and memory traces required')
+        comparison = profile.get('comparison', {})
+        if (comparison.get('kind') != 'same-jittor-profiler-off-on'
+                or comparison.get('full_model') is not True
+                or comparison.get('input_gradients_checked') is not True
+                or comparison.get('parameters_buffers_unchanged') is not True
+                or comparison.get('all_passed') is not True
+                or comparison.get('output_comparisons') != 12
+                or comparison.get('gradient_comparisons') != 1284
+                or comparison.get('parameter_slots_checked') != 473
+                or comparison.get('unused_parameter_None_gradients') != 153
+                or comparison.get('fallback_count') != 0
+                or type(comparison.get('fallback_count')) is not int):
+            raise ValueError('Separate full-model profiler noninterference evidence required')
+        for key in ('proof_sha256', 'runtime_receipt_sha256', 'input_manifest_sha256'):
+            digest(comparison.get(key), 'profiler ' + key)
+        if comparison.get('tolerance') != {'atol': 1e-4, 'rtol_float16': 1e-3,
+                                          'rtol_float32': 1.3e-6}:
+            raise ValueError('Reviewed profiling tolerances must be retained')
     elif category == 'generation':
         comparison = run.get('comparison', {})
         if (comparison.get('kind') != 'independent-native-pytorch-cuda'

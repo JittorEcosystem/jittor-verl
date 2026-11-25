@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+from collections.abc import Sequence
 import os
 from pathlib import Path
 from typing import Any
@@ -127,7 +128,123 @@ def _rollout_actor_runtime_env(visible_device, backend="npu"):
     return {"env_vars": env_vars}
 
 
-def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, visible_device: str, backend="npu"):
+def _teacher_prompt_scores(torch_api, logits, input_ids, num_logprobs):
+    """Score actual prompt tokens on-device, using verl's shifted S-by-K wire format.
+
+    verl's extract_prompt_logprobs drops the unscored first token and appends
+    one zero dummy row at the END. The dummy is protocol padding, not a model
+    prediction. All non-padding values come from the real prefill logits.
+    """
+    import operator
+
+    if isinstance(num_logprobs, bool):
+        raise TypeError("prompt_logprobs must be an integer, not bool")
+    width = operator.index(num_logprobs)
+    if width < 0:
+        raise NotImplementedError("hf_async prompt_logprobs requires 0 or a positive top-k")
+    if logits.ndim != 3 or logits.shape[0] != 1 or input_ids.ndim != 2 or input_ids.shape[0] != 1:
+        raise ValueError("hf_async prompt scoring requires one [1, sequence] request")
+    sequence = int(input_ids.shape[1])
+    if sequence < 1 or int(logits.shape[1]) != sequence:
+        raise ValueError("prefill logits must cover the entire nonempty prompt")
+    if logits.device != input_ids.device:
+        raise ValueError("prompt scoring logits and token IDs must be on the same device")
+    columns = max(width, 1)
+    if columns > int(logits.shape[2]):
+        raise ValueError("prompt_logprobs top-k exceeds the model vocabulary")
+    ids_pad = torch_api.zeros((1, columns), device=input_ids.device, dtype=torch_api.long)
+    scores_pad = torch_api.zeros((1, columns), device=logits.device, dtype=torch_api.float32)
+    if sequence == 1:
+        return ids_pad, scores_pad
+    # Teacher probabilities are untempered, as in the upstream teacher manager.
+    values = torch_api.nn.functional.log_softmax(logits[0, :-1].detach().float(), dim=-1)
+    if width == 0:
+        token_ids = input_ids[0, 1:].to(dtype=torch_api.long).unsqueeze(-1)
+        scores = values.gather(-1, token_ids)
+    else:
+        scores, token_ids = torch_api.topk(values, k=width, dim=-1, largest=True, sorted=True)
+    return torch_api.cat((token_ids, ids_pad), dim=0), torch_api.cat((scores, scores_pad), dim=0)
+
+
+def _server_actor_name(replica_rank, is_teacher_model=False, name_suffix=""):
+    """Keep existing actor names stable and separate immutable teacher replicas."""
+    if not is_teacher_model:
+        return f"hf_async_server_{replica_rank}_0"
+    if not isinstance(name_suffix, str) or not name_suffix:
+        raise ValueError("teacher replicas require their upstream model key suffix")
+    key = hashlib.sha256(name_suffix.encode("utf-8")).hexdigest()
+    return f"hf_async_teacher_{key}_{replica_rank}_0"
+
+
+def _profile_option(config, name, default=None):
+    """Read a public dataclass/DictConfig field without serializing its type."""
+    if isinstance(config, dict):
+        return config.get(name, default)
+    getter = getattr(config, "get", None)
+    return getter(name, default) if callable(getter) else getattr(config, name, default)
+
+
+def _profile_primitive(value):
+    """Keep the independent actor's unpickle boundary strictly JSON-only."""
+    if value is None or type(value) in (bool, int, str):
+        return value
+    if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
+        return [_profile_primitive(item) for item in value]
+    raise TypeError("hf_async profiler configuration requires JSON primitive fields")
+
+
+def _rollout_profiler_payload(config, backend):
+    profiler = _profile_option(config, "profiler")
+    if profiler is None or _profile_option(profiler, "enable", False) is not True:
+        return None
+    if backend != "cuda" or _profile_option(profiler, "tool") != "torch":
+        raise NotImplementedError("hf_async profiling currently requires the torch tool on CUDA")
+    tools = _profile_option(profiler, "tool_config")
+    selected = _profile_option(tools, "torch")
+    if selected is None:
+        raise ValueError("hf_async profiling requires the selected torch tool_config")
+    tool = {name: _profile_primitive(_profile_option(selected, name, default)) for name, default in (
+        ("contents", []), ("discrete", False), ("profile_token_start", None), ("profile_token_end", None))}
+    if tool["profile_token_start"] is not None or tool["profile_token_end"] is not None:
+        raise NotImplementedError("hf_async profiling currently supports only the complete response-token window")
+    schedule = _profile_option(selected, "schedule")
+    if schedule is not None:
+        tool["schedule"] = {name: _profile_primitive(_profile_option(schedule, name, default))
+                            for name, default in (("skip_first", 0), ("wait", 0), ("warmup", 0),
+                                                  ("active", 0), ("repeat", 0))}
+    result = {name: _profile_primitive(_profile_option(profiler, name, default)) for name, default in (
+        ("tool", "torch"), ("enable", False), ("all_ranks", False), ("ranks", []),
+        ("save_path", None), ("relocate_results", False), ("finish_hook_cmd", None),
+        ("finish_hook_all_ranks", False), ("finish_hook_ranks", []))}
+    if type(result["save_path"]) is not str or not result["save_path"].strip():
+        raise ValueError("hf_async profiling requires a nonempty save_path")
+    result["tool_config"] = tool
+    return result
+
+
+def _build_rollout_profiler(config, replica_rank, backend):
+    if config is None:
+        return None
+    if backend != "cuda" or config.get("tool") != "torch" or config.get("enable") is not True:
+        raise ValueError("hf_async actor received an unsupported profiler payload")
+    from verl.utils.profiler import DistProfiler, ProfilerConfig
+    from verl.utils.profiler.config import TorchProfilerScheduleConfig, TorchProfilerToolConfig
+
+    values = dict(config)
+    tool_values = dict(values.pop("tool_config"))
+    schedule = tool_values.get("schedule")
+    if schedule is not None:
+        tool_values["schedule"] = TorchProfilerScheduleConfig(**schedule)
+    tool = TorchProfilerToolConfig(**tool_values)
+    if tool.profile_token_start is not None or tool.profile_token_end is not None:
+        raise NotImplementedError("hf_async profiling currently supports only the complete response-token window")
+    resolved = ProfilerConfig(**values, tool_config=tool)
+    # TP=PP=1 means the replica rank is also the original profiler global GPU rank.
+    return DistProfiler(rank=int(replica_rank), config=resolved, tool_config=tool,
+                        save_file_prefix=f"rollout-replica{int(replica_rank)}")
+
+
+def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, visible_device: str, backend="npu", *, is_teacher_model=False, teacher_name_suffix=""):
     """Return a stdlib-only actor payload that cannot import verl on unpickle.
 
     Ray deserializes actor arguments before invoking ``__init__``.  Passing
@@ -137,7 +254,7 @@ def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, 
     deliberately primitive instead of relying on runtime-env application
     order inside Ray.
     """
-    return {
+    payload = {
         "config": {
             "tensor_model_parallel_size": int(config.tensor_model_parallel_size),
             "pipeline_model_parallel_size": int(config.pipeline_model_parallel_size),
@@ -154,6 +271,14 @@ def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, 
         "visible_device": str(visible_device),
         "backend": str(backend),
     }
+
+    if is_teacher_model:
+        _server_actor_name(replica_rank, True, teacher_name_suffix)
+        payload.update(is_teacher_model=True, teacher_name_suffix=teacher_name_suffix)
+    profiler = _rollout_profiler_payload(config, backend)
+    if profiler is not None:
+        payload["config"]["profiler"] = profiler
+    return payload
 
 
 def _weight_target(parameters, buffers, name: str, tied_output_weight=None):
@@ -277,6 +402,7 @@ def _ensure_classes() -> None:
             self.model_config = model_config
             self.rollout_mode = payload["rollout_mode"]
             self.replica_rank = int(payload["replica_rank"])
+            self.profiler = _build_rollout_profiler(config.get("profiler"), self.replica_rank, backend)
             self.global_steps = None
             self._rejecting = False
             self._lock = asyncio.Lock()
@@ -304,6 +430,9 @@ def _ensure_classes() -> None:
                 trust_remote_code=model_config["trust_remote_code"],
             ).to(self.device)
             self.model.eval()
+            self.is_teacher_model = bool(payload.get("is_teacher_model", False))
+            if self.is_teacher_model:
+                self.model.requires_grad_(False)
             self._parameters = dict(self.model.named_parameters())
             self._buffers = dict(self.model.named_buffers())
             self._persistent_weight_names = set(self.model.state_dict())
@@ -329,89 +458,116 @@ def _ensure_classes() -> None:
             async with self._lock:
                 if not self._model_resident:
                     raise RuntimeError("HF async rollout generate called while weights are sleeping")
-                from .cuda_evidence import enabled as evidence_enabled, fallback_snapshot, tensor_cuda_evidence
-                capture = self.backend == "cuda" and evidence_enabled()
-                fallback_before = fallback_snapshot() if capture else None
-                ids = [int(value) for value in prompt_ids]
-                generated: list[int] = []
-                log_probs: list[float] = []
-                seed_bytes = hashlib.sha256((str(request_id) + ":" + str(self.replica_rank)).encode()).digest()[:8]
-                rng = np.random.default_rng(int.from_bytes(seed_bytes, "little"))
-                max_tokens = int(sampling_params.get("max_tokens", sampling_params.get("max_new_tokens", self.config["response_length"])))
-                temperature = float(sampling_params.get("temperature", 1.0))
-                top_k = int(sampling_params.get("top_k", -1))
-                top_p = float(sampling_params.get("top_p", 1.0))
-                finish_reason = "length"
-                cache_flag = os.environ.get("JITTOR_VERL_HF_ASYNC_USE_CACHE", "0")
-                if cache_flag not in ("0", "1"):
-                    raise ValueError("JITTOR_VERL_HF_ASYNC_USE_CACHE must be 0 or 1")
-                cache_enabled = cache_flag == "1"
-                if cache_enabled and self.backend != "cuda":
-                    raise ValueError("cached rollout currently requires CUDA")
-                past_key_values = None
-                decode_input_lengths = []
-                for _ in range(max_tokens):
-                    step_ids = ids[-1:] if past_key_values is not None else ids
-                    decode_input_lengths.append(len(step_ids))
-                    input_ids = torch.tensor([step_ids], dtype=torch.long, device=self.device)
-                    model_inputs = {"input_ids": input_ids, "use_cache": cache_enabled}
-                    if past_key_values is not None:
-                        model_inputs["past_key_values"] = past_key_values
-                    with torch.no_grad():
-                        output = self.model(**model_inputs)
-                    if cache_enabled:
-                        past_key_values = output.past_key_values
-                        if past_key_values is None:
-                            raise RuntimeError("cached rollout requested, but the model returned no cache")
-                    logits = output.logits[0, -1].float().detach()
-                    if self.backend == "cuda":
-                        token, log_prob = _sample_cuda(logits, temperature, top_k, top_p, float(rng.random()))
-                    else:
-                        probs = _filtered_distribution(logits.cpu().numpy(), temperature, top_k, top_p)
-                        token = int(rng.choice(probs.size, p=probs))
-                        log_prob = float(np.log(max(float(probs[token]), np.finfo(np.float64).tiny)))
-                    generated.append(token)
-                    log_probs.append(log_prob)
-                    ids.append(token)
-                    if token in self._eos_ids:
-                        finish_reason = "stop"
-                        break
-                print(
-                    "JITTOR_VERL_HF_ASYNC_GENERATE_OK "
-                    f"request={request_id} prompt_tokens={len(prompt_ids)} response_tokens={len(generated)}",
-                    flush=True,
-                )
-                execution_evidence = None
-                if capture:
-                    from collections import Counter
-                    execution_evidence = {
-                        "logits": tensor_cuda_evidence(logits),
-                        "cache_enabled": cache_enabled,
-                        "decode_input_lengths": decode_input_lengths,
-                        "fallback_before": fallback_before, "fallback_after": fallback_snapshot(),
-                        "parameter_dtypes": dict(Counter(str(value.dtype) for value in self._parameters.values())),
-                        "parameter_devices": dict(Counter(str(value.device) for value in self._parameters.values())),
-                        "buffer_dtypes": dict(Counter(str(value.dtype) for value in self._buffers.values())),
-                        "sampling": "CUDA FP32 probabilities/FP64 CDF; one Host uniform control scalar",
-                    }
-                result = TokenOutput(
-                    token_ids=generated,
-                    log_probs=log_probs if sampling_params.get("logprobs", False) else None,
-                    stop_reason="completed",
-                    num_preempted=0,
-                    extra_fields={"global_steps": self.global_steps, "finish_reason": finish_reason,
-                                  "termination": "eos_token" if finish_reason == "stop" else "max_tokens",
-                                  "eos_token_ids": sorted(self._eos_ids),
-                                  "execution_evidence": execution_evidence},
-                )
-                from .cuda_evidence import record_completed_rollout
-                return record_completed_rollout(result, request_id=request_id,
-                    prompt_tokens=len(prompt_ids), replica_rank=self.replica_rank)
+                def generate_response(server):
+                    from .cuda_evidence import enabled as evidence_enabled, fallback_snapshot, tensor_cuda_evidence
+                    capture = self.backend == "cuda" and evidence_enabled()
+                    fallback_before = fallback_snapshot() if capture else None
+                    ids = [int(value) for value in prompt_ids]
+                    generated: list[int] = []
+                    log_probs: list[float] = []
+                    seed_bytes = hashlib.sha256((str(request_id) + ":" + str(self.replica_rank)).encode()).digest()[:8]
+                    rng = np.random.default_rng(int.from_bytes(seed_bytes, "little"))
+                    max_tokens = int(sampling_params.get("max_tokens", sampling_params.get("max_new_tokens", self.config["response_length"])))
+                    temperature = float(sampling_params.get("temperature", 1.0))
+                    top_k = int(sampling_params.get("top_k", -1))
+                    top_p = float(sampling_params.get("top_p", 1.0))
+                    prompt_request = sampling_params.get("prompt_logprobs")
+                    prompt_scores = None
+                    if prompt_request is not None and max_tokens < 1:
+                        raise ValueError("hf_async prompt scoring requires at least one prefill generation step")
+                    finish_reason = "length"
+                    cache_flag = os.environ.get("JITTOR_VERL_HF_ASYNC_USE_CACHE", "0")
+                    if cache_flag not in ("0", "1"):
+                        raise ValueError("JITTOR_VERL_HF_ASYNC_USE_CACHE must be 0 or 1")
+                    cache_enabled = cache_flag == "1"
+                    if cache_enabled and self.backend != "cuda":
+                        raise ValueError("cached rollout currently requires CUDA")
+                    past_key_values = None
+                    decode_input_lengths = []
+                    for _ in range(max_tokens):
+                        step_ids = ids[-1:] if past_key_values is not None else ids
+                        decode_input_lengths.append(len(step_ids))
+                        input_ids = torch.tensor([step_ids], dtype=torch.long, device=self.device)
+                        model_inputs = {"input_ids": input_ids, "use_cache": cache_enabled}
+                        if past_key_values is not None:
+                            model_inputs["past_key_values"] = past_key_values
+                        with torch.no_grad():
+                            output = self.model(**model_inputs)
+                        if cache_enabled:
+                            past_key_values = output.past_key_values
+                            if past_key_values is None:
+                                raise RuntimeError("cached rollout requested, but the model returned no cache")
+                        if prompt_request is not None and prompt_scores is None:
+                            prompt_scores = _teacher_prompt_scores(torch, output.logits, input_ids, prompt_request)
+                        logits = output.logits[0, -1].float().detach()
+                        if self.backend == "cuda":
+                            token, log_prob = _sample_cuda(logits, temperature, top_k, top_p, float(rng.random()))
+                        else:
+                            probs = _filtered_distribution(logits.cpu().numpy(), temperature, top_k, top_p)
+                            token = int(rng.choice(probs.size, p=probs))
+                            log_prob = float(np.log(max(float(probs[token]), np.finfo(np.float64).tiny)))
+                        generated.append(token)
+                        log_probs.append(log_prob)
+                        ids.append(token)
+                        if token in self._eos_ids:
+                            finish_reason = "stop"
+                            break
+                    print(
+                        "JITTOR_VERL_HF_ASYNC_GENERATE_OK "
+                        f"request={request_id} prompt_tokens={len(prompt_ids)} response_tokens={len(generated)}",
+                        flush=True,
+                    )
+                    execution_evidence = None
+                    if capture:
+                        from collections import Counter
+                        execution_evidence = {
+                            "logits": tensor_cuda_evidence(logits),
+                            "cache_enabled": cache_enabled,
+                            "decode_input_lengths": decode_input_lengths,
+                            "fallback_before": fallback_before, "fallback_after": fallback_snapshot(),
+                            "parameter_dtypes": dict(Counter(str(value.dtype) for value in self._parameters.values())),
+                            "parameter_devices": dict(Counter(str(value.device) for value in self._parameters.values())),
+                            "buffer_dtypes": dict(Counter(str(value.dtype) for value in self._buffers.values())),
+                            "sampling": "CUDA FP32 probabilities/FP64 CDF; one Host uniform control scalar",
+                        }
+                    prompt_fields = {}
+                    if prompt_scores is not None:
+                        prompt_token_ids, prompt_logprobs = prompt_scores
+                        if capture:
+                            execution_evidence["prompt_token_ids"] = tensor_cuda_evidence(prompt_token_ids)
+                            execution_evidence["prompt_logprobs"] = tensor_cuda_evidence(prompt_logprobs)
+                            execution_evidence["teacher_readonly"] = self.is_teacher_model
+                        # Explicit RPC serialization follows real device scoring.
+                        prompt_fields = {"prompt_ids": prompt_token_ids.cpu().tolist(),
+                                         "prompt_logprobs": prompt_logprobs.cpu().tolist()}
+                    result = TokenOutput(
+                        token_ids=generated,
+                        log_probs=log_probs if sampling_params.get("logprobs", False) else None,
+                        stop_reason="completed",
+                        num_preempted=0,
+                        extra_fields={"global_steps": self.global_steps, "finish_reason": finish_reason,
+                                      "termination": "eos_token" if finish_reason == "stop" else "max_tokens",
+                                      "eos_token_ids": sorted(self._eos_ids),
+                                      "execution_evidence": execution_evidence, **prompt_fields},
+                    )
+                    from .cuda_evidence import record_completed_rollout
+                    return record_completed_rollout(result, request_id=request_id,
+                        prompt_tokens=len(prompt_ids), replica_rank=self.replica_rank)
+
+                if self.profiler is None:
+                    return generate_response(self)
+                from verl.utils.profiler import DistProfiler
+                # Profile computation, rather than async coroutine construction.
+                return DistProfiler.annotate(role="rollout_generate")(generate_response)(self)
 
         async def begin_weight_update(self):
+            if self.is_teacher_model:
+                raise RuntimeError("immutable teacher cannot receive actor weight updates")
             self._updated_names.clear()
 
         async def update_weight(self, name: str, value: np.ndarray) -> bool:
+            if self.is_teacher_model:
+                raise RuntimeError("immutable teacher cannot receive actor weight updates")
             import torch
 
             if not self._model_resident:
@@ -432,6 +588,8 @@ def _ensure_classes() -> None:
             return True
 
         async def finish_weight_update(self, global_steps: int | None = None):
+            if self.is_teacher_model:
+                raise RuntimeError("immutable teacher cannot receive actor weight updates")
             if not self._updated_names:
                 raise RuntimeError("HF async rollout received no actor weights")
             missing = _missing_weight_names(
@@ -487,10 +645,12 @@ def _ensure_classes() -> None:
             return None
 
         async def start_profile(self, **kwargs):
-            del kwargs
+            if self.profiler is not None:
+                return self.profiler.start(**kwargs)
 
         async def stop_profile(self):
-            return None
+            if self.profiler is not None:
+                return self.profiler.stop(run_command=False)
 
         async def abort_all_requests(self, reject_request: bool = False):
             self._rejecting = bool(reject_request)
@@ -521,7 +681,7 @@ def _ensure_classes() -> None:
             node_id, visible_device = await self.workers[0].__ray_call__.remote(
                 _ray_worker_location
             )
-            name = f"hf_async_server_{self.replica_rank}_0"
+            name = _server_actor_name(self.replica_rank, self.is_teacher_model, self.name_suffix)
             backend = get_device_name()
             server = self.server_class.options(
                 scheduling_strategy=ray.util.scheduling_strategies.NodeAffinitySchedulingStrategy(node_id=node_id, soft=False),
@@ -535,6 +695,8 @@ def _ensure_classes() -> None:
                 self.replica_rank,
                 str(visible_device),
                 backend,
+                is_teacher_model=self.is_teacher_model,
+                teacher_name_suffix=self.name_suffix,
             ))
             self.servers = [server]
             self._server_handle = server

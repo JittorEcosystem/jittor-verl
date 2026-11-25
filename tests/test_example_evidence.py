@@ -26,8 +26,8 @@ def test_recorded_examples_have_a_separate_cli_contract():
     compatibility = json.loads((ROOT / 'compatibility.json').read_text())
     support_matrix.validate(scope, results, compatibility)
     runs = [r for r in results['runtime_runs'].values() if r.get('kind') == 'official-example']
-    assert len(runs) == 19
-    assert sum(r['device'] == 'cuda' for r in runs) == 18
+    assert len(runs) == 22
+    assert sum(r['device'] == 'cuda' for r in runs) == 21
     assert all('reports' not in r and 'collected' not in r for r in runs)
 
 
@@ -137,3 +137,70 @@ def test_validation_details_preserve_reviewed_configuration_status(english, veri
     case['backends']['cuda'] = 'supported'
     results['runtime_runs'][run_id]['fallback_count'] = 1
     assert cuda_result() == ('Unverified' if english else '未验证')
+
+
+@pytest.mark.parametrize('mutation', [
+    'task_owner', 'steps', 'invented_updates', 'missing_changed_counts', 'nonfinite', 'no_traces',
+    'no_GPU_events', 'trace_incomplete', 'wrong_oracle', 'missing_outputs',
+    'missing_gradients', 'missing_input_gradients', 'changed_weights',
+    'missing_unused_slots', 'fallback', 'proof', 'tolerance',
+])
+def test_profiling_has_its_own_complete_noninterference_contract(mutation):
+    case, results, run_id = fixture(27)
+    validate_example(case, 'cuda', results)
+    profile = results['runtime_runs'][run_id]['profiling']
+    comparison = profile['comparison']
+    if mutation == 'task_owner': results['runtime_runs'][run_id]['task_id'] = 2
+    elif mutation == 'steps': profile['steps_by_rank']['0'] = [1, 2]
+    elif mutation == 'invented_updates': profile['three_effective_updates_claimed'] = True
+    elif mutation == 'missing_changed_counts': profile['changed_parameter_groups_by_rank'].pop('1')
+    elif mutation == 'nonfinite': profile['all_gradients_parameters_finite'] = False
+    elif mutation == 'no_traces': profile['traces']['rollout'] = 0
+    elif mutation == 'no_GPU_events': profile['traces']['positive_duration_GPU_kernel_events'] = 0
+    elif mutation == 'trace_incomplete': profile['traces']['complete_stream_and_gzip_CRC'] = False
+    elif mutation == 'wrong_oracle': comparison['kind'] = 'independent-native-pytorch-cuda'
+    elif mutation == 'missing_outputs': comparison['output_comparisons'] = 11
+    elif mutation == 'missing_gradients': comparison['gradient_comparisons'] = 1283
+    elif mutation == 'missing_input_gradients': comparison['input_gradients_checked'] = False
+    elif mutation == 'changed_weights': comparison['parameters_buffers_unchanged'] = False
+    elif mutation == 'missing_unused_slots': comparison['unused_parameter_None_gradients'] = 0
+    elif mutation == 'fallback': comparison['fallback_count'] = 1
+    elif mutation == 'proof': comparison['proof_sha256'] = ''
+    else: comparison['tolerance']['atol'] = 1.0
+    with pytest.raises(ValueError): validate_example(case, 'cuda', results)
+
+
+def test_profile_first_zero_update_is_preserved_without_training_credit():
+    case, results, run_id = fixture(27)
+    run = validate_example(case, 'cuda', results)
+    assert run['category'] == 'profiling'
+    assert run['profiling']['changed_parameter_groups_by_rank'] == {
+        '0': [0, 212, 212], '1': [0, 206, 205]}
+    assert 'training' not in run
+    run['category'] = 'training'
+    with pytest.raises(ValueError): validate_example(case, 'cuda', results)
+
+
+@pytest.mark.parametrize('english', [False, True])
+def test_profile_and_teacher_details_are_generated_without_false_training_claim(english):
+    from validation_report import execution_sections
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    lock = json.loads((ROOT / 'upstream/lock.json').read_text())
+    text = '\n'.join(execution_sections(results, lock, english))
+    assert 'Qwen/Qwen3.5-2B' in text
+    assert '1284/1284' in text and '12/12' in text
+    assert ('not three effective training updates' if english else '不声明三次有效训练更新') in text
+
+
+@pytest.mark.parametrize('mutation', ['rank_count', 'frozen', 'CUDA', 'scores', 'revision', 'manifest'])
+def test_distillation_teacher_is_not_credited_as_an_actor_rank(mutation):
+    case, results, run_id = fixture(10)
+    validate_example(case, 'cuda', results)
+    run = results['runtime_runs'][run_id]
+    if mutation == 'rank_count': run['training']['actor_GPU_count'] = 3
+    elif mutation == 'frozen': run['teacher']['all_parameters_frozen'] = False
+    elif mutation == 'CUDA': run['teacher']['actual_CUDA_scoring_reviewed'] = False
+    elif mutation == 'scores': run['teacher']['score_executions'] = 0
+    elif mutation == 'revision': run['teacher']['revision'] = ''
+    else: run['teacher']['manifest_sha256'] = ''
+    with pytest.raises(ValueError): validate_example(case, 'cuda', results)

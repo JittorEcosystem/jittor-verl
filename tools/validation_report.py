@@ -179,6 +179,29 @@ def execution_sections(results, lock, english):
             if run.get('training'):
                 lines += [('Effective updates by rank: ' if english else '各 rank 有效更新数：')+inline(run['training']['effective_updates_by_rank'])+'; '+('finite gradients/parameters; ' if english else '梯度/参数有限；')+inline(run['training'].get('scope')), '']
                 if run['training'].get('historical_three_steps_retained'):lines += [('Retained historical three-step run plus one separate validation/save tail; not one unified rerun.' if english else '沿用历史三步训练，另有独立的一步验证/保存尾部；未宣称同环境统一复验。'), '']
+            if run.get('teacher'):
+                teacher = run['teacher']
+                lines += [('Frozen teacher: ' if english else '冻结教师：')
+                          +inline({key: teacher[key] for key in ('repo', 'revision', 'GPU_count', 'parameter_slots', 'score_executions')})+'; '
+                          +('real CUDA scoring; no actor weight updates.' if english else '真实CUDA评分；不接收Actor权重更新。'), '']
+            if run.get('profiling'):
+                profile = run['profiling']
+                comparison = profile['comparison']
+                lines += [('Profiling steps by rank: ' if english else '各rank性能分析步：')
+                          +inline(profile['steps_by_rank'])+'; '
+                          +('changed parameter groups: ' if english else '实际变化参数组：')
+                          +inline(profile['changed_parameter_groups_by_rank']), '',
+                          ('The first step changed zero groups; this is not three effective training updates.' if english else '首步参数变化为零；不声明三次有效训练更新。'), '',
+                          ('Profiler-off/on comparison: ' if english else 'Profiler关闭/开启对照：')
+                          +str(comparison['output_comparisons'])+'/'+str(comparison['output_comparisons'])
+                          +(' output checks, ' if english else '项输出，')
+                          +str(comparison['gradient_comparisons'])+'/'+str(comparison['gradient_comparisons'])
+                          +(' gradient checks; input gradients and all 473 parameter slots checked, including 153 unused None slots; same Jittor, not PyTorch precision comparison.' if english else '项梯度；含输入梯度、全部473参数槽位及153个未使用None梯度；同Jittor对照，未冒称PyTorch精度比较。'), '',
+                          ('Recorded tolerances: ' if english else '实测容差：')+inline(comparison['tolerance'])+'; '
+                          +('maximum absolute difference: ' if english else '最大绝对差：')+str(comparison['maximum_absolute_difference']), '',
+                          ('Actor/rollout traces: ' if english else 'Actor/rollout trace：')
+                          +str(profile['traces']['actor'])+'/'+str(profile['traces']['rollout'])
+                          +('; complete gzip streams, positive-duration GPU kernels and memory events; zero fallback.' if english else '；完整gzip流、正耗时GPU kernel与内存事件；零回退。'), '']
             if run.get('comparison'):lines += [('Comparison: ' if english else '对照：')+inline(run['comparison']), '']
             if run.get('restore'):lines += [('Restore: ' if english else '恢复：')+inline(run['restore']['scope'])+' SHA256 `'+run['restore']['proof_sha256']+'`', '']
             lines += [('Immutable external proofs: ' if english else '仓外不可变证据：')+'; '.join('`'+p['reference']+'` SHA256 `'+p['sha256']+'`' for p in run['proofs']), '']
