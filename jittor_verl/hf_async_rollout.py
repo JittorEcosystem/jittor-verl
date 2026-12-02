@@ -86,6 +86,62 @@ def _filtered_distribution(logits: np.ndarray, temperature: float, top_k: int, t
     return probs
 
 
+def _uniform_fp32_open_upper(uniform):
+    """Explicit FP32 policy; preserve the original Host u64 and RNG state."""
+    import math
+    import struct
+    uniform = float(uniform)
+    if not math.isfinite(uniform) or not 0 <= uniform < 1:
+        raise ValueError("HF async rollout uniform must be in [0, 1)")
+    rounded = struct.unpack("f", struct.pack("f", uniform))[0]
+    return min(rounded, float.fromhex("0x1.fffffep-1"))
+
+
+def _filtered_distribution_npu(logits, temperature, top_k, top_p):
+    """Unapplied current-policy candidate: actual NPU FP32, no Host vector."""
+    import torch
+    if float(temperature) != 1.0 or int(top_k) != -1 or float(top_p) != 1.0:
+        raise NotImplementedError("NPU sampler candidate is scoped to temperature=1, top_k=-1, top_p=1")
+    if logits.device.type != "npu":
+        raise RuntimeError("NPU rollout requires NPU logits")
+    values = logits.reshape(-1).to(dtype=torch.float32)
+    if values.numel() == 0 or not bool(torch.isfinite(values).all().item()):
+        raise RuntimeError("HF async rollout received empty or non-finite logits")
+    # Same current unfiltered math as the mature CUDA branch. NPU never
+    # relabels FP32 as FP64 or exports the vocabulary to CPU for this work.
+    values = (values - values.max()) / float(temperature)
+    return torch.softmax(values, dim=-1)
+
+
+def _sample_npu(logits, temperature, top_k, top_p, uniform):
+    """Unapplied FP32 CDF policy; only terminal scalars cross to Host."""
+    import torch
+    draw_value = _uniform_fp32_open_upper(uniform)
+    if float(temperature) <= 0:
+        # The caller already consumed one request-local uniform, exactly as
+        # the old one-hot distribution -> choice route did for greedy.
+        if logits.device.type != "npu":
+            raise RuntimeError("NPU rollout requires NPU logits")
+        values = logits.reshape(-1).to(dtype=torch.float32)
+        if values.numel() == 0 or not bool(torch.isfinite(values).all().item()):
+            raise RuntimeError("HF async rollout received empty or non-finite logits")
+        # Public argmax owns the first-maximum tie rule; no Host probability
+        # vector, no one_hot implementation, and log(1) is exactly zero.
+        return int(torch.argmax(values).item()), 0.0
+    probs = _filtered_distribution_npu(logits, temperature, top_k, top_p)
+    cumulative = torch.cumsum(probs, dim=-1)
+    cumulative = cumulative / cumulative[-1]
+    cumulative[-1] = 1.0
+    draw = torch.tensor([draw_value], dtype=torch.float32, device=probs.device)
+    index = torch.searchsorted(cumulative, draw, right=True)
+    token = int(index.item())
+    # Reject an actual broken CDF/index; never issue an out-of-bounds gather.
+    if not 0 <= token < probs.numel():
+        raise RuntimeError("NPU sampler CDF returned an out-of-bounds token")
+    selected = probs.gather(0, index).clamp_min(torch.finfo(probs.dtype).tiny)
+    return token, float(torch.log(selected).item())
+
+
 _CLASSES_READY = False
 _CLASSES_BUILDING = False
 
@@ -197,23 +253,27 @@ def _rollout_profiler_payload(config, backend):
     profiler = _profile_option(config, "profiler")
     if profiler is None or _profile_option(profiler, "enable", False) is not True:
         return None
-    if backend != "cuda" or _profile_option(profiler, "tool") != "torch":
-        raise NotImplementedError("hf_async profiling currently requires the torch tool on CUDA")
+    tool_name = {"cuda": "torch", "npu": "npu"}.get(backend)
+    if tool_name is None or _profile_option(profiler, "tool") != tool_name:
+        raise NotImplementedError("hf_async profiling requires the tool matching the accelerator")
     tools = _profile_option(profiler, "tool_config")
-    selected = _profile_option(tools, "torch")
+    selected = _profile_option(tools, tool_name)
     if selected is None:
-        raise ValueError("hf_async profiling requires the selected torch tool_config")
+        raise ValueError(f"hf_async profiling requires the selected {tool_name} tool_config")
     tool = {name: _profile_primitive(_profile_option(selected, name, default)) for name, default in (
         ("contents", []), ("discrete", False), ("profile_token_start", None), ("profile_token_end", None))}
     if tool["profile_token_start"] is not None or tool["profile_token_end"] is not None:
         raise NotImplementedError("hf_async profiling currently supports only the complete response-token window")
-    schedule = _profile_option(selected, "schedule")
+    if tool_name == "npu":
+        tool.update(level=_profile_primitive(_profile_option(selected, "level", "level0")),
+                    analysis=_profile_primitive(_profile_option(selected, "analysis", False)))
+    schedule = _profile_option(selected, "schedule") if tool_name == "torch" else None
     if schedule is not None:
         tool["schedule"] = {name: _profile_primitive(_profile_option(schedule, name, default))
                             for name, default in (("skip_first", 0), ("wait", 0), ("warmup", 0),
                                                   ("active", 0), ("repeat", 0))}
     result = {name: _profile_primitive(_profile_option(profiler, name, default)) for name, default in (
-        ("tool", "torch"), ("enable", False), ("all_ranks", False), ("ranks", []),
+        ("tool", tool_name), ("enable", False), ("all_ranks", False), ("ranks", []),
         ("save_path", None), ("relocate_results", False), ("finish_hook_cmd", None),
         ("finish_hook_all_ranks", False), ("finish_hook_ranks", []))}
     if type(result["save_path"]) is not str or not result["save_path"].strip():
@@ -225,23 +285,35 @@ def _rollout_profiler_payload(config, backend):
 def _build_rollout_profiler(config, replica_rank, backend):
     if config is None:
         return None
-    if backend != "cuda" or config.get("tool") != "torch" or config.get("enable") is not True:
+    tool_name = {"cuda": "torch", "npu": "npu"}.get(backend)
+    if tool_name is None or config.get("tool") != tool_name or config.get("enable") is not True:
         raise ValueError("hf_async actor received an unsupported profiler payload")
     from verl.utils.profiler import DistProfiler, ProfilerConfig
-    from verl.utils.profiler.config import TorchProfilerScheduleConfig, TorchProfilerToolConfig
 
     values = dict(config)
     tool_values = dict(values.pop("tool_config"))
-    schedule = tool_values.get("schedule")
-    if schedule is not None:
-        tool_values["schedule"] = TorchProfilerScheduleConfig(**schedule)
-    tool = TorchProfilerToolConfig(**tool_values)
+    replica_prefix = f"rollout-replica{int(replica_rank)}"
+    if tool_name == "npu":
+        from pathlib import Path
+
+        from verl.utils.profiler.config import NPUToolConfig
+
+        tool = NPUToolConfig(**tool_values)
+        # The CANN backend uses save_path rather than save_file_prefix.
+        values["save_path"] = str(Path(values["save_path"]) / replica_prefix)
+    else:
+        from verl.utils.profiler.config import TorchProfilerScheduleConfig, TorchProfilerToolConfig
+
+        schedule = tool_values.get("schedule")
+        if schedule is not None:
+            tool_values["schedule"] = TorchProfilerScheduleConfig(**schedule)
+        tool = TorchProfilerToolConfig(**tool_values)
     if tool.profile_token_start is not None or tool.profile_token_end is not None:
         raise NotImplementedError("hf_async profiling currently supports only the complete response-token window")
     resolved = ProfilerConfig(**values, tool_config=tool)
     # TP=PP=1 means the replica rank is also the original profiler global GPU rank.
     return DistProfiler(rank=int(replica_rank), config=resolved, tool_config=tool,
-                        save_file_prefix=f"rollout-replica{int(replica_rank)}")
+                        save_file_prefix=replica_prefix)
 
 
 def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, visible_device: str, backend="npu", *, is_teacher_model=False, teacher_name_suffix=""):
@@ -480,8 +552,10 @@ def _ensure_classes() -> None:
                     if cache_flag not in ("0", "1"):
                         raise ValueError("JITTOR_VERL_HF_ASYNC_USE_CACHE must be 0 or 1")
                     cache_enabled = cache_flag == "1"
-                    if cache_enabled and self.backend != "cuda":
-                        raise ValueError("cached rollout currently requires CUDA")
+                    if cache_enabled and self.backend == "npu":
+                        model_type = getattr(self.model.config, "model_type", None)
+                        if self.is_teacher_model or model_type != "qwen3_5":
+                            raise ValueError("NPU cached rollout requires a dense Qwen3.5 actor")
                     past_key_values = None
                     decode_input_lengths = []
                     for _ in range(max_tokens):
@@ -502,6 +576,8 @@ def _ensure_classes() -> None:
                         logits = output.logits[0, -1].float().detach()
                         if self.backend == "cuda":
                             token, log_prob = _sample_cuda(logits, temperature, top_k, top_p, float(rng.random()))
+                        elif self.backend == "npu":
+                            token, log_prob = _sample_npu(logits, temperature, top_k, top_p, float(rng.random()))
                         else:
                             probs = _filtered_distribution(logits.cpu().numpy(), temperature, top_k, top_p)
                             token = int(rng.choice(probs.size, p=probs))

@@ -23,6 +23,7 @@ from ._common import require_version, required_patch, replace, UnsupportedAdapte
 SUPPORTED_VERSIONS = frozenset(("0.9.1",))
 MODULE = "verl.single_controller.base.worker"
 SOURCE_SHA256 = "385af797001667d4b812db85dac709b7150dd21243ec8493c5f92210f6d795df"
+NPU_MULTI_RANK_SOURCE_SHA256 = "5510ed04bacbf7ec89a9055ecda44eaaad66fcaa931f4bee3fc259a690f4a247"
 INIT_SHA256 = "47614b42dc4015eeee0d90ca0859ef20352c43dc35faf66273987a6cf6ac6d7e"
 POLICY = "initialize_acl_after_ray_worker_environment_v2"
 RAY_NOSET_ASCEND = "RAY_EXPERIMENTAL_NOSET_ASCEND_RT_VISIBLE_DEVICES"
@@ -73,7 +74,7 @@ def _check_source(module, initializer):
         function_source = inspect.getsource(initializer).encode()
     except (OSError, TypeError) as error:
         raise UnsupportedAdapterVersion("verl Worker source is required") from error
-    if hashlib.sha256(source).hexdigest() != SOURCE_SHA256:
+    if hashlib.sha256(source).hexdigest() not in {SOURCE_SHA256, NPU_MULTI_RANK_SOURCE_SHA256}:
         raise UnsupportedAdapterVersion("verl Worker module source changed")
     if hashlib.sha256(function_source).hexdigest() != INIT_SHA256:
         raise UnsupportedAdapterVersion("verl Worker.__init__ source changed")
@@ -212,7 +213,17 @@ def _make_initializer(original):
         # upstream branch while Worker.__init__ runs, provide the correct
         # logical LOCAL_RANK to its store, then restore NOSET so later Ray code
         # continues to preserve the full mask.
-        noset_value = os.environ.pop(RAY_NOSET_ASCEND, None)
+        noset_value = os.environ.get(RAY_NOSET_ASCEND)
+        if noset_value == "1" and "RAY_LOCAL_WORLD_SIZE" in os.environ:
+            # verl otherwise defaults to one visible device per Ray worker.
+            # The preserved ACL mask spans the local worker group instead.
+            local_world_size = int(os.environ["RAY_LOCAL_WORLD_SIZE"])
+            visible = os.environ.get("ASCEND_RT_VISIBLE_DEVICES", "").split(",")
+            if len(visible) > 1:
+                if not 0 <= logical_device < local_world_size <= len(visible):
+                    raise UnsupportedAdapterVersion("Ray local worker group exceeds its ACL visibility mask")
+                os.environ["LOCAL_WORLD_SIZE"] = str(local_world_size)
+        os.environ.pop(RAY_NOSET_ASCEND, None)
         os.environ["LOCAL_RANK"] = str(logical_device)
         try:
             result = original(self, *args, **kwargs)

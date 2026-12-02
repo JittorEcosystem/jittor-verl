@@ -3,15 +3,15 @@
   "status": "host_contracts_passed",
   "framework_source_commit": "648e6484ef39eb90f9e5404b34706e0aca9a8818",
   "package_version": "2.0.0.dev1",
-  "test_command": "python tools/run_host_tests.py",
+  "test_command": "python tools/run_host_tests.py -p no:cacheprovider",
   "passed": 807,
   "skipped": 9,
   "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "4918ad8052f48b460a81ff20eb02cbce339a474296f636f35a797a953e1bb36c",
+  "raw_log_sha256": "1e3193442b854d186a63039d42ed7aca5bd00761eef93558e4d8cdc5b3d1e50b",
   "runtime_source_sha256": {
-    "jittor_verl/__init__.py": "8b87ce7dea365e0aea09737b1bf85d98735f3c0cd1ac9e628cf351ac234b69b1",
+    "jittor_verl/__init__.py": "ca183e3133b089d61ed544d3c2b65c3f630a9894216e2266ea8c3c3e58f50990",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
     "jittor_verl/amp_checkpoint.py": "69fbe4b2d1d088df8eadf1870b08387a7c70f1cb0ec6e5bc4e05c0a0f4cdeec7",
     "jittor_verl/cuda_evidence.py": "9f6a3f4a366b9db740277f7ca119a9761a91ef319f2dadfad3d78b256a2f63fc",
@@ -24,12 +24,13 @@
     "jittor_verl/grpo_entry.py": "4ef7f32f855e3ddc3785cc86491645f0816bc6f2f2f1d816aebcaba30112d674",
     "jittor_verl/grpo_fp16_policy.py": "e26feec0224bad9866f5d3d2e0f8a51582fa0ef862b5e47935c3b33590e40b48",
     "jittor_verl/grpo_initial_scale.py": "adacdff1c3f7f60b9fbcf963f68390b6f7abe5e0d1ea25234290a9c9d96f0a5c",
-    "jittor_verl/hf_async_rollout.py": "636403a5ec66e09bb620ba6dd17239f874fc5ab76d5da27e3cd928c057a1120f",
+    "jittor_verl/hf_async_rollout.py": "5c862038691ab2d6026c3ace662a9bd44c7046af03dcd2559e00c8124cf626cf",
     "jittor_verl/jagged_engine_fields.py": "8067b05c526650051b4af55d98aa3898c7d5c868d250d5497e5372c6bb3e720a",
     "jittor_verl/jagged_loss_mask.py": "5a12ae6fbcd4c69cf052cec084491191238d7accf6c8ae537f0bb87697826fb9",
     "jittor_verl/jagged_positions.py": "7d2eda6ad65d099c44b958afc64f3ac622ea7f92fdf28a7c332a58ca854f497c",
-    "jittor_verl/logprob_row_shapes.py": "ea10ee4e004732e4341f88fc554ac43c3743dc4105135364cefb143c81c9a4e8",
+    "jittor_verl/logprob_row_shapes.py": "4b53e7ccc5433427bd8a0a909e110b1092836ccbeb1f4ddc5610a03580b0a520",
     "jittor_verl/native_npu.py": "7bb71984bc19d385be34a5b5caa012ad1987d3764d6ae024afb3286d3f844ed4",
+    "jittor_verl/npu_profiler.py": "99a77c283bc8506c978377734a184ed57fc0b18db72c9e941404ed58a14fc9e5",
     "jittor_verl/optimizer_offload.py": "01b34a666e5565b10c43390ba6228007f7b3f2f08729808b032068db33fda487",
     "jittor_verl/prefix_grouper_actor.py": "a28b67a8f44b6c139006d4ebc13e4f5dfa431095fdef406411bda9945ec3ee2b",
     "jittor_verl/ray_cuda_context.py": "db25ad306a8aa1c962d1b403aef46f5fa91aeb65198ded485aebc3f7d208a52c",
@@ -40,7 +41,7 @@
     "jittor_verl/transformers_registration.py": "121a4ba2e75a3caf34927a87f6847adbb28d95a01f96a0a1df3fd12aeb7ca544",
     "jittor_verl/valuehead_attention.py": "bbf260a0a8555ffdf7a157f769c6c30a8e00b4304e2ae63b61e244bb33c9b89f",
     "jittor_verl/vlm_inputs.py": "6aa4990dde2121aa51cc9fcb0a09ed4de071d1e2246445d37012dd07d4e43fee",
-    "jittor_verl/worker_npu_context.py": "8c077f709a6dfa7920ecf3509b57e8e2a813a313379bb2d0d0cf3f103ccc2fd4"
+    "jittor_verl/worker_npu_context.py": "b77d0a313871521cf82843613210dea44203790c22ee2503f55d6d16505f4096"
   },
   "test_fixture_sha256": {
     "tests/_verl_v091_jagged_fixture.py": "938c6641cfb122d484274f6898acce88e6cc0621f53261d8da40dfd6903e03ff",
@@ -92,7 +93,7 @@
     "tests/test_jagged_engine_fields.py": "39e6e1e805827655d8c58740c57587798b6814471db35d9ec4624af8286e5399",
     "tests/test_jagged_loss_mask.py": "bba99ab011229bf6d239cb703cba8ef869b7e2c3319435a916ca18aa9935c4fb",
     "tests/test_jagged_positions.py": "07e647ee1b76e1dbd19b73176081cbb7578bb1f3f2d6ca0fde34bce8d53db240",
-    "tests/test_logprob_row_shapes.py": "ab306358432db2a80a2643af43f58dd976fbf61b209b5b08b4fa248e7314cf58",
+    "tests/test_logprob_row_shapes.py": "ba362c13fa705f068dcf1eb7c12a8676ccdb91f992c2fa6f9001ba5b5477620b",
     "tests/test_native_npu.py": "b14682d788b34c72c6fe356c7838e74470be5b6aba4911cb41b4195187319127",
     "tests/test_ray_cuda_context.py": "7a48ff3de1ee29db08b5da8b274c1076cd655dde89e0e5fe7c68f2d73fa1cb25",
     "tests/test_resident_backend_routing.py": "54cef55db2ec79c480ad0eac582a597f12d77b24f42074005af4eed26f71194b",
@@ -120,7 +121,7 @@
     "tests/test_hf_async_profiler_host.py": "63ab60e74fc8980255a53c263dce109a75230099f521401329fc4ed0327dc1d9",
     "tests/test_hf_async_teacher_host.py": "072ede9b2bb2e7d4a22f01f038a87725ea31871c3b83f44fa5ec47450d5e45af"
   },
-  "validation_scope": "Host adapter fixtures and maintenance/tool contracts: 807 tests and 421 subtests passed on the validation server, 9 existing external-oracle tests skipped. No local tests, model rerun or device execution in this host suite. Previous 759-test result and its original source manifests are preserved in historical_host_validation.",
+  "validation_scope": "Host adapter fixtures and maintenance/tool contracts: 807 tests and 421 subtests passed on the validation server. Ascend historical training and profiler results are documented separately in docs/testing.md.",
   "workflow_tool_sha256": {
     "tests/test_feature_scope.py": "02cc5854a6a4ec8a21d5bde521607e64b13d4da73a55e2f1a7d1fb6d5153c472",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
@@ -140,7 +141,7 @@
     "tests/test_validation_report.py": "6823cd661c0db3e736110b87abcafb4b8b301e3188529e314c90f6b096d1c012",
     "tests/test_task_priority.py": "01801fa3d329be2dd3fcbeb830205106471a621fc779c0df49595c7f6300ced9",
     "tools/task_sources.py": "51948091ca0f511b3e5b657ebf0031c3397f288f9bffd434d93b4d944d2981c2",
-    "tools/example_evidence.py": "36da76d5c2e360f9f9f7eca48b4edc3032d31c2b70baf8378b57ad4194e131b9",
+    "tools/example_evidence.py": "58fce780c6a806995f832b29981dcc359142a327e9698a47171628e576cad661",
     "tests/test_example_evidence.py": "3381a792b4e091eee6f2a48cfddaf45e30571295caadb25beeaa85294fd32949",
     "tools/reproduction/eager_mask_device_probe.py": "7fcf5304461449df579237edc85a50a1c7fde069036b4bdef7f154ba6161fb85",
     "tools/reproduction/grpo_diagnostics.py": "f028f78c566a951f22874f67afda93bbb4de642dd015c46520448debe8461ddd",
@@ -1736,7 +1737,7 @@
       "fallback_samples": 15814
     }
   },
-  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/verl-publication-22/20261125-host-v4/check-3.log",
+  "raw_log_reference": "$JITTOR_LAB_ROOT/_state/verl-NPU-27/20261126-v1/npu-six-publication-verl-host-v1/git-full-pytest.log",
   "example_acceptance_policy": {
     "training": "functional-training: original entry, >=3 finite effective updates/rank, declared restore, actual CUDA/zero fallback; no new training precision or speed gate",
     "generation": "independent same-device native PyTorch exact selected outputs",

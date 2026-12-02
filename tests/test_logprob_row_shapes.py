@@ -306,7 +306,12 @@ class TestLogprobRowShapes(unittest.TestCase):
         calls = []; logits = types.SimpleNamespace(dtype='f16'); result = object(); index = object()
         def unsqueeze(dim): calls.append(('unsqueeze', dim)); return index
         labels = types.SimpleNamespace(unsqueeze=unsqueeze)
-        def squeeze(dim): calls.append(('squeeze', dim)); return result
+        def to(*, dtype):
+            calls.append(('to', dtype))
+            return result
+        def squeeze(dim):
+            calls.append(('squeeze', dim))
+            return types.SimpleNamespace(to=to)
         selected = types.SimpleNamespace(squeeze=squeeze)
         def gather(*, dim, index): calls.append(('gather', dim, index)); return selected
         row = types.SimpleNamespace(gather=gather)
@@ -317,7 +322,7 @@ class TestLogprobRowShapes(unittest.TestCase):
             self.source.read_bytes(), self.module.__file__, vector_fp16=True)
         self.assertIs(replacement(logits, labels), result)
         self.assertEqual(calls, [('log_softmax', logits, -1), ('unsqueeze', -1),
-                                 ('gather', -1, index), ('squeeze', -1)])
+                                 ('gather', -1, index), ('squeeze', -1), ('to', 'f16')])
         self.assertIn('zip', replacement.__code__.co_names)  # Original BF16 path is retained.
 
     def test_active_fp16_vector_policy_cannot_silently_change_on_reentry(self):

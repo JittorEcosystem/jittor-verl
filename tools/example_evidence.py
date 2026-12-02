@@ -40,6 +40,39 @@ def snapshot_digest(source):
     return hashlib.sha256(full.read_bytes()).hexdigest()
 
 
+def validate_ascend_profile(run, source):
+    profile = run.get('profiling', {})
+    if (run.get('task_id') != 27 or not source.startswith('examples/profile/')
+            or profile.get('acceptance') != 'profiler-noninterference'
+            or profile.get('three_effective_updates_claimed') is not False
+            or profile.get('completed_global_steps') != [1, 2, 3, 4, 5]
+            or profile.get('all_gradients_parameters_finite') is not True):
+        raise ValueError('Five finite Ascend profiling steps required')
+    reports = profile.get('cann_reports', [])
+    expected = {(step, role) for step in (2, 4) for role in ('training', 'rollout')}
+    if (not isinstance(reports, list) or len(reports) != len(expected)
+            or any(not isinstance(r, dict) or type(r.get('step')) is not int
+                   or r.get('role') not in ('training', 'rollout') for r in reports)
+            or {(r['step'], r['role']) for r in reports} != expected):
+        raise ValueError('One CANN training and rollout report per selected step required')
+    for report in reports:
+        for key in ('npu_compute_tasks', 'mstx_events'):
+            if type(report.get(key)) is not int or report[key] < 1:
+                raise ValueError('CANN report requires real NPU compute and MSTX events')
+        digest(report.get('sha256'), 'CANN report')
+    comparison = profile.get('comparison', {})
+    if (comparison.get('kind') != 'same-jittor-profiler-off-on'
+            or any(comparison.get(key) is not True for key in (
+                'full_model', 'input_gradients_checked', 'parameters_buffers_unchanged', 'all_passed'))
+            or comparison.get('comparisons') != 1292
+            or comparison.get('maximum_absolute_error') != 0
+            or type(comparison.get('fallback_count')) is not int
+            or comparison['fallback_count'] != 0):
+        raise ValueError('Full-model Ascend profiler noninterference evidence required')
+    for key in ('proof_sha256', 'runtime_receipt_sha256', 'input_manifest_sha256'):
+        digest(comparison.get(key), 'Ascend profiler ' + key)
+
+
 def validate_example(case, device, results, compatibility=None):
     """Validate only official-example claims; official-tests keep their own gate."""
     if compatibility is None:
@@ -99,13 +132,14 @@ def validate_example(case, device, results, compatibility=None):
                 or run.get('CUDA_numerical_support_claimed') is not False):
             raise ValueError('Pure-data evidence cannot grant GPU support')
     else:
-        if (device != 'cuda' or run.get('platform_family') != 'cuda'
+        records_key = {'cuda': 'physical_CUDA_records', 'ascend': 'physical_NPU_records'}.get(device)
+        if (records_key is None or run.get('platform_family') != device
+                or device == 'ascend' and not run.get('hardware')
                 or type(run.get('GPU_count')) is not int or run['GPU_count'] < 1
                 or type(run.get('fallback_count')) is not int or run.get('fallback_count') != 0 or run.get('fallback_policy') != 'error'
-                or type(run.get('physical_CUDA_records')) is not int
-                or run['physical_CUDA_records'] < 1
+                or type(run.get(records_key)) is not int or run[records_key] < 1
                 or run.get('physical_device_reviewed') is not True):
-            raise ValueError('Physical CUDA and whole-flow zero fallback required')
+            raise ValueError('Physical ' + ('NPU' if device == 'ascend' else 'CUDA') + ' and whole-flow zero fallback required')
         if not isinstance(run.get('model'), dict):
             raise ValueError('Fixed model/input identity missing')
         digest(run['model'].get('manifest_sha256'), 'model manifest')
@@ -145,6 +179,9 @@ def validate_example(case, device, results, compatibility=None):
             if not restore.get('scope'):
                 raise ValueError('Restore scope must retain its own historical source')
     elif category == 'profiling':
+        if device == 'ascend':
+            validate_ascend_profile(run, source)
+            return run
         profile = run.get('profiling', {})
         steps = profile.get('steps_by_rank', {})
         changed = profile.get('changed_parameter_groups_by_rank', {})

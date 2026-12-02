@@ -87,9 +87,12 @@ def _prepare(original, source, filename, vector_fp16=False):
     if vector_fp16:
         # Same FP16 formula as pinned logprobs_from_logits_naive. Do not widen
         # logits, alter autocast, or change the original BF16 row-wise branch.
+        # NPU log_softmax may return FP32, while the FP16 route publishes
+        # FP16 label scores. Convert only the gathered scores.
         fp16_branch = ast.parse('''if logits.dtype == torch.float16:
     row_logprobs = F.log_softmax(logits, dim=-1)
     logprobs_labels = row_logprobs.gather(dim=-1, index=labels.unsqueeze(-1)).squeeze(-1)
+    logprobs_labels = logprobs_labels.to(dtype=logits.dtype)
 ''').body[0]
         ast.increment_lineno(fp16_branch, branch.orelse[0].lineno - fp16_branch.lineno)
         fp16_branch.orelse = branch.orelse

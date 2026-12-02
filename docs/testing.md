@@ -25,6 +25,21 @@ python tools/run_upstream_tests.py --backend torch --device cpu --suite algorith
 
 每个任务选择适配目标硬件的代表脚本/配置，记录脚本、模型/checkpoint 修订与规模、dtype、device、容差和目标等级（L1–L4），与同配置的独立原生 PyTorch 参考对拍。验收范围为选定配置；其余配置记为未验证。纯容器教程记录数据形状、操作范围，并将模型 checkpoint 标为不适用。
 
+## Ascend NPU 适配范围
+
+以下是 Ascend 910B3 上选定配置的阶段性实测。模型为 Qwen3.5-0.8B FP16，训练采样使用 HF Async。发布组合的复现记录通过验收器后登记到支持矩阵。
+
+| 配置 | 已实测 |
+| --- | --- |
+| GRPO | 单卡、双卡。双卡每个 rank 三步真实参数更新，断点恢复后各更新两次 |
+| PPO | 单卡、双卡。双卡 Actor 和 Critic 的基线和恢复训练各三步 |
+| GSPO | 单卡三步训练及三步断点续训 |
+| GDPO | 单卡双奖励训练，从第 1、2、4 步断点接续并完成五步 |
+| DPPO | 单卡和双卡 FSDP2。双卡五步训练，恢复后完成第 2–4 步，学习率 `1e-5` |
+| 训练性能分析 | 五步训练，第 2、4 步分别导出训练与采样的 CANN 报告，共四份。整模采集开关的 1,292 项数值比较通过 |
+
+对应 Jittor 改动由 [设备名称](https://github.com/Jittor/jittor/pull/18374)、[CANN 采集](https://github.com/Jittor/jittor/pull/18375)、[显存统计](https://github.com/Jittor/jittor/pull/18376)、[RNG 状态](https://github.com/Jittor/jittor/pull/18377)、[ACL 拼接反向](https://github.com/Jittor/jittor/pull/18378) 和 [Gloo/HCCL 混合进程组](https://github.com/Jittor/jittor/pull/18379) 跟踪。ACL 三角掩码和 embedding 重复索引梯度参见 [现有上游改动](https://github.com/Jittor/jittor/pull/18291)。
+
 ## 固定训练协议
 
 `tools/run_training_protocol.py` 调用 `tools/training/`，检查同权重、种子 0/7/19、完整请求梯度和三步参数轨迹。

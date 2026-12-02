@@ -219,6 +219,7 @@ def register(register_module_patch):
     from .standalone_generation import register as register_standalone_generation
     from .jagged_positions import register as register_jagged_positions
     from .native_npu import register as register_native_npu
+    from .npu_profiler import register as register_npu_profiler
     from .optimizer_offload import register as register_optimizer_offload
     from .fsdp_global_clip import register as register_fsdp_global_clip
     from .valuehead_attention import register as register_valuehead_attention
@@ -244,6 +245,7 @@ def register(register_module_patch):
     register_valuehead_attention(register_module_patch)
     register_fsdp2_resident_reference(register_module_patch)
     register_native_npu(register_module_patch)
+    register_npu_profiler(register_module_patch)
     register_optimizer_offload(register_module_patch)
     register_fsdp_global_clip(register_module_patch)
     register_worker_npu_context(register_module_patch)

@@ -25,6 +25,21 @@ Example rows follow task directories: `gdpo_trainer`, `sft/gsm8k`, `sft/multitur
 
 Select a representative script/configuration suitable for the target hardware. Record the script, model/checkpoint revision and size, dtype, device, numerical tolerances and target level (L1–L4), then compare with an independent native PyTorch reference using the same configuration. Acceptance covers the selected configuration; other configurations remain unverified. Container tutorials record data shapes and operation scope, with model checkpoint marked not applicable.
 
+## Ascend NPU adaptation scope
+
+The selected configurations below were exercised on Ascend 910B3 with Qwen3.5-0.8B FP16 and HF Async rollout. The support matrix registers release combinations after their reproduction evidence passes the acceptance checker.
+
+| Configuration | Observed execution |
+| --- | --- |
+| GRPO | Single and dual NPU. The dual run performed three effective parameter updates per rank and two per rank after checkpoint restoration |
+| PPO | Single and dual NPU. The dual Actor and Critic each performed three steps in the baseline and in the resumed run |
+| GSPO | Single NPU, three baseline steps and three steps after restoration |
+| GDPO | Single NPU, two reward components and five steps spanning restoration from steps 1, 2 and 4 |
+| DPPO | Single and dual NPU with FSDP2. Five dual-NPU steps and steps 2–4 after restoration at learning rate `1e-5` |
+| Training profiling | Five training steps. Four CANN reports for training and rollout at steps 2 and 4. All 1,292 full-model profiler-on/off numerical comparisons passed |
+
+The Jittor changes are tracked in [device names](https://github.com/Jittor/jittor/pull/18374), [CANN capture](https://github.com/Jittor/jittor/pull/18375), [memory counters](https://github.com/Jittor/jittor/pull/18376), [RNG state](https://github.com/Jittor/jittor/pull/18377), [ACL concat backward](https://github.com/Jittor/jittor/pull/18378) and [mixed Gloo/HCCL groups](https://github.com/Jittor/jittor/pull/18379). The existing [ACL upstream change](https://github.com/Jittor/jittor/pull/18291) covers triangular masks and embedding gradients with repeated indices.
+
 ## Fixed training protocol
 
 `tools/run_training_protocol.py` calls `tools/training/` to compare identical weights, seeds 0/7/19, every requested gradient and three optimizer updates.
