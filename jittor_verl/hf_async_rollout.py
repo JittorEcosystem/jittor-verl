@@ -8,14 +8,14 @@ supplies the two rollout plugin interfaces that 0.9.1 exposes in separate
 registries.
 
 The backend is opt-in and currently supports TP=PP=1.  Data-parallel trainers
-get one independently updated rollout replica per actor rank.  Model weights
-are copied to the server one tensor at a time so a complete model is never put
-in Ray's object store as one giant object.
+get one independently updated rollout replica per actor rank.  Weight updates
+stream through Ray in byte-limited batches with at most two RPCs in flight.
 """
 from __future__ import annotations
 
 import hashlib
 import inspect
+from collections import deque
 from collections.abc import Sequence
 import os
 from pathlib import Path
@@ -30,6 +30,8 @@ from .cuda_sampling import _sample_cuda
 OPT_IN = "JITTOR_VERL_HF_ASYNC_ROLLOUT"
 RAY_NPU_CONTEXT_OPT_IN = "JITTOR_VERL_RAY_NPU_CONTEXT"
 NAME = "hf_async"
+_WEIGHT_BATCH_BYTES = 128 * 1024 * 1024
+_WEIGHT_BATCH_ITEMS = 1024  # Bound metadata even for empty tensors.
 SUPPORTED_VERSIONS = frozenset(("0.9.1",))
 BASE_SOURCE_SHA256 = "aaf4d73ea5afd5af62e607c4655c52ecabdd85ec3dfb303c771e02238b48bc1c"
 REPLICA_SOURCE_SHA256 = "f54fa3326b80eaa83c0bc1cfadaa69e7a4717362eafd0f9915a3c1b99e0b5de0"
@@ -353,6 +355,51 @@ def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, 
     return payload
 
 
+def _weight_array(weight):
+    cpu = weight.detach().to("cpu")
+    if str(cpu.dtype) == "torch.bfloat16":
+        cpu = cpu.float()
+    return cpu.numpy()
+
+
+async def _send_weight_batches(server, weights):
+    pending = deque()
+    unknown = []
+    batch = []
+    batch_bytes = 0
+
+    async def submit():
+        nonlocal batch, batch_bytes
+        oversized = batch_bytes > _WEIGHT_BATCH_BYTES
+        pending.append(server.update_weights_batch.remote(batch))
+        # Ray owns the submitted payload. Never refill that list or its arrays.
+        batch, batch_bytes = [], 0
+        if len(pending) == 2:
+            unknown.extend(await pending.popleft())
+        if oversized:
+            # Don't gather another potentially huge embedding alongside this one.
+            unknown.extend(await pending.popleft())
+
+    try:
+        for name, weight in weights:
+            value = _weight_array(weight)
+            del weight
+            if batch and batch_bytes + value.nbytes > _WEIGHT_BATCH_BYTES:
+                await submit()
+            batch.append((str(name), value))
+            batch_bytes += value.nbytes
+            del value
+            if batch_bytes >= _WEIGHT_BATCH_BYTES or len(batch) == _WEIGHT_BATCH_ITEMS:
+                await submit()
+        if batch:
+            await submit()
+    finally:
+        # Even a failed gather must not leave writes racing with the next step.
+        while pending:
+            unknown.extend(await pending.popleft())
+    return unknown
+
+
 def _weight_target(parameters, buffers, name: str, tied_output_weight=None):
     """Resolve verl's actor-state name against a Transformers rollout model.
 
@@ -644,24 +691,32 @@ def _ensure_classes() -> None:
         async def update_weight(self, name: str, value: np.ndarray) -> bool:
             if self.is_teacher_model:
                 raise RuntimeError("immutable teacher cannot receive actor weight updates")
-            import torch
+            return not self._copy_weights([(name, value)])
 
+        async def update_weights_batch(self, items) -> list[str]:
+            if self.is_teacher_model:
+                raise RuntimeError("immutable teacher cannot receive actor weight updates")
+            return self._copy_weights(items)
+
+        def _copy_weights(self, items):
             if not self._model_resident:
                 raise RuntimeError("HF async rollout weight update requires resumed weights")
+            import torch
 
-            target = _weight_target(
-                self._parameters,
-                self._buffers,
-                name,
-                tied_output_weight=self._tied_output_weight,
-            )
-            if target is None:
-                return False
-            source = torch.from_numpy(np.asarray(value)).to(device=self.device, dtype=target.dtype)
+            unknown = []
             with torch.no_grad():
-                target.copy_(source)
-            self._updated_names.add(name)
-            return True
+                for name, value in items:
+                    target = _weight_target(self._parameters, self._buffers, name, self._tied_output_weight)
+                    if target is None:
+                        unknown.append(name)
+                        continue
+                    # Ray can supply read-only arrays. Only the target is mutated.
+                    array = np.asarray(value, order="C")
+                    source = torch.from_numpy(array).to(device=self.device, dtype=target.dtype)
+                    target.copy_(source)
+                    self._updated_names.add(name)
+                    del source
+            return unknown
 
         async def finish_weight_update(self, global_steps: int | None = None):
             if self.is_teacher_model:
@@ -817,14 +872,13 @@ def _ensure_classes() -> None:
                     pass
                 return
             await server.begin_weight_update.remote()
-            unknown = []
-            for name, weight in weights:
-                cpu = weight.detach().to("cpu")
-                if str(cpu.dtype) == "torch.bfloat16":
-                    cpu = cpu.float()
-                accepted = await server.update_weight.remote(str(name), cpu.numpy())
-                if not accepted:
-                    unknown.append(str(name))
+            if hasattr(server, "update_weights_batch"):
+                unknown = await _send_weight_batches(server, weights)
+            else:
+                unknown = []
+                for name, weight in weights:
+                    if not await server.update_weight.remote(str(name), _weight_array(weight)):
+                        unknown.append(str(name))
             if unknown:
                 raise RuntimeError("HF async rollout rejected actor weights: " + ", ".join(unknown[:8]))
             await server.finish_weight_update.remote(global_steps=global_steps)

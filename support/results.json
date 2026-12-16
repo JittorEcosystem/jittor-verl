@@ -24,7 +24,7 @@
     "jittor_verl/grpo_entry.py": "4ef7f32f855e3ddc3785cc86491645f0816bc6f2f2f1d816aebcaba30112d674",
     "jittor_verl/grpo_fp16_policy.py": "e26feec0224bad9866f5d3d2e0f8a51582fa0ef862b5e47935c3b33590e40b48",
     "jittor_verl/grpo_initial_scale.py": "adacdff1c3f7f60b9fbcf963f68390b6f7abe5e0d1ea25234290a9c9d96f0a5c",
-    "jittor_verl/hf_async_rollout.py": "5c862038691ab2d6026c3ace662a9bd44c7046af03dcd2559e00c8124cf626cf",
+    "jittor_verl/hf_async_rollout.py": "a5948081944c8c6bbbf0853cb2181fd51fcdb9dd89af7ca832a2393369a01e7a",
     "jittor_verl/jagged_engine_fields.py": "8067b05c526650051b4af55d98aa3898c7d5c868d250d5497e5372c6bb3e720a",
     "jittor_verl/jagged_loss_mask.py": "5a12ae6fbcd4c69cf052cec084491191238d7accf6c8ae537f0bb87697826fb9",
     "jittor_verl/jagged_positions.py": "7d2eda6ad65d099c44b958afc64f3ac622ea7f92fdf28a7c332a58ca854f497c",
@@ -119,7 +119,8 @@
     "tests/test_worker_npu_context.py": "94f16515765937c78d6b22877cf3b5fde69eea1b487d84cd9a492d097877b60c",
     "tests/test_workflow_tools.py": "fcbd3c42470c0c5000aad69083ea7774d77d53c08a6599df339274508a9560d6",
     "tests/test_hf_async_profiler_host.py": "63ab60e74fc8980255a53c263dce109a75230099f521401329fc4ed0327dc1d9",
-    "tests/test_hf_async_teacher_host.py": "072ede9b2bb2e7d4a22f01f038a87725ea31871c3b83f44fa5ec47450d5e45af"
+    "tests/test_hf_async_teacher_host.py": "072ede9b2bb2e7d4a22f01f038a87725ea31871c3b83f44fa5ec47450d5e45af",
+    "tests/test_hf_async_weight_sync.py": "270285133eeba17dc0a81900e8adf76ba2d54662171313c3c545b24021d55e9a"
   },
   "validation_scope": "Host adapter fixtures and maintenance/tool contracts: 807 tests and 421 subtests passed on the validation server. Ascend historical training and profiler results are documented separately in docs/testing.md.",
   "workflow_tool_sha256": {
