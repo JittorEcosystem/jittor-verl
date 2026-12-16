@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from jittor_verl import cuda_weight_transport as transport
 from jittor_verl import hf_async_rollout as adapter
 from test_hf_async_completion import server_fixture
 
@@ -228,3 +229,82 @@ def test_empty_tensors_still_have_a_bounded_batch_count(rollout, monkeypatch):
     handle.update_weights_batch.remote = submit
     asyncio.run(sender.update_weights((name, Weight([])) for name in ("embed", "count", "norm")))
     assert sizes == [2, 1]
+
+
+def test_cuda_weight_chunks_share_a_bucket_and_preserve_aliases(rollout, monkeypatch):
+    import ctypes
+    from contextlib import contextmanager
+
+    sender, server, handle, calls = rollout
+    storage = ctypes.create_string_buffer(16)
+    batches = []
+
+    @contextmanager
+    def export(driver):
+        yield ctypes.addressof(storage), b"handle"
+
+    @contextmanager
+    def mapping(driver, token):
+        assert token == b"handle"
+        yield ctypes.addressof(storage)
+
+    class Buffer:
+        device = SimpleNamespace(type="cuda", index=0)
+
+        def __init__(self, values):
+            self.values = np.asarray(values)
+            self.shape = self.values.shape
+            self.dtype = self.values.dtype
+
+        def data_ptr(self):
+            return self.values.ctypes.data
+
+        def numel(self):
+            return self.values.size
+
+        def is_contiguous(self):
+            return True
+
+        def copy_(self, other):
+            self.values[:] = other.values
+
+    async def apply(token, batch):
+        batches.append([(name, offset, start, length) for name, _, _, offset, start, length in batch])
+        return await server.update_cuda_batch(token, batch)
+
+    monkeypatch.setattr(transport, "_CAPACITY", len(storage))
+    monkeypatch.setattr(transport, "location", lambda: ("node", "uuid"))
+    monkeypatch.setattr(transport, "_export", export)
+    monkeypatch.setattr(transport, "_import", mapping)
+    monkeypatch.setattr(transport, "_copy", lambda driver, *args: ctypes.memmove(*args))
+    driver = SimpleNamespace(cuCtxSynchronize=lambda: 0)
+    monkeypatch.setattr(transport, "ctypes", SimpleNamespace(CDLL=lambda _: driver))
+    torch = sys.modules["torch"]
+    torch.cuda.current_device = lambda: 0
+    torch.float32 = np.float32
+    torch.empty = lambda shape, dtype, device: Buffer(np.empty(shape, dtype=dtype))
+    handle.update_cuda_batch = SimpleNamespace(remote=apply)
+    server._parameters = {"embed": Buffer(np.zeros(9)), "norm": Buffer(np.zeros(2))}
+    server._tied_output_weight = server._parameters["embed"]
+    server._buffers = {}
+    server._persistent_weight_names = set()
+    values = np.arange(9, dtype=np.float32)
+    asyncio.run(sender.update_weights(iter([
+        ("lm_head.weight", Buffer(values)), ("norm", Buffer(values[1:3]))
+    ]), global_steps=4))
+    assert batches == [
+        [("lm_head.weight", 0, 0, 16)], [("lm_head.weight", 0, 16, 16)],
+        [("lm_head.weight", 0, 32, 4), ("norm", 4, 0, 8)],
+    ]
+    np.testing.assert_array_equal(server._tied_output_weight.values, values)
+    np.testing.assert_array_equal(server._parameters["norm"].values, values[1:3])
+    assert server._partial_weight is None and server.global_steps == 4
+    assert calls == [("sync", "cuda", 3)]
+
+
+def test_cuda_partial_weight_cannot_publish_step(rollout):
+    _, server, _, calls = rollout
+    server._partial_weight = object()
+    with pytest.raises(RuntimeError, match="partial CUDA weight"):
+        asyncio.run(server.finish_weight_update(global_steps=5))
+    assert not calls and server.global_steps == 3

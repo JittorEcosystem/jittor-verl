@@ -687,6 +687,16 @@ def _ensure_classes() -> None:
             if self.is_teacher_model:
                 raise RuntimeError("immutable teacher cannot receive actor weight updates")
             self._updated_names.clear()
+            self._partial_weight = None
+            if self.backend == "cuda":
+                from .cuda_weight_transport import location
+                return location()
+
+        async def update_cuda_batch(self, handle, items):
+            if self.is_teacher_model or self.backend != "cuda" or not self._model_resident:
+                raise RuntimeError("CUDA weight updates require a resident CUDA actor")
+            from .cuda_weight_transport import receive
+            return receive(self, handle, items, _weight_target)
 
         async def update_weight(self, name: str, value: np.ndarray) -> bool:
             if self.is_teacher_model:
@@ -721,6 +731,8 @@ def _ensure_classes() -> None:
         async def finish_weight_update(self, global_steps: int | None = None):
             if self.is_teacher_model:
                 raise RuntimeError("immutable teacher cannot receive actor weight updates")
+            if getattr(self, "_partial_weight", None) is not None:
+                raise RuntimeError("HF async rollout received a partial CUDA weight")
             if not self._updated_names:
                 raise RuntimeError("HF async rollout received no actor weights")
             missing = _missing_weight_names(
@@ -871,8 +883,11 @@ def _ensure_classes() -> None:
                 for _ in weights:
                     pass
                 return
-            await server.begin_weight_update.remote()
-            if hasattr(server, "update_weights_batch"):
+            from . import cuda_weight_transport
+            peer = await server.begin_weight_update.remote()
+            if peer is not None and peer == cuda_weight_transport.location():
+                unknown = await cuda_weight_transport.send(server, weights, _weight_array)
+            elif hasattr(server, "update_weights_batch"):
                 unknown = await _send_weight_batches(server, weights)
             else:
                 unknown = []

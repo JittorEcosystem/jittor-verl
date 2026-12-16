@@ -7,6 +7,8 @@ here. FSDP users must select reshard_after_forward=True so the public parameter
 """
 from collections.abc import MutableMapping
 import copy
+import ctypes
+from functools import lru_cache
 import math
 
 import torch
@@ -41,6 +43,72 @@ def _cpu(value):
     with torch.no_grad():
         _copy(result, value.detach().to(device=torch.device('cpu'), dtype=torch.float32))
     return result
+
+
+@lru_cache(maxsize=1)
+def _device_to_host():
+    copy = ctypes.CDLL('libcuda.so.1').cuMemcpyDtoH_v2
+    copy.argtypes = (ctypes.c_void_p, ctypes.c_uint64, ctypes.c_size_t)
+    copy.restype = ctypes.c_int
+    return copy
+
+
+def _store_chunk(host, value):
+    """Copy one FP32 result back into its existing CPU state slice."""
+    # Jittor cross-device copy_ stages a second full host buffer. The
+    # optimizer owns these contiguous CPU slots. data_ptr materializes the
+    # actual slice (including its offset) before this synchronous transfer.
+    if (callable(getattr(torch, 'compat_report_torch_api_version', None))
+            and host.device.type == 'cpu' and value.device.type == 'cuda'
+            and host.dtype == value.dtype == torch.float32
+            and host.shape == value.shape and host.is_contiguous() and value.is_contiguous()):
+        status = _device_to_host()(host.data_ptr(), value.data_ptr(), value.numel() * 4)
+        if status:
+            raise RuntimeError(f'CUDA optimizer state copy failed with driver status {status}')
+        return
+    _copy(host, value.detach())
+
+
+def update_shard(parameter, gradient, slot, group, chunk_elements):
+    """Run public AdamW on bounded chunks of one current, clipped shard."""
+    local = _local(parameter)
+    count = local.numel()
+    if not count:
+        return
+    previous_step = int(slot['step'])
+    gradient = gradient.reshape(-1)
+    master_cpu, first_cpu, second_cpu = (
+        slot[key].reshape(-1) for key in ('fp32_master', 'exp_avg', 'exp_avg_sq')
+    )
+    with torch.autocast(device_type='cuda', enabled=False):
+        for start in range(0, count, chunk_elements):
+            part = slice(start, min(start + chunk_elements, count))
+            # CPU master state is ordinary FP32 storage. Moving to CUDA
+            # already gives the optimizer a fresh, independent allocation.
+            master = master_cpu[part].to(local.device).detach().requires_grad_(True)
+            master.grad = gradient[part].detach().to(dtype=torch.float32)
+            inner = torch.optim.AdamW([master], lr=group['lr'], betas=group['betas'],
+                                      eps=group['eps'], weight_decay=group['weight_decay'],
+                                      foreach=False)
+            inner.state[master] = dict(
+                step=torch.tensor(float(previous_step), dtype=torch.float32, device='cpu'),
+                exp_avg=first_cpu[part].to(local.device),
+                exp_avg_sq=second_cpu[part].to(local.device),
+            )
+            inner.step()
+            current = inner.state[master]
+            step = current['step']
+            if int(step.item() if hasattr(step, 'item') else step) != previous_step + 1:
+                raise RuntimeError('Public AdamW chunk step counters disagree')
+            destination = _local(parameter)
+            if tuple(destination.shape) != tuple(local.shape):
+                raise RuntimeError('Model shard shape changed within one update')
+            _copy(destination.reshape(-1)[part], master.detach())
+            _store_chunk(master_cpu[part], master)
+            _store_chunk(first_cpu[part], current['exp_avg'])
+            _store_chunk(second_cpu[part], current['exp_avg_sq'])
+            del inner, current, master
+    slot['step'] = previous_step + 1
 
 
 class _CurrentParameterState(MutableMapping):
@@ -154,42 +222,7 @@ class OffloadedFP32MasterAdamW(torch.optim.Optimizer):
                 if not slot:
                     slot.update(self._initialize(parameter))
                 self._validate_slot(slot, tuple(local.shape))
-                count = local.numel()
-                if not count:
-                    continue
-                previous_step = int(slot['step'])
-                next_step = None
-                with torch.autocast(device_type='cuda', enabled=False):
-                    for start in range(0, count, self.chunk_elements):
-                        stop = min(start + self.chunk_elements, count)
-                        # New allocation prevents inheriting model DTensor metadata.
-                        master = torch.empty((stop-start,), dtype=torch.float32, device=local.device,
-                                             requires_grad=True)
-                        _copy(master, slot['fp32_master'].reshape(-1)[start:stop].to(local.device))
-                        master.grad = gradient.reshape(-1)[start:stop].detach().to(dtype=torch.float32)
-                        inner = torch.optim.AdamW([master], lr=group['lr'],
-                            betas=group['betas'], eps=group['eps'],
-                            weight_decay=group['weight_decay'], foreach=False)
-                        inner.state[master] = dict(step=previous_step,
-                            exp_avg=slot['exp_avg'].reshape(-1)[start:stop].to(local.device),
-                            exp_avg_sq=slot['exp_avg_sq'].reshape(-1)[start:stop].to(local.device))
-                        inner.step()
-                        current = inner.state[master]
-                        step = int(current['step'].item()) if hasattr(current['step'], 'item') else int(current['step'])
-                        if step != previous_step + 1 or (next_step is not None and step != next_step):
-                            raise RuntimeError('Public AdamW chunk step counters disagree')
-                        next_step = step
-                        # Resolve the current shard again, after public optimizer work.
-                        destination = _local(parameter)
-                        if tuple(destination.shape) != tuple(local.shape):
-                            raise RuntimeError('Model shard shape changed within one update')
-                        _copy(destination.reshape(-1)[start:stop], master.detach().to(dtype=destination.dtype))
-                        for name, value in (('fp32_master', master),
-                                            ('exp_avg', current['exp_avg']),
-                                            ('exp_avg_sq', current['exp_avg_sq'])):
-                            _copy(slot[name].reshape(-1)[start:stop], _cpu(value))
-                        del inner, current, master
-                slot['step'] = next_step
+                update_shard(parameter, gradient, slot, group, self.chunk_elements)
         return loss
 
     @staticmethod
