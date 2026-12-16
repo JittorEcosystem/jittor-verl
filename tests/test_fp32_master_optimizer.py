@@ -130,6 +130,29 @@ class TestFP32MasterMetadata(unittest.TestCase):
         self.assertIs(self.module.local_gradient(gradient), local)
         self.assertIs(self.module.local_gradient(self.parameter), self.parameter)
 
+    def test_direct_state_copy_uses_slice_addresses_and_reports_driver_errors(self):
+        self.module.torch.compat_report_torch_api_version = lambda: '2.9'
+        host, value = Tensor((3,)), Tensor((3,), device='cuda')
+        host.data_ptr = lambda: 120
+        value.data_ptr = lambda: 440
+        host.is_contiguous = value.is_contiguous = lambda: True
+        value.numel = lambda: 3
+        calls = []
+        with patch.object(self.module, '_device_to_host', return_value=lambda *a: calls.append(a) or 0):
+            self.module._store_chunk(host, value)
+        self.assertEqual(calls, [(120, 440, 12)])
+        with patch.object(self.module, '_device_to_host', return_value=lambda *a: 7):
+            with self.assertRaisesRegex(RuntimeError, 'driver status 7'):
+                self.module._store_chunk(host, value)
+
+    def test_strided_state_slice_uses_tensor_copy(self):
+        self.module.torch.compat_report_torch_api_version = lambda: '2.9'
+        host, value = Tensor(), Tensor(device='cuda')
+        host.is_contiguous = lambda: False
+        with patch.object(self.module, '_copy') as copy:
+            self.module._store_chunk(host, value)
+        copy.assert_called_once_with(host, value)
+
     def test_unqualified_options_and_invalid_chunk_rejected(self):
         for options in ({'amsgrad': True}, {'fused': True}, {'foreach': True},
                         {'chunk_elements': 0}, {'betas': (1, .9)}):
