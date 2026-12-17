@@ -1,6 +1,7 @@
 """Explicit backend identity and device scopes shared by numerical tools."""
 from contextlib import contextmanager, nullcontext
 import importlib.metadata
+import os
 import sys
 import platform
 import importlib.util
@@ -34,7 +35,7 @@ def runtime(backend, device, library, version):
     actual = importlib.metadata.version(library)
     if actual != version:
         raise RuntimeError('Expected %s==%s, got %s' % (library, version, actual))
-    if device == 'cuda' and getattr(torch.version, 'hip', None):
+    if device == 'cuda' and getattr(torch.version, 'hip', None) and os.environ.get('JITTOR_VERL_ALLOW_ROCM') != '1':
         raise RuntimeError('CUDA runner does not accept ROCm; separate hardware validation required')
     scope = jt.runtime.scope(use_cuda=int(device == 'cuda'), backend_fallback='error') if jt else nullcontext()
     with scope:

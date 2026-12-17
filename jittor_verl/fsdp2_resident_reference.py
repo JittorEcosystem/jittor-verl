@@ -78,15 +78,26 @@ def _require_cuda_runtime():
         # use_acl is a legacy alias of use_cuda, not an independent backend
         # flag. Capability's frozen build evidence plus live policy is the
         # public way to reject a CUDA facade backed by ACL or CPU here.
-        capability = owner.capability.accelerator("cuda")
-        if (not capability.enabled or capability.evidence.get("build_backend") != "cuda"
-                or int(policy.use_cuda) != 1):
+        allow_rocm = os.environ.get("JITTOR_VERL_ALLOW_ROCM") == "1"
+        cuda_cap = owner.capability.accelerator("cuda")
+        cuda_ok = (cuda_cap is not None and cuda_cap.enabled
+                   and cuda_cap.evidence.get("build_backend") == "cuda")
+        rocm_ok = False
+        if allow_rocm and not cuda_ok:
+            rocm_cap = owner.capability.accelerator("rocm")
+            rocm_ok = (rocm_cap is not None and rocm_cap.enabled
+                       and rocm_cap.evidence.get("build_backend") == "rocm")
+        if (not (cuda_ok or rocm_ok) or int(policy.use_cuda) != 1):
             raise UnsupportedAdapterVersion("CUDA resident policy requires active native CUDA, not ACL/CPU")
     else:
         # The independent oracle must not import Jittor merely to identify it.
+        allow_rocm = os.environ.get("JITTOR_VERL_ALLOW_ROCM") == "1"
         version = getattr(frontend, "version", None)
+        has_cuda = bool(getattr(version, "cuda", None))
+        has_hip = getattr(version, "hip", None) is not None
+        ok_torch = (has_cuda and not has_hip) or (allow_rocm and has_hip)
         if (not hasattr(frontend, "_C") or hasattr(frontend, "_torch_compat_install_context")
-                or not getattr(version, "cuda", None) or getattr(version, "hip", None) is not None):
+                or not ok_torch):
             raise UnsupportedAdapterVersion("CUDA resident policy requires official binary CUDA Torch")
     available = getattr(getattr(frontend, "cuda", None), "is_available", None)
     if not callable(available) or not available():

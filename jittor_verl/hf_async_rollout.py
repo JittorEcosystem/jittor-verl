@@ -171,8 +171,11 @@ def _rollout_actor_runtime_env(visible_device, backend="npu"):
         env_vars = {RAY_NPU_CONTEXT_OPT_IN: "1", "JITTOR_VERL_RAY_CUDA_CONTEXT": "0",
                     "ASCEND_RT_VISIBLE_DEVICES": visible}
     elif backend == "cuda":
-        env_vars = {"JITTOR_VERL_RAY_CUDA_CONTEXT": "1", RAY_NPU_CONTEXT_OPT_IN: "0",
+        env_vars = {"JITTOR_VERL_RAY_CUDA_CONTEXT": os.environ.get("JITTOR_VERL_RAY_CUDA_CONTEXT", "1"),
+                    RAY_NPU_CONTEXT_OPT_IN: "0",
                     "CUDA_VISIBLE_DEVICES": visible}
+        if "HIP_VISIBLE_DEVICES" in os.environ:
+            env_vars["HIP_VISIBLE_DEVICES"] = visible
     else:
         raise ValueError("hf_async supports only cuda or npu")
     # Optional driver-owned output policy must reach this independent actor env.
