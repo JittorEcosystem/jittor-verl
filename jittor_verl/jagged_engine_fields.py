@@ -31,6 +31,9 @@ PINS = {
     PADDING: '4e29a4af7d6f7a2182cbd45536df5c3423745e925d0cd3bb151440dbfba8fbcc',
     TRAINER: 'f6c18e2056f6ae2f3fa5436ab24a97ff2c90f8d4bc59bf4f82cb20f80a77baf9',
 }
+_COMPAT_PINS = {
+    TRAINER: ('198d8dd4fc8ba59c67908eadbbed8cb7c4b729c4c916e3c0a67978493f7e7ee3',),
+}
 _SPECS = {
     LOSSES: ((None, 'ppo_loss', (None,)),),
     ENGINE: (('FSDPEngineWithLMHead', 'prepare_model_inputs', None),
@@ -364,7 +367,8 @@ def patch_module(module):
     if module.__name__ not in _SPECS:
         raise UnsupportedAdapterVersion('unknown private engine field module')
     filename = Path(module.__file__); source = filename.read_bytes()
-    if hashlib.sha256(source).hexdigest() != PINS[module.__name__]:
+    digest = hashlib.sha256(source).hexdigest()
+    if digest != PINS[module.__name__] and digest not in _COMPAT_PINS.get(module.__name__, ()):
         raise UnsupportedAdapterVersion('original private engine field source changed')
     if module.__name__ == ENGINE:
         _require_original_report_detach(module)

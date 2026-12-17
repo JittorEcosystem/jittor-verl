@@ -31,6 +31,9 @@ PINS = {
     SCHEMA: 'a890a668a96184d9316d84e7b723420922fa17d50ebaccfa6340622501823e65',
     MANAGER: 'daaec1aac7d764351cba608ba3137bc841f73fed59582c2b183b03caf369e6ad',
 }
+_COMPAT_PINS = {
+    UPDATER: ('c84a35da724afa34cdc0d834395a793e69c6d05a4f1d05639da71430c7b141ea',),
+}
 SPECS = {UPDATER: (None, '_async_update_meta_with_output', (None,)),
          SCHEMA: (None, 'extract_field_schema', None),
          MANAGER: ('AsyncSimpleStorageManager', '_select_by_positions', None)}
@@ -201,7 +204,8 @@ def patch_module(module):
     if name == UPDATER:
         require_version('verl', {'0.9.1'})
     filename = Path(module.__file__); source = filename.read_bytes()
-    if hashlib.sha256(source).hexdigest() != PINS[name]:
+    digest = hashlib.sha256(source).hexdigest()
+    if digest != PINS[name] and digest not in _COMPAT_PINS.get(name, ()):
         raise UnsupportedAdapterVersion('TQ tensor leaf complete source changed')
     owner_name, function_name, defaults = SPECS[name]
     owner = vars(module).get(owner_name) if owner_name else module
