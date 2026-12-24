@@ -547,7 +547,7 @@ Recorded Jittor official-test runs: 0; fully passed node/hardware combinations: 
 
 [Test scope and reproducible commands](testing.en.md) · `python tools/run_host_tests.py`
 
-Local host contracts: 825 passed, 10 skipped.
+Local host contracts: 826 passed, 10 skipped.
 
 <a id="execution-official-example-task02-job159415"></a>
 

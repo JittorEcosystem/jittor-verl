@@ -193,3 +193,91 @@ class TestCoreAlgosCudaRuntimeParity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_registry_rollback_reinstall_partial_failure_and_foreign_owner(monkeypatch):
+    """P1-7: ADV_ESTIMATOR_REGISTRY mutations roll back cleanly and respect foreign owners."""
+    import importlib
+    import types
+    from _paths import compat_source
+    from jittor_verl import core_algos_cuda as mod
+
+    compat = types.ModuleType("_verl_core_algos_host_compat")
+    compat.__path__ = [str(compat_source())]
+    monkeypatch.setitem(sys.modules, compat.__name__, compat)
+    mp = importlib.import_module(compat.__name__ + ".module_patcher")
+    monkeypatch.setitem(sys.modules, "jittor.compat.module_patcher", mp)
+
+    def orig_gae(*a, **kw): return "orig_gae"
+    def orig_grpo(*a, **kw): return "orig_grpo"
+    def foreign_grpo(*a, **kw): return "foreign"
+
+    fake = types.ModuleType("verl.trainer.ppo.core_algos")
+    fake.__file__ = str(Path(__file__).resolve())
+    fake.compute_gae_advantage_return = orig_gae
+    fake.compute_grpo_outcome_advantage = orig_grpo
+    fake.ADV_ESTIMATOR_REGISTRY = {"gae": orig_gae, "grpo": orig_grpo}
+
+    orig_verify_mod = mod._verify_module
+    orig_verify_fn = mod._verify_function_owner
+    def fake_verify_fn(m, name):
+        fn = getattr(m, name)
+        done = getattr(fn, "_jittor_verl_core_algos_cuda", None) == mod._PATCH_TAG
+        return fn, done
+    mod._verify_module = lambda m: None
+    mod._verify_function_owner = fake_verify_fn
+    try:
+        # 1. Install under runtime_hook, then release -> both module attrs and registry restore.
+        with mp.runtime_hook("test_verl_reg") as hook:
+            assert mod.patch_core_algos(fake) is True
+            assert fake.compute_gae_advantage_return is not orig_gae
+            assert fake.ADV_ESTIMATOR_REGISTRY["gae"] is fake.compute_gae_advantage_return
+            assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is fake.compute_grpo_outcome_advantage
+        mp.release_runtime_hooks("test_verl_reg")
+        assert fake.compute_gae_advantage_return is orig_gae
+        assert fake.compute_grpo_outcome_advantage is orig_grpo
+        assert fake.ADV_ESTIMATOR_REGISTRY["gae"] is orig_gae
+        assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is orig_grpo
+
+        # 2. Reinstall after rollback succeeds cleanly.
+        with mp.runtime_hook("test_verl_reg2") as hook:
+            assert mod.patch_core_algos(fake) is True
+            assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is fake.compute_grpo_outcome_advantage
+            # 3. Foreign overwrite after install is preserved on rollback.
+            fake.ADV_ESTIMATOR_REGISTRY["grpo"] = foreign_grpo
+        mp.release_runtime_hooks("test_verl_reg2")
+        assert fake.ADV_ESTIMATOR_REGISTRY["gae"] is orig_gae
+        assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is foreign_grpo
+
+        # 4. Foreign owner before install is left untouched on install & rollback.
+        with mp.runtime_hook("test_verl_reg3") as hook:
+            assert mod.patch_core_algos(fake) is True
+            assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is foreign_grpo
+        mp.release_runtime_hooks("test_verl_reg3")
+        assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is foreign_grpo
+
+        # 5. Partial installation failure rolls back registry and module attrs cleanly.
+        fake.ADV_ESTIMATOR_REGISTRY["grpo"] = orig_grpo
+        orig_rba = mod.replace_bound_aliases
+        def boom(*a, **kw):
+            raise RuntimeError("injected partial failure")
+        mod.replace_bound_aliases = boom
+        try:
+            with mp.runtime_hook("test_verl_fail"):
+                try:
+                    mod.patch_core_algos(fake)
+                    raise AssertionError("expected RuntimeError")
+                except RuntimeError:
+                    pass
+                raise RuntimeError("trigger rollback")
+        except RuntimeError:
+            pass
+        finally:
+            mod.replace_bound_aliases = orig_rba
+        assert fake.compute_gae_advantage_return is orig_gae
+        assert fake.compute_grpo_outcome_advantage is orig_grpo
+        assert fake.ADV_ESTIMATOR_REGISTRY["gae"] is orig_gae
+        assert fake.ADV_ESTIMATOR_REGISTRY["grpo"] is orig_grpo
+    finally:
+        mod._verify_module = orig_verify_mod
+        mod._verify_function_owner = orig_verify_fn

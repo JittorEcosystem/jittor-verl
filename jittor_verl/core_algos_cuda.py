@@ -572,6 +572,20 @@ def _wrap_gae(original, module):
     return compute_gae_advantage_return
 
 
+def _replace_registry_item(registry, key, replacement, expected):
+    if registry.get(key) is not expected:
+        return False
+    from jittor.compat.module_patcher import current_runtime_hook
+    hook = current_runtime_hook()
+    if hook is not None:
+        def undo():
+            if registry.get(key) is replacement:
+                registry[key] = expected
+        hook.record(registry, key, expected, replacement, undo=undo)
+    registry[key] = replacement
+    return True
+
+
 def patch_core_algos(module):
     _verify_module(module)
     gae_orig, gae_done = _verify_function_owner(module, "compute_gae_advantage_return")
@@ -589,10 +603,8 @@ def patch_core_algos(module):
 
     registry = getattr(module, "ADV_ESTIMATOR_REGISTRY", None)
     if isinstance(registry, dict):
-        if registry.get("gae") is gae_orig:
-            registry["gae"] = gae_wrapped
-        if registry.get("grpo") is grpo_orig:
-            registry["grpo"] = grpo_wrapped
+        _replace_registry_item(registry, "gae", gae_wrapped, gae_orig)
+        _replace_registry_item(registry, "grpo", grpo_wrapped, grpo_orig)
 
     replace_bound_aliases("verl", "compute_gae_advantage_return", gae_orig, gae_wrapped)
     replace_bound_aliases("verl", "compute_grpo_outcome_advantage", grpo_orig, grpo_wrapped)

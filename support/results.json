@@ -4,17 +4,17 @@
   "framework_source_commit": "648e6484ef39eb90f9e5404b34706e0aca9a8818",
   "package_version": "2.0.0.dev1",
   "test_command": "python tools/run_host_tests.py -p no:cacheprovider",
-  "passed": 825,
+  "passed": 826,
   "skipped": 10,
-  "skip_reason": "External independent oracle bootstrap not available; set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks.",
+  "skip_reason": "9 skipped because external independent oracle bootstrap is unavailable (set JITTOR_VERL_ORACLE_BOOTSTRAP to enable those checks); 1 CUDA runtime parity test in tests/test_core_algos_cuda.py skipped in host-only mode (requires JITTOR_TORCH_SHIM=1 on CUDA).",
   "runtime_files_excluded": [],
   "device_execution": false,
-  "raw_log_sha256": "e8bfe4a3481048a4d2878a08f80caa5b85c4291ed152c9bc1703a9e0ba2370d3",
+  "raw_log_sha256": "8947599baf4a7870498d7948178f26ed1a932446e4295c7460aacc9f7f93fcd0",
   "runtime_source_sha256": {
     "jittor_verl/__init__.py": "81fd22a9efd03c753375cf28d4aef105f5f11a38372db2f3a0ab496eefe80f35",
     "jittor_verl/_common.py": "076dda8a9622fc127e7da9a02aeb533ae1c80d4610f890b52ac9859b3b0dfd43",
     "jittor_verl/amp_checkpoint.py": "69fbe4b2d1d088df8eadf1870b08387a7c70f1cb0ec6e5bc4e05c0a0f4cdeec7",
-    "jittor_verl/core_algos_cuda.py": "56781ef378e964d47de2368af62b861b1f496c7821d8093b1e890e230c8487fb",
+    "jittor_verl/core_algos_cuda.py": "bb95847dc0ac732cb62baf6cebea30b16123f0e380b16df76a7612b0c7ec1d9c",
     "jittor_verl/cuda_evidence.py": "9f6a3f4a366b9db740277f7ca119a9761a91ef319f2dadfad3d78b256a2f63fc",
     "jittor_verl/cuda_sampling.py": "11a7d23c646481a3cb6c9d0c49eaebfbb96e250d09b15b545cfddaabfebbc1d4",
     "jittor_verl/cuda_weight_transport.py": "5aa186dec16d28a493ead3109bc89e582786232eadff490dcaf886842b49bf68",
@@ -123,9 +123,9 @@
     "tests/test_hf_async_profiler_host.py": "63ab60e74fc8980255a53c263dce109a75230099f521401329fc4ed0327dc1d9",
     "tests/test_hf_async_teacher_host.py": "072ede9b2bb2e7d4a22f01f038a87725ea31871c3b83f44fa5ec47450d5e45af",
     "tests/test_hf_async_weight_sync.py": "3dd4f0b2e96c8def9a19983c9deb00c015816510e071f441b40161817093e3ee",
-    "tests/test_core_algos_cuda.py": "fff6961231563aa98ace5e1519a792bca834ee59194d2cad18d4871ae0ceae90"
+    "tests/test_core_algos_cuda.py": "b592ee3a78dff99ceb7c8781f716ffb380872323ed223e1fb185ad4248cbaab8"
   },
-  "validation_scope": "Host adapter fixtures and maintenance/tool contracts: 807 tests and 421 subtests passed on the validation server. Ascend historical training and profiler results are documented separately in docs/testing.md.",
+  "validation_scope": "Host adapter fixtures and maintenance/tool contracts: 826 tests and 421 subtests passed on the validation server (10 skipped: 9 external oracle checks and 1 CUDA runtime parity test). Ascend historical training and profiler results are documented separately in docs/testing.md.",
   "workflow_tool_sha256": {
     "tests/test_feature_scope.py": "02cc5854a6a4ec8a21d5bde521607e64b13d4da73a55e2f1a7d1fb6d5153c472",
     "tests/test_support_evidence.py": "27047ef14a079c1ef597df5d532f1b274a0582a18a5123d02882b056344e752e",
