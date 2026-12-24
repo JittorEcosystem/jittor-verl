@@ -13,6 +13,7 @@ from unittest import mock
 
 from _verl_adapter_support import compat, patcher, transaction
 import jittor_verl as verl
+from jittor_verl import core_algos_cuda
 from jittor_verl import native_npu as adapter
 from jittor_verl import device_probe, optimizer_offload, transfer_queue_schema
 from jittor_verl._common import UnsupportedAdapterVersion
@@ -147,6 +148,7 @@ class TestVerlNativeNpuPolicy(unittest.TestCase):
                             ("verl.utils.fsdp_utils",
                              optimizer_offload.patch_deferred_optimizer_offload),
                             ("verl", optimizer_offload.patch_root_optimizer_offload),
+                            ("verl.trainer.ppo.core_algos", core_algos_cuda.patch_core_algos),
                             ("verl", verl.patch_verl),
                         ])
                         self.assertNotIn(adapter.patch_native_npu_initializer,

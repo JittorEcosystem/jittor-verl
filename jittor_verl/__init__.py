@@ -224,6 +224,7 @@ def register(register_module_patch):
     from .fsdp_global_clip import register as register_fsdp_global_clip
     from .valuehead_attention import register as register_valuehead_attention
     from .worker_npu_context import register as register_worker_npu_context
+    from .core_algos_cuda import register as register_core_algos_cuda
 
     from .transfer_queue_schema import register as register_transfer_queue_schema
     register_transfer_queue_schema(register_module_patch)
@@ -249,6 +250,7 @@ def register(register_module_patch):
     register_optimizer_offload(register_module_patch)
     register_fsdp_global_clip(register_module_patch)
     register_worker_npu_context(register_module_patch)
+    register_core_algos_cuda(register_module_patch)
     register_module_patch("verl", patch_verl)
     # Run after the existing root callback, when actual verl __version__ exists.
     register_jagged_positions(register_module_patch)
