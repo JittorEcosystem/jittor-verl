@@ -194,6 +194,22 @@ class TestTransformersRegistration(unittest.TestCase):
             with self.assertRaises(self.product.UnsupportedAdapterVersion):
                 self.product.bridge_custom_ops(core)
 
+    def test_placement_owner_guards_and_defaults(self):
+        source = ("def _transformers_grouped_mm_fallback(input, weight, offs=None, *, offsets=None):\n"
+                  "    return input, weight, offs, offsets\n")
+        self.core_file.write_text(source)
+        core = self.source_module('jittor.compat.integrations', self.core_file)
+        fn = core._transformers_grouped_mm_fallback
+        core._CUSTOM_OP_OVERRIDES = {self.product._OPERATOR: fn}
+        with self.assertRaises(self.product.UnsupportedAdapterVersion):
+            self.product.bridge_custom_ops(core)
+        self.product._CORE_PLACEMENT_SHA = hashlib.sha256(source.encode()).hexdigest()
+        self.assertTrue(self.product.bridge_custom_ops(core))
+        self.assertFalse(self.product.bridge_custom_ops(core))
+        fn.__kwdefaults__ = {'offsets': 1}
+        with self.assertRaises(self.product.UnsupportedAdapterVersion):
+            self.product.bridge_custom_ops(core)
+
     def test_canonical_runtime_code_replacement_rejected(self):
         self.canonical.__code__ = (lambda *args, **kwargs: 'changed').__code__
         self.assert_unchanged_after_rejection()

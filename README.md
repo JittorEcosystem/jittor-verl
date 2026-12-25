@@ -58,3 +58,13 @@ docs/               面向使用者与维护者的文档
 GRPO修复后的 Qwen3.5-0.8B FP16 双卡三步训练及真实参数更新已验证；运行方式和版本见[GRPO检查](docs/testing.md#grpo-有效更新检查)。
 
 OPD记录为Qwen3.5-0.8B FP16双卡学生与独立单卡冻结Qwen3.5-2B教师；OTB双卡五步。性能分析保留原双卡三步及独立完整模型profiler开关输出/梯度验证；首步参数未变化，第二、三步有更新，不按三次有效训练更新计。
+
+## CUDA 推理权重常驻
+
+对显存充足的 CUDA `hf_async` 训练任务，可设 `actor_rollout_ref.rollout.free_cache_engine=false`。推理权重在更新间保留在显存中，每步仍完整同步 Actor 权重。显存不足时保留默认值 `true`。此选项不改变教师模型和 NPU 的行为。
+
+## 可选的 NPU 双请求生成
+
+在 Ray 作业的 `runtime_env.env_vars` 中同时设置 `JITTOR_VERL_HF_ASYNC_USE_CACHE=1` 和 `JITTOR_VERL_NPU_PAIR_DECODE=1`。仅适用于稠密 Qwen3.5 的 `hf_async` Actor。生成服务最多接收 4 个并发请求，提示长度和输出上限相同的请求可两条合批，等待 150 毫秒后单独执行。每条请求独立采样和停止。批量计算可能改变 FP16 舍入与采样结果，默认关闭。教师打分、性能采集和非默认采样沿用原路径。
+
+单请求生成可单独启用 `JITTOR_VERL_HF_ASYNC_USE_CACHE=1` 与 `JITTOR_VERL_NPU_LAST_LOGIT=1`，只对最后一个位置计算词表输出。需要提示词打分时仍计算完整输出。

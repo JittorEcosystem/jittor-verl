@@ -18,6 +18,8 @@ _CORE_SOURCE_SHA = '04c7de56fb4f415076fa9111681d8ff1b9ed3a9bf1d6855214983d01286f
 _TF_MODULE = 'jittor_transformers.custom_ops'
 # The newer implementation accepts both the schema's offs and legacy offsets.
 _CORE_OFFS_SHA = 'ef5539162d3d0af143f7a7a2a2bdab9aa0166dd61ba4373017528c3205e2857f'
+# Jittor f722430a also scopes allocations to the input device.
+_CORE_PLACEMENT_SHA = '6050a5fa8cbd7ff23cbe120c07e0f1a821df125196d43bed8021b74a840c3b8b'
 # Audited variants differ only in how an existing core-owned op is handled.
 _TF_MODULE_SOURCE_SHAS = frozenset({
     '0b8b92926126ced26968773e32feb6f896e84f897d681ebec257e6af1ff54600',
@@ -61,7 +63,7 @@ def _function_identity(module, name, source_sha):
         raise UnsupportedAdapterVersion('Transformers registration source unavailable') from error
     digest = hashlib.sha256(source.encode()).hexdigest()
     current_core = (name == _CORE_FUNCTION and source_sha == _CORE_SOURCE_SHA
-                    and digest == _CORE_OFFS_SHA)
+                    and digest in (_CORE_OFFS_SHA, _CORE_PLACEMENT_SHA))
     if not current_core and digest != source_sha:
         _reject('function source changed for ' + name)
     if current_core:

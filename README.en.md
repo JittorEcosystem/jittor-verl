@@ -58,3 +58,13 @@ This release adds on-policy distillation (OPD), OTB and training profiling to th
 The GRPO repair validates three Qwen3.5-0.8B FP16 steps and actual parameter updates on two CUDA GPUs; see [GRPO checks](docs/testing.en.md#checking-effective-grpo-updates) for the tested configuration.
 
 OPD uses a two-GPU Qwen3.5-0.8B FP16 student and a separate one-GPU frozen Qwen3.5-2B teacher; OTB ran five dual-GPU steps. Profiling retains the original dual-GPU three-step workflow plus a separate full-model profiler-off/on output and gradient comparison. Its first step changed no parameters; steps two and three updated parameters. This is not credited as three effective training updates.
+
+## Keeping CUDA rollout weights resident
+
+For CUDA `hf_async` training with enough GPU memory, set `actor_rollout_ref.rollout.free_cache_engine=false` to retain rollout weights between updates. Actor weights still synchronize in full each step. Keep the default `true` when device memory is limited. Teacher models and NPU behavior are unchanged.
+
+## Optional paired NPU decoding
+
+Set both `JITTOR_VERL_HF_ASYNC_USE_CACHE=1` and `JITTOR_VERL_NPU_PAIR_DECODE=1` in the Ray job's `runtime_env.env_vars` for a dense Qwen3.5 `hf_async` actor. The server accepts four concurrent calls and pairs two requests of equal prompt length and token limit. An unmatched request runs alone after 150 ms. Sampling and stopping are independent. Batching can change FP16 rounding and sampled output, so the feature defaults to off. Teacher scoring, profiling and non-default sampling retain the original path.
+
+For single requests, set `JITTOR_VERL_HF_ASYNC_USE_CACHE=1` and `JITTOR_VERL_NPU_LAST_LOGIT=1` to project only the last token to the vocabulary. Prompt scoring still computes all positions.

@@ -3,6 +3,7 @@ recursive-include docs *.md
 recursive-include tests *.py
 recursive-include tests/fixtures *.txt
 recursive-include tools *.py
+include tools/reproduction/cuda-profiles.json tools/reproduction/npu-profiles.json
 recursive-include support *.json *.md
 global-exclude *.py[cod]
 global-exclude __pycache__
