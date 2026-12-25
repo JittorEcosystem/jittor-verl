@@ -206,6 +206,17 @@ class TestVerlNativeNpuPolicy(unittest.TestCase):
                 self.assertIs(self.module.apply_npu_fsdp_patches, original)
                 self.assertIs(self.alias.apply_npu_fsdp_patches, self.original)
 
+    def test_only_the_current_frontends_acl_facade_is_accepted(self):
+        facade = types.ModuleType("torch_npu")
+        facade.__jittor_acl_facade__ = True
+        facade.__jittor_provider__ = "jittor.backends.acl"
+        facade.npu = self.frontend.npu
+        with mock.patch.dict(sys.modules, {"torch_npu": facade}):
+            adapter._require_runtime()
+            facade.npu = object()
+            with self.assertRaises(UnsupportedAdapterVersion):
+                adapter._require_runtime()
+
     def test_native_oracle_unavailable_backend_and_vendor_modules_rejected(self):
         for change in (mock.patch.dict(sys.modules, {"torch": types.ModuleType("torch")}),
                        mock.patch.object(self.frontend.npu, "is_available", lambda: False),

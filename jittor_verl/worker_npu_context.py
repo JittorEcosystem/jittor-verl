@@ -605,8 +605,10 @@ def patch_ray_utils(module):
 
 
 @required_patch
-def patch_dataproto_serialization(module):
-    _require_runtime()
+def patch_dataproto_serialization(module, *, chunk_only=False):
+    """Share the public nested batch split with CUDA without installing ACL transport."""
+    if not chunk_only:
+        _require_runtime()
     if module.__name__ != PROTOCOL_MODULE:
         raise UnsupportedAdapterVersion("unexpected verl DataProto module")
     data_proto = vars(module).get("DataProto")
@@ -646,6 +648,10 @@ def patch_dataproto_serialization(module):
         prepared.append((name, current, _make_dataproto_context_method(current, name)))
 
     _check_protocol_source(module, originals, serializer_original, chunk_original)
+    if chunk_only:
+        # The pinned source and ownership checks apply on both devices.
+        serializer_prepared = None
+        prepared = []
     if serializer_prepared is not None:
         replace(module, "serialize_single_tensor", serializer_prepared, serializer)
     for name, current, replacement in prepared:

@@ -286,6 +286,12 @@ class TestWorkerNpuContext(unittest.TestCase):
         self.assertEqual(sorted(results), [1, 2])
         self.assertEqual(max_active, 1)
 
+    def test_chunk_only_rejects_unknown_protocol_without_initializing_acl(self):
+        with mock.patch.object(adapter, "_require_runtime") as require_runtime:
+            with self.assertRaises(adapter.UnsupportedAdapterVersion):
+                adapter.patch_dataproto_serialization(types.ModuleType("other"), chunk_only=True)
+            require_runtime.assert_not_called()
+
     def test_batchdata_chunk_skips_private_consolidation_for_nested_leaf(self):
         class Nested:
             pass

@@ -16,7 +16,13 @@ _CORE_MODULE = 'jittor.compat.integrations'
 _CORE_FUNCTION = '_transformers_grouped_mm_fallback'
 _CORE_SOURCE_SHA = '04c7de56fb4f415076fa9111681d8ff1b9ed3a9bf1d6855214983d01286f6d1d'
 _TF_MODULE = 'jittor_transformers.custom_ops'
-_TF_MODULE_SOURCE_SHA = '0b8b92926126ced26968773e32feb6f896e84f897d681ebec257e6af1ff54600'
+# The newer implementation accepts both the schema's offs and legacy offsets.
+_CORE_OFFS_SHA = 'ef5539162d3d0af143f7a7a2a2bdab9aa0166dd61ba4373017528c3205e2857f'
+# Audited variants differ only in how an existing core-owned op is handled.
+_TF_MODULE_SOURCE_SHAS = frozenset({
+    '0b8b92926126ced26968773e32feb6f896e84f897d681ebec257e6af1ff54600',
+    'e8da27c9918b529c8be7a318eb342657a098eed6739854eab026c72cd1c14ff2',
+})
 _TF_FUNCTION_SOURCE_SHA = '995d8f6c0f80cffbd8e7dabed21fff37ad513efaaece647876b2038f2e066c41'
 _OPERATOR = 'transformers::grouped_mm_fallback'
 
@@ -47,15 +53,25 @@ def _function_identity(module, name, source_sha):
             or value.__module__ != module.__name__
             or value.__name__ != name or value.__qualname__ != name
             or value.__globals__ is not vars(module)
-            or value.__closure__ or value.__defaults__ is not None
-            or value.__kwdefaults__ is not None or value.__annotations__):
+            or value.__closure__ or value.__annotations__):
         _reject('unexpected function owner for ' + name)
     try:
         source = inspect.getsource(value)
     except (OSError, TypeError) as error:
         raise UnsupportedAdapterVersion('Transformers registration source unavailable') from error
-    if hashlib.sha256(source.encode()).hexdigest() != source_sha:
+    digest = hashlib.sha256(source.encode()).hexdigest()
+    current_core = (name == _CORE_FUNCTION and source_sha == _CORE_SOURCE_SHA
+                    and digest == _CORE_OFFS_SHA)
+    if not current_core and digest != source_sha:
         _reject('function source changed for ' + name)
+    if current_core:
+        defaults, keywords = value.__defaults__, value.__kwdefaults__
+        if (type(defaults) is not tuple or len(defaults) != 1 or defaults[0] is not None
+                or type(keywords) is not dict or list(keywords) != ['offsets']
+                or keywords['offsets'] is not None):
+            _reject('unexpected defaults for ' + name)
+    elif value.__defaults__ is not None or value.__kwdefaults__ is not None:
+        _reject('unexpected function owner for ' + name)
     # Only an already SHA-verified function definition is compiled, never its
     # body called. Runtime __code__ replacement cannot borrow a trusted file.
     namespace = {}
@@ -80,7 +96,7 @@ def _public_tf_function():
         source = Path(filename).read_bytes()
     except OSError as error:
         raise UnsupportedAdapterVersion('Public TF source cannot be read') from error
-    if hashlib.sha256(source).hexdigest() != _TF_MODULE_SOURCE_SHA:
+    if hashlib.sha256(source).hexdigest() not in _TF_MODULE_SOURCE_SHAS:
         _reject('public TF custom_ops module source changed')
     function = _function_identity(module, 'grouped_mm', _TF_FUNCTION_SOURCE_SHA)
     if Path(inspect.getsourcefile(function)).resolve() != Path(filename).resolve():

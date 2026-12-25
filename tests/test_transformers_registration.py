@@ -148,6 +148,23 @@ class TestTransformersRegistration(unittest.TestCase):
         self.assertIs(previous, self.original_registry)
         self.assertIs(replacement, self.core._CUSTOM_OP_OVERRIDES)
 
+    def test_public_registrar_with_core_owner_guard(self):
+        guard = (
+            "    # Published 2.0-refactor still owns this implementation. Do not replace\n"
+            "    # it merely because newer, unpublished cores moved ownership here.\n"
+            '    core_owner = vars(module).get("_transformers_grouped_mm_fallback")\n'
+            "    if callable(core_owner) and previous is core_owner:\n"
+            "        return False\n"
+        )
+        anchor = "    if previous is not None:"
+        self.tf_file.write_text(_TF_SOURCE.replace(anchor, guard + anchor))
+        updated = self.source_module('jittor_transformers.custom_ops', self.tf_file)
+        self.assertFalse(updated.patch_custom_ops(self.core))
+        self.assertTrue(self.product.bridge_custom_ops(self.core))
+        self.assertIs(self.core._CUSTOM_OP_OVERRIDES['transformers::grouped_mm_fallback'],
+                      updated.grouped_mm)
+        self.assertFalse(updated.patch_custom_ops(self.core))
+
     def test_unknown_registration_owner_rejected(self):
         self.core._CUSTOM_OP_OVERRIDES['transformers::grouped_mm_fallback'] = lambda *args: None
         self.assert_unchanged_after_rejection()
@@ -159,6 +176,23 @@ class TestTransformersRegistration(unittest.TestCase):
     def test_wrong_registry_type_rejected(self):
         self.core._CUSTOM_OP_OVERRIDES = []
         self.assert_unchanged_after_rejection()
+
+    def test_offs_core_checks_positional_and_keyword_defaults(self):
+        # Use a small source fixture for registration, never for computation.
+        source = ("def _transformers_grouped_mm_fallback(input, weight, offs=None, *, offsets=None):\n"
+                  "    return offs if offs is not None else offsets\n")
+        self.core_file.write_text(source)
+        core = self.source_module('jittor.compat.integrations', self.core_file)
+        function = core._transformers_grouped_mm_fallback
+        core._CUSTOM_OP_OVERRIDES = {self.product._OPERATOR: function}
+        self.product._CORE_OFFS_SHA = hashlib.sha256(source.encode()).hexdigest()
+        self.assertTrue(self.product.bridge_custom_ops(core))
+        self.assertFalse(self.product.bridge_custom_ops(core))
+        for defaults, keywords in (((1,), {'offsets': None}), ((None,), {'offsets': 1}),
+                                   (None, None), ((None,), {'wrong': None})):
+            function.__defaults__, function.__kwdefaults__ = defaults, keywords
+            with self.assertRaises(self.product.UnsupportedAdapterVersion):
+                self.product.bridge_custom_ops(core)
 
     def test_canonical_runtime_code_replacement_rejected(self):
         self.canonical.__code__ = (lambda *args, **kwargs: 'changed').__code__

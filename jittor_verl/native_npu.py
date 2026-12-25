@@ -83,7 +83,14 @@ def _require_runtime():
     available = getattr(npu, "is_available", None)
     if not callable(available) or not available():
         raise UnsupportedAdapterVersion("native NPU policy requires an available NPU backend")
-    if "torch_npu" in sys.modules or "verl.models.transformers.npu_patch" in sys.modules:
+    # Current ACL builds publish a torch_npu facade backed by this very
+    # frontend. A real vendor extension or a foreign namespace remains invalid.
+    facade = sys.modules.get("torch_npu")
+    owned = (isinstance(facade, types.ModuleType)
+             and getattr(facade, "__jittor_acl_facade__", None) is True
+             and getattr(facade, "__jittor_provider__", None) == "jittor.backends.acl"
+             and getattr(facade, "npu", None) is npu)
+    if ("torch_npu" in sys.modules and not owned) or "verl.models.transformers.npu_patch" in sys.modules:
         raise UnsupportedAdapterVersion("native NPU policy refuses an already loaded vendor patch/runtime")
 
 

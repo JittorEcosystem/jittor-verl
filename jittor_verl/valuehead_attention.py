@@ -1,4 +1,4 @@
-"""Respect explicit eager attention in the pinned verl CUDA value-head loader.
+"""Respect explicit eager attention in the pinned verl value-head loader.
 
 Breakpoint belongs to verl's private loader, not Torch or a missing kernel:
 verl 0.9.1 overrides the user's HF attention configuration at both loaders.
@@ -31,8 +31,11 @@ POLICY = "verl_v091_explicit_eager_valuehead_cuda_hf_async_v1"
 
 
 def enabled():
-    return (os.environ.get("VERL_DEVICE") == "cuda"
-            and os.environ.get("JITTOR_VERL_HF_ASYNC_ROLLOUT") == "1")
+    device = os.environ.get("VERL_DEVICE")
+    return (os.environ.get("JITTOR_VERL_HF_ASYNC_ROLLOUT") == "1"
+            and (device == "cuda"
+                 or (device == "npu"
+                     and os.environ.get("JITTOR_VERL_NATIVE_NPU_KERNELS") == "1")))
 
 
 class _RespectEagerAttention(ast.NodeTransformer):
@@ -91,7 +94,7 @@ def _clone(original):
 def prepare(module):
     """Prepare one exact helper for candidate or oracle without importing Jittor."""
     if not enabled():
-        raise UnsupportedAdapterVersion("value-head attention policy requires explicit CUDA HF async scope")
+        raise UnsupportedAdapterVersion("value-head attention policy requires explicit CUDA or native NPU HF async scope")
     require_version("verl", SUPPORTED_VERSIONS)
     if module.__name__ != MODULE:
         raise UnsupportedAdapterVersion("unexpected verl value-head module")
