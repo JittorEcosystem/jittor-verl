@@ -12,7 +12,16 @@ import sys
 
 from .cuda_evidence import visible_cuda_devices
 
-_CAPACITY = 16 << 20
+
+def _mailbox_size():
+    value = os.environ.get("JITTOR_VERL_CUDA_IPC_MIB", "16")
+    if value not in ("16", "128"):
+        raise ValueError("JITTOR_VERL_CUDA_IPC_MIB must be 16 or 128")
+    return int(value) << 20
+
+
+# The allocation and both validators use one fixed size per worker lifetime.
+_CAPACITY = _mailbox_size()
 
 
 class _Handle(ctypes.Structure):
@@ -30,7 +39,20 @@ def location():
     import torch
 
     index = torch.cuda.current_device()
-    return ray.get_runtime_context().get_node_id(), visible_cuda_devices()[index]["GPU_UUID"]
+    peer = (ray.get_runtime_context().get_node_id(), visible_cuda_devices()[index]["GPU_UUID"])
+    return peer if _CAPACITY == 16 << 20 else (*peer, _CAPACITY)
+
+
+def can_send(peer):
+    """Reject conflicting mailbox limits before exporting a device pointer."""
+    if peer is None:
+        return False
+    local = location()
+    if local is None or local[:2] != peer[:2]:
+        return False
+    if peer != local:
+        raise RuntimeError("CUDA IPC mailbox size mismatch between actor and rollout")
+    return True
 
 
 def _check(status):

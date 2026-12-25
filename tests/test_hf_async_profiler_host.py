@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Sequence
 from dataclasses import make_dataclass
 import json
+import os
 from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
@@ -13,7 +14,7 @@ from unittest.mock import patch
 SOURCE = Path(sys.argv.pop(1)) if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1].endswith('.py') else Path(__file__).resolve().parents[1]/'jittor_verl/hf_async_rollout.py'
 TREE = ast.parse(SOURCE.read_text())
 FUNCTIONS = {'_profile_option', '_profile_primitive', '_rollout_profiler_payload', '_server_init_payload', '_build_rollout_profiler'}
-ENV = {'Sequence': Sequence}
+ENV = {'Sequence': Sequence, 'os': os}
 exec(compile(ast.fix_missing_locations(ast.Module(body=[n for n in TREE.body if isinstance(n, ast.FunctionDef) and n.name in FUNCTIONS], type_ignores=[])), str(SOURCE), 'exec'), ENV)
 SERVER = next(n for n in ast.walk(TREE) if isinstance(n, ast.ClassDef) and n.name == '_HFAsyncServer')
 METHODS = {n.name: n for n in SERVER.body if isinstance(n, ast.AsyncFunctionDef)}

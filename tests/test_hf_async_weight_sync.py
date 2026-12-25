@@ -12,6 +12,29 @@ from jittor_verl import hf_async_rollout as adapter
 from test_hf_async_completion import server_fixture
 
 
+def test_cuda_mailbox_budget_is_explicit_and_bounded(monkeypatch):
+    monkeypatch.delenv("JITTOR_VERL_CUDA_IPC_MIB", raising=False)
+    assert transport._mailbox_size() == 16 << 20
+    monkeypatch.setenv("JITTOR_VERL_CUDA_IPC_MIB", "128")
+    assert transport._mailbox_size() == 128 << 20
+    for value in ("0", "-1", "256", "auto"):
+        monkeypatch.setenv("JITTOR_VERL_CUDA_IPC_MIB", value)
+        with pytest.raises(ValueError, match="JITTOR_VERL_CUDA_IPC_MIB"):
+            transport._mailbox_size()
+
+
+def test_cuda_peers_agree_on_the_allocation_before_transfer(monkeypatch):
+    small = ("node", "uuid")
+    large = (*small, 128 << 20)
+    for local, peer in ((small, large), (large, small)):
+        monkeypatch.setattr(transport, "location", lambda: local)
+        assert transport.can_send(local)
+        assert not transport.can_send(None)
+        assert not transport.can_send(("other", "uuid"))
+        with pytest.raises(RuntimeError, match="mailbox size mismatch"):
+            transport.can_send(peer)
+
+
 class Weight:
     def __init__(self, values, dtype=np.float32):
         self.dtype = dtype

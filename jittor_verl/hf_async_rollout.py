@@ -25,6 +25,7 @@ import numpy as np
 
 from ._common import require_version, required_patch, replace, UnsupportedAdapterVersion
 from .cuda_sampling import _sample_cuda
+from . import npu_pair_decode
 
 
 OPT_IN = "JITTOR_VERL_HF_ASYNC_ROLLOUT"
@@ -175,6 +176,12 @@ def _rollout_actor_runtime_env(visible_device, backend="npu"):
                     "CUDA_VISIBLE_DEVICES": visible}
     else:
         raise ValueError("hf_async supports only cuda or npu")
+    if npu_pair_decode.enabled(backend):
+        env_vars.update(JITTOR_VERL_NPU_PAIR_DECODE="1", JITTOR_VERL_HF_ASYNC_USE_CACHE="1")
+    if npu_pair_decode.private_state_enabled(backend):
+        env_vars["JITTOR_VERL_NPU_PRIVATE_STATES"] = "1"
+    if npu_pair_decode.last_logit(backend):
+        env_vars.update(JITTOR_VERL_NPU_LAST_LOGIT="1", JITTOR_VERL_HF_ASYNC_USE_CACHE="1")
     # Optional driver-owned output policy must reach this independent actor env.
     # This forwards metadata only; actual profile/ownership checks are caller-owned.
     for name in ("RAY_LOG_TO_STDERR", "VERL_SOURCE_EVIDENCE_ROOT"):
@@ -334,6 +341,7 @@ def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, 
             "pipeline_model_parallel_size": int(config.pipeline_model_parallel_size),
             "dtype": str(getattr(config, "dtype", "bfloat16")),
             "response_length": int(config.response_length),
+            **({"seed": int(config.seed)} if os.environ.get("JITTOR_VERL_REQUEST_SCHEDULE") else {}),
         },
         "model": {
             "local_path": str(getattr(model_config, "local_path", "") or ""),
@@ -345,6 +353,17 @@ def _server_init_payload(config, model_config, rollout_mode, replica_rank: int, 
         "visible_device": str(visible_device),
         "backend": str(backend),
     }
+
+    # The trainer requests sleep even if the actor explicitly disabled
+    # cache release. In that mode it skips the matching weights wake-up.
+    if backend == "cuda" and not is_teacher_model and getattr(config, "free_cache_engine", True) is False:
+        payload["config"]["free_cache_engine"] = False
+
+    ignore_eos = getattr(config, "ignore_eos", False)
+    if not isinstance(ignore_eos, bool):
+        raise ValueError("rollout.ignore_eos must be a boolean")
+    if ignore_eos:
+        payload["config"]["ignore_eos"] = True
 
     if is_teacher_model:
         _server_actor_name(replica_rank, True, teacher_name_suffix)
@@ -560,6 +579,8 @@ def _ensure_classes() -> None:
             if bool(getattr(self.model.config, "tie_word_embeddings", False)) and output_embeddings is not None:
                 self._tied_output_weight = output_embeddings.weight
             self._eos_ids = _model_eos_ids(self.model)
+            # Keep the actual model EOS metadata even with a fixed generation budget.
+            self._stop_ids = frozenset() if self.config.get("ignore_eos", False) else self._eos_ids
 
         async def generate(
             self,
@@ -571,9 +592,19 @@ def _ensure_classes() -> None:
             import torch
             from verl.workers.rollout.replica import TokenOutput
 
-            del kwargs
             if self._rejecting:
                 raise RuntimeError("HF async rollout is paused")
+            replay_rng_seed = None
+            if os.environ.get("JITTOR_VERL_REQUEST_SCHEDULE"):
+                from .request_schedule import claim, replay_seed
+                seed_id = claim(self, prompt_ids, sampling_params, request_id, kwargs.pop("_jv_forwarded", None))
+                if seed_id is None:
+                    import ray
+                    peer = ray.get_actor(f"hf_async_server_{1-int(self.replica_rank)}_0")
+                    return await peer.generate.remote(request_id, prompt_ids, sampling_params,
+                                                      _jv_forwarded=int(self.replica_rank), **kwargs)
+                replay_rng_seed = replay_seed(seed_id, self.replica_rank, self.config["seed"])
+            del kwargs
             async with self._lock:
                 if not self._model_resident:
                     raise RuntimeError("HF async rollout generate called while weights are sleeping")
@@ -584,8 +615,11 @@ def _ensure_classes() -> None:
                     ids = [int(value) for value in prompt_ids]
                     generated: list[int] = []
                     log_probs: list[float] = []
-                    seed_bytes = hashlib.sha256((str(request_id) + ":" + str(self.replica_rank)).encode()).digest()[:8]
-                    rng = np.random.default_rng(int.from_bytes(seed_bytes, "little"))
+                    seed = replay_rng_seed
+                    if seed is None:
+                        payload = (str(request_id) + ":" + str(self.replica_rank)).encode()
+                        seed = int.from_bytes(hashlib.sha256(payload).digest()[:8], "little")
+                    rng = np.random.default_rng(seed)
                     max_tokens = int(sampling_params.get("max_tokens", sampling_params.get("max_new_tokens", self.config["response_length"])))
                     temperature = float(sampling_params.get("temperature", 1.0))
                     top_k = int(sampling_params.get("top_k", -1))
@@ -603,6 +637,11 @@ def _ensure_classes() -> None:
                         model_type = getattr(self.model.config, "model_type", None)
                         if self.is_teacher_model or model_type != "qwen3_5":
                             raise ValueError("NPU cached rollout requires a dense Qwen3.5 actor")
+                    # Cache validation above restricts this opt-in to a dense Qwen3.5 actor.
+                    last_only = (prompt_request is None and cache_enabled and
+                                 npu_pair_decode.last_logit(self.backend, self.is_teacher_model))
+                    from . import cuda_cached_decode
+                    fused_decode = cuda_cached_decode.enabled(self, cache_enabled, prompt_request)
                     past_key_values = None
                     decode_input_lengths = []
                     for _ in range(max_tokens):
@@ -610,14 +649,22 @@ def _ensure_classes() -> None:
                         decode_input_lengths.append(len(step_ids))
                         input_ids = torch.tensor([step_ids], dtype=torch.long, device=self.device)
                         model_inputs = {"input_ids": input_ids, "use_cache": cache_enabled}
+                        if last_only:
+                            model_inputs["logits_to_keep"] = 1
                         if past_key_values is not None:
                             model_inputs["past_key_values"] = past_key_values
                         with torch.no_grad():
-                            output = self.model(**model_inputs)
+                            if fused_decode:
+                                output = cuda_cached_decode.forward(self, model_inputs)
+                            else:
+                                output = self.model(**model_inputs)
                         if cache_enabled:
                             past_key_values = output.past_key_values
                             if past_key_values is None:
                                 raise RuntimeError("cached rollout requested, but the model returned no cache")
+                            if last_only and "past_key_values" not in model_inputs:
+                                with torch.no_grad():
+                                    npu_pair_decode.pack_conv_cache(past_key_values)
                         if prompt_request is not None and prompt_scores is None:
                             prompt_scores = _teacher_prompt_scores(torch, output.logits, input_ids, prompt_request)
                         logits = output.logits[0, -1].float().detach()
@@ -632,7 +679,7 @@ def _ensure_classes() -> None:
                         generated.append(token)
                         log_probs.append(log_prob)
                         ids.append(token)
-                        if token in self._eos_ids:
+                        if token in self._stop_ids:
                             finish_reason = "stop"
                             break
                     print(
@@ -647,6 +694,7 @@ def _ensure_classes() -> None:
                             "logits": tensor_cuda_evidence(logits),
                             "cache_enabled": cache_enabled,
                             "decode_input_lengths": decode_input_lengths,
+                            "cuda_gqa_decode": fused_decode,
                             "fallback_before": fallback_before, "fallback_after": fallback_snapshot(),
                             "parameter_dtypes": dict(Counter(str(value.dtype) for value in self._parameters.values())),
                             "parameter_devices": dict(Counter(str(value.device) for value in self._parameters.values())),
@@ -686,6 +734,8 @@ def _ensure_classes() -> None:
         async def begin_weight_update(self):
             if self.is_teacher_model:
                 raise RuntimeError("immutable teacher cannot receive actor weight updates")
+            self._weight_generation = getattr(self, "_weight_generation", 0) + 1
+            self._updating = True
             self._updated_names.clear()
             self._partial_weight = None
             if self.backend == "cuda":
@@ -748,6 +798,7 @@ def _ensure_classes() -> None:
 
             getattr(torch, self.backend).synchronize()
             self.global_steps = global_steps
+            self._updating = False
             print(
                 "JITTOR_VERL_HF_ASYNC_WEIGHT_SYNC_OK "
                 f"global_steps={global_steps} tensors={len(self._updated_names)}",
@@ -772,7 +823,7 @@ def _ensure_classes() -> None:
             import torch
 
             async with self._lock:
-                if not self._model_resident:
+                if not self._model_resident or self.config.get("free_cache_engine", True) is False:
                     return
                 _move_model_storage(self.model, torch.device("cpu"), torch, self.backend)
                 self._model_resident = False
@@ -829,7 +880,13 @@ def _ensure_classes() -> None:
             server = self.server_class.options(
                 scheduling_strategy=ray.util.scheduling_strategies.NodeAffinitySchedulingStrategy(node_id=node_id, soft=False),
                 name=name,
-                max_concurrency=self.max_concurrency,
+                # Allow two interleaved pairs to rendezvous. Model calls remain serialized.
+                # Replayed requests can forward in both directions. Permit the
+                # peer to receive them while a caller awaits a reply. The
+                # per-server lock still serializes all actual model calls.
+                max_concurrency=(8 if backend == "cuda" and os.environ.get("JITTOR_VERL_REQUEST_SCHEDULE")
+                                 else 4 if npu_pair_decode.enabled(backend, self.is_teacher_model)
+                                 else self.max_concurrency),
                 runtime_env=_rollout_actor_runtime_env(visible_device, backend),
             ).remote(payload=_server_init_payload(
                 self.config,
@@ -885,7 +942,7 @@ def _ensure_classes() -> None:
                 return
             from . import cuda_weight_transport
             peer = await server.begin_weight_update.remote()
-            if peer is not None and peer == cuda_weight_transport.location():
+            if cuda_weight_transport.can_send(peer):
                 unknown = await cuda_weight_transport.send(server, weights, _weight_array)
             elif hasattr(server, "update_weights_batch"):
                 unknown = await _send_weight_batches(server, weights)
@@ -898,6 +955,9 @@ def _ensure_classes() -> None:
                 raise RuntimeError("HF async rollout rejected actor weights: " + ", ".join(unknown[:8]))
             await server.finish_weight_update.remote(global_steps=global_steps)
 
+    _HFAsyncServer.generate = npu_pair_decode.build_generate(
+        _HFAsyncServer.generate, _sample_npu, wait_seconds=0.15
+    )
     HFAsyncServer = _HFAsyncServer
     HFAsyncReplica = _HFAsyncReplica
     HFAsyncServerAdapter = _HFAsyncServerAdapter
@@ -950,5 +1010,7 @@ def patch_rollout_replica(module):
 
 def register(register_module_patch):
     if enabled():
+        from . import flat_export
+        flat_export.register(register_module_patch)
         register_module_patch("verl.workers.rollout.base", patch_rollout_base)
         register_module_patch("verl.workers.rollout.replica", patch_rollout_replica)

@@ -33,6 +33,9 @@ def patch_engine(module):
     if text is None:return False
     scale=float(text)
     if not math.isfinite(scale) or scale<=0:raise ValueError('initial scale must be positive and finite')
+    critic_scale = float(os.environ.get('JITTOR_VERL_CRITIC_INITIAL_SCALE', text))
+    if not math.isfinite(critic_scale) or critic_scale <= 0:
+        raise ValueError('critic initial scale must be positive and finite')
     from ._common import require_version, UnsupportedAdapterVersion
     require_version('verl', frozenset(('0.9.1',)))
     if module.__name__!=ENGINE or hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()!=ENGINE_SHA:
@@ -47,8 +50,9 @@ def patch_engine(module):
         if self.optimizer is not None:
             scaler=getattr(self,'scaler',None)
             if scaler is None:raise ValueError('pure FP16 experiment requires the original real scaler')
-            proof=configure(scaler,scale)
-            emit(role=type(self).__name__,rank=module.torch.distributed.get_rank(),scaler_type=type(scaler).__module__+'.'+type(scaler).__qualname__,requested_initial_scale=scale,applied_after_original_builder_before_original_checkpoint_load=True,source_file=str(Path(__file__).resolve()),source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),**proof)
+            requested = critic_scale if type(self).__name__ == 'FSDPEngineWithValueHead' else scale
+            proof=configure(scaler,requested)
+            emit(role=type(self).__name__,rank=module.torch.distributed.get_rank(),scaler_type=type(scaler).__module__+'.'+type(scaler).__qualname__,requested_initial_scale=requested,applied_after_original_builder_before_original_checkpoint_load=True,source_file=str(Path(__file__).resolve()),source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),**proof)
         return result
     builder._jittor_verl_grpo_initial_scale_policy=POLICY
     if hasattr(module.torch,'_torch_compat_install_context'):

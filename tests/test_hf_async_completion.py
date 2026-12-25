@@ -22,7 +22,7 @@ class DeviceCompletionError(RuntimeError):
 
 
 @contextmanager
-def server_fixture(backend, error=None):
+def server_fixture(backend, error=None, *, options=None):
     calls = []
     parameters = {"first": object(), "last": object()}
     model = SimpleNamespace(
@@ -64,7 +64,7 @@ def server_fixture(backend, error=None):
         adapter._ensure_classes()
         server = adapter.HFAsyncServer({
             "config": {"tensor_model_parallel_size": 1, "pipeline_model_parallel_size": 1,
-                       "dtype": "float32", "response_length": 1},
+                       "dtype": "float32", "response_length": 1, **(options or {})},
             "model": {"local_path": "offline-public-stub", "path": "", "trust_remote_code": False},
             "visible_device": "0", "backend": backend,
             "rollout_mode": "async", "replica_rank": 0,
@@ -74,6 +74,48 @@ def server_fixture(backend, error=None):
 
 
 class TestFinishCompletion(unittest.TestCase):
+    def test_fixed_response_budget_reaches_worker_but_preserves_model_eos(self):
+        config = SimpleNamespace(tensor_model_parallel_size=1, pipeline_model_parallel_size=1,
+                                 dtype="float32", response_length=16, seed=46)
+        for backend in ("cuda", "npu"):
+            for ignore in (True, False):
+                config.ignore_eos = ignore
+                payload = adapter._server_init_payload(config, SimpleNamespace(path="offline"),
+                                                       "async", 0, "0", backend)
+                with self.subTest(backend=backend, ignore=ignore), mock.patch.object(
+                    adapter, "_model_eos_ids", return_value={248044, 248046}
+                ), server_fixture(backend, options=payload["config"]) as (server, _):
+                    self.assertEqual(server._eos_ids, {248044, 248046})
+                    self.assertEqual(server._stop_ids, set() if ignore else server._eos_ids)
+
+    def test_ignore_eos_does_not_interpret_text_false_as_true(self):
+        config = SimpleNamespace(tensor_model_parallel_size=1, pipeline_model_parallel_size=1,
+                                 response_length=16, seed=46, ignore_eos="false")
+        with self.assertRaisesRegex(ValueError, "ignore_eos"):
+            adapter._server_init_payload(config, SimpleNamespace(path="offline"), "async", 0, "0", "cuda")
+
+    def test_cuda_residency_obeys_explicit_rollout_policy(self):
+        config = SimpleNamespace(tensor_model_parallel_size=1, pipeline_model_parallel_size=1,
+                                 dtype="float32", response_length=16, seed=46)
+        for backend, release in (("cuda", False), ("cuda", True), ("npu", False)):
+            config.free_cache_engine = release
+            payload = adapter._server_init_payload(config, SimpleNamespace(path="offline"),
+                                                   "async", 0, "0", backend)
+            with self.subTest(backend=backend, release=release), mock.patch.object(
+                    adapter, "_move_model_storage") as move, server_fixture(
+                    backend, options=payload["config"]) as (server, calls):
+                asyncio.run(server.sleep())
+                resident = backend == "cuda" and not release
+                self.assertEqual(server._model_resident, resident)
+                self.assertEqual(move.call_count, 0 if resident else 1)
+                asyncio.run(server.wake_up(tags=["weights"]))
+                self.assertTrue(server._model_resident)
+                self.assertEqual(move.call_count, 0 if resident else 2)
+                server._updated_names = {"first", "last"}
+                asyncio.run(server.finish_weight_update(global_steps=4))
+                self.assertEqual(calls, [("sync", backend, 3)])
+                self.assertEqual(server.global_steps, 4)
+
     def test_complete_stream_waits_before_ack_and_step_publish(self):
         for backend in ("cuda", "npu"):
             with self.subTest(backend=backend), server_fixture(backend) as (server, calls):

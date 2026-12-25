@@ -12,6 +12,7 @@ private control flow changed. Source-less packages fail explicitly.
 import ast
 import hashlib
 import inspect
+import os
 from functools import update_wrapper
 from pathlib import Path
 import sys
@@ -163,11 +164,12 @@ def patch_verl(module):
     report_torch_api_version()
     require_version("verl", SUPPORTED_VERSIONS)
     protocol_changed = False
-    if native_npu_enabled():
+    npu = native_npu_enabled()
+    if npu or os.environ.get("JITTOR_VERL_RAY_CUDA_CONTEXT") == "1":
         protocol = sys.modules.get("verl.protocol")
         if not isinstance(protocol, types.ModuleType):
             raise UnsupportedAdapterVersion("verl root did not load its expected protocol module")
-        protocol_changed = patch_dataproto_serialization(protocol)
+        protocol_changed = patch_dataproto_serialization(protocol, chunk_only=not npu)
     helper = sys.modules.get("verl.utils.tensordict_utils")
     if not isinstance(helper, types.ModuleType):
         raise UnsupportedAdapterVersion("verl root did not load its expected TensorDict helper")
@@ -234,6 +236,8 @@ def register(register_module_patch):
     register_jagged_loss_mask(register_module_patch)
     register_grpo_initial_scale(register_module_patch)
     register_amp_checkpoint(register_module_patch)
+    from .checkpoint_protocol import register as register_checkpoint_protocol
+    register_checkpoint_protocol(register_module_patch)
     register_eager_mask_device(register_module_patch)
     register_rope_position_indices(register_module_patch)
     register_logprob_row_shapes(register_module_patch)
@@ -252,4 +256,6 @@ def register(register_module_patch):
     register_module_patch("verl", patch_verl)
     # Run after the existing root callback, when actual verl __version__ exists.
     register_jagged_positions(register_module_patch)
+    from .gdpo_v1_inputs import register as register_gdpo_v1_inputs
+    register_gdpo_v1_inputs(register_module_patch)
     register_prefix_grouper_actor(register_module_patch)

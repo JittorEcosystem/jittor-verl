@@ -251,6 +251,11 @@ class TestHFAsyncRegistration(unittest.TestCase):
         )
         payload = adapter._server_init_payload(config, model, "async", 0, "3")
         self.assertEqual(pickle.loads(pickle.dumps(payload)), payload)
+        self.assertNotIn("seed", payload["config"])
+        with mock.patch.dict(os.environ, JITTOR_VERL_REQUEST_SCHEDULE="replay.json"):
+            config.seed = 46
+            replay = adapter._server_init_payload(config, model, "async", 0, "3", "cuda")
+            self.assertEqual(replay["config"]["seed"], 46)
 
         def assert_primitive(value):
             if isinstance(value, dict):
