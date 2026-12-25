@@ -40,6 +40,8 @@ python -IB tools/reproduction/check_training_env.py
 | CUDA | 下方带 `--flat-export` 的两轮命令 | “CUDA GDPO 等长对照”中的 `prepare_gdpo128.py` |
 | Ascend | 文末 `--pwrite --both-backoff`，运行时省略 `--scaled-ppo` | 文末 `--private-states --pwrite --fixed-256` |
 
+复现实测 Ascend 性能时，对上表两组配置都执行文末的分块递推步骤，再启动训练。CUDA PPO 测速配置已默认开启。
+
 ### 输入与基础配置
 
 将 `QWEN35` 指向 Qwen3.5-0.8B，`QWEN25` 指向 Qwen2.5-0.5B-Instruct。每组输入目录都需要对应的 `train.parquet`、`test.parquet`。GDPO 还需要 `rlla.py`，CUDA GDPO 另需 `chat-template.hydra` 和 `request-schedule.json`。脚本按同目录配置校验文件摘要，权重和数据需另备。可在有原始输入的环境用同一命令的算法和开关，加 `--check-archive RUN/launch.json --prepare-inputs NEW_DIR` 重建输入链接。
@@ -107,3 +109,26 @@ python "$STATE/ppo_backoff/reproduce_npu.py" ppo --inputs "$PPO_NPU_INPUTS" --mo
 python tools/reproduction/prepare_ascend43.py . "$STATE/gdpo256" --private-states --pwrite --fixed-256
 python "$STATE/gdpo256/reproduce_npu.py" gdpo --inputs "$GDPO_NPU_INPUTS" --model "$QWEN35" --out "$STATE/gdpo256_run" --jit-home "$STATE/gdpo_npu_jit"
 ```
+
+### Qwen3.5 分块递推
+
+CUDA 双卡 PPO 测速脚本默认延迟提交并开启分块，仅影响该测速配置。其他训练入口保持原设置。Ascend 先生成上文两组等长配置，再执行以下命令。
+
+```bash
+python tools/reproduction/prepare_delta_blocks.py npu-ppo "$STATE/ppo_backoff" "$STATE/npu_ppo_blocks"
+python tools/reproduction/prepare_delta_blocks.py npu-gdpo "$STATE/gdpo256" "$STATE/npu_gdpo_blocks"
+```
+
+训练和归档检查都用新目录中的 `reproduce_npu.py`，沿用原训练参数。每组使用独立的输出和编译缓存目录，完整预热一轮，取下一轮第 3–5 步。确认 64 token 分块日志含 `JITTOR_VERL_CUDA_DELTA_BLOCKS block ready` 或 `JITTOR_VERL_NPU_DELTA_SERIES block ready`，核对每卡参数更新和回退计数。
+
+### CUDA 双卡 PPO 对照
+
+默认 `lazy-blocks` 配置将 PPO 工作进程的 `JT_AUTO_FLUSH_OPS` 和 `JT_ASYNC_FLUSH_OPS` 都设为 0。比较关闭分块的效果时，另建以下目录。
+
+```bash
+python tools/reproduction/prepare_delta_blocks.py cuda-ppo tools/reproduction "$STATE/ppo_lazy" --cuda-mode lazy
+```
+
+关闭分块用新目录中的脚本，开启分块用仓库原脚本。两侧都保留 `--resident-rollout --poll-50ms --resident-reference --flat-export`。同一次对照共用一份专用 JIT 缓存，每轮使用不同输出目录。关闭、开启各预热一轮，再按关、开、开、关顺序运行。核对两卡 Actor、Critic 均更新后比较第 3–5 步，含保存和同步。
+
+核验旧归档时，使用上面的生成命令和新目录，将模式换为 `--cuda-mode auto`（关闭分块）或 `--cuda-mode auto-blocks`（开启分块）。自动提交曾在两个节点的预热阶段停在梯度反缩放附近，这两组仅用于历史对照。

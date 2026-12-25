@@ -547,7 +547,7 @@
 
 [测试范围与复现命令](testing.md) · `python tools/run_host_tests.py`
 
-本仓主机契约测试：910 通过、9 跳过。
+本仓主机契约测试：926 通过、9 跳过。
 
 <a id="execution-official-example-task02-job159415"></a>
 

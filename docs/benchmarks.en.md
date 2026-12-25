@@ -40,6 +40,8 @@ The check verifies versions, registered hooks and Python files in the two extern
 | CUDA | Both runs below with `--flat-export` | The `prepare_gdpo128.py` example below |
 | Ascend | Final example with `--pwrite --both-backoff`, omit `--scaled-ppo` at runtime | Final example with `--private-states --pwrite --fixed-256` |
 
+For the measured Ascend profiles, apply the block recurrence step below to both directories before launching. CUDA PPO already enables it in the benchmark profile.
+
 ### Inputs and base profiles
 
 Point `QWEN35` to Qwen3.5-0.8B and `QWEN25` to Qwen2.5-0.5B-Instruct. Each input directory needs its own `train.parquet` and `test.parquet`. GDPO also requires `rlla.py`. CUDA GDPO additionally needs `chat-template.hydra` and `request-schedule.json`. The runners verify file digests against the adjacent profiles. Supply the weights and data separately. Where the original files are available, use the same algorithm and switches with `--check-archive RUN/launch.json --prepare-inputs NEW_DIR` to recreate the input links.
@@ -107,3 +109,26 @@ python "$STATE/ppo_backoff/reproduce_npu.py" ppo --inputs "$PPO_NPU_INPUTS" --mo
 python tools/reproduction/prepare_ascend43.py . "$STATE/gdpo256" --private-states --pwrite --fixed-256
 python "$STATE/gdpo256/reproduce_npu.py" gdpo --inputs "$GDPO_NPU_INPUTS" --model "$QWEN35" --out "$STATE/gdpo256_run" --jit-home "$STATE/gdpo_npu_jit"
 ```
+
+### Qwen3.5 block recurrence
+
+The dual-GPU CUDA PPO runner uses deferred submission and block recurrence by default. This changes only the benchmark profile. Other training entry points keep their existing settings. For Ascend, prepare the two equal-length profiles above and then generate these directories.
+
+```bash
+python tools/reproduction/prepare_delta_blocks.py npu-ppo "$STATE/ppo_backoff" "$STATE/npu_ppo_blocks"
+python tools/reproduction/prepare_delta_blocks.py npu-gdpo "$STATE/gdpo256" "$STATE/npu_gdpo_blocks"
+```
+
+Use the generated `reproduce_npu.py` files for both training and archive checks. Keep the training options unchanged, use fresh output and cache directories, warm up each profile once and time steps 3–5 of the next run. Check `JITTOR_VERL_CUDA_DELTA_BLOCKS block ready` or `JITTOR_VERL_NPU_DELTA_SERIES block ready` for 64-token chunks, parameter updates on each rank and fallback counts.
+
+### Dual-GPU CUDA PPO comparison
+
+The default `lazy-blocks` profile sets `JT_AUTO_FLUSH_OPS` and `JT_ASYNC_FLUSH_OPS` to 0 on PPO workers. For a comparison without blocks, prepare a separate directory.
+
+```bash
+python tools/reproduction/prepare_delta_blocks.py cuda-ppo tools/reproduction "$STATE/ppo_lazy" --cuda-mode lazy
+```
+
+Use the generated runner for blocks off and the repository runner for blocks on. Keep `--resident-rollout --poll-50ms --resident-reference --flat-export` on both. Use one dedicated JIT cache per comparison and a fresh output directory for each run. Warm up once with blocks off and once with blocks on, then run off, on, on, off. Compare steps 3–5 including saving and synchronization after checking Actor and Critic updates for both ranks.
+
+For old archives, use the same preparation command with a fresh directory and `--cuda-mode auto` (blocks off) or `--cuda-mode auto-blocks` (blocks on). Automatic submission stalled near gradient unscaling during warmup on two nodes. Use those profiles for historical comparisons only.

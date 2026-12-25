@@ -232,6 +232,8 @@ def register(register_module_patch):
     from .transfer_queue_tensors import register as register_transfer_queue_tensors
     register_transfer_queue_tensors(register_module_patch)
     register_ray_cuda_context(register_module_patch)
+    from .qwen35_delta_blocks import register as register_delta_blocks
+    register_delta_blocks(register_module_patch)
     register_grpo_fp16_policy(register_module_patch)
     register_jagged_loss_mask(register_module_patch)
     register_grpo_initial_scale(register_module_patch)
