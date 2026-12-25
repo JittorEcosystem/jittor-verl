@@ -41,7 +41,7 @@ def _integer_metadata(value, torch, name):
 
 
 def _loss_mask_sum(mask, torch, device_getter):
-    """Preserve dense expression order; reduce proven ragged values on target CUDA."""
+    """Preserve dense expression order; reduce proven ragged values on the active accelerator."""
     from jittor.compat.torch import nested_tensor_type
     if not isinstance(mask, nested_tensor_type()):
         return mask.sum().to(device_getter())
@@ -71,11 +71,12 @@ def _loss_mask_sum(mask, torch, device_getter):
                 or row.device != values.device or _position_requires_grad(row, torch) is not False):
             raise ValueError('jagged loss-mask actual rows differ from packed token geometry')
     target = device_getter()  # Exactly once, after all metadata validation.
-    target = torch.device('cuda', target) if type(target) is int else torch.device(target)
-    if target.type != 'cuda':
-        raise ValueError('jagged loss-mask normalization requires its real target CUDA device')
+    backend = 'npu' if os.environ.get('JT_BACKEND') == 'acl' else 'cuda'
+    target = torch.device(backend, target) if type(target) is int else torch.device(target)
+    if target.type != backend:
+        raise ValueError('jagged loss-mask normalization requires its real target ' + backend.upper() + ' device')
     if target.index is None:
-        target = torch.device('cuda', torch.cuda.current_device())
+        target = torch.device(backend, getattr(torch, backend).current_device())
     before = (str(values.device), values.dtype, tuple(values.shape))
     # Native Var has a different .to spelling; the public unbound frontend
     # method is the canonical device conversion, without dtype replacement.
@@ -88,7 +89,7 @@ def _loss_mask_sum(mask, torch, device_getter):
         raise ValueError('jagged loss-mask public device conversion changed original metadata')
     result = torch.sum(moved)  # Canonical bool/integer default accumulation promotion.
     if str(result.device) != str(target):
-        raise ValueError('jagged loss-mask reduction did not remain on its actual target CUDA')
+        raise ValueError('jagged loss-mask reduction did not remain on its actual target ' + backend.upper())
     return result
 
 

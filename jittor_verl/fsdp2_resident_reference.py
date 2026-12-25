@@ -163,12 +163,36 @@ def _require_cuda_mesh_rank(engine):
         raise UnsupportedAdapterVersion("CUDA resident reference requires the actual full-world NCCL shard group")
 
 
+def _single_npu_residency(model, config, policy):
+    if (policy != POLICY or os.environ.get("JITTOR_VERL_NPU_SINGLE_RESIDENT") != "1"
+            or getattr(config, "strategy", None) != "fsdp2"
+            or any(bool(getattr(config, key, False)) for key in (
+                "param_offload", "optimizer_offload", "offload_policy"))):
+        return model
+    _require_runtime(policy)
+    import torch
+    if torch.distributed.get_world_size() != 1:
+        raise UnsupportedAdapterVersion("single NPU residency requires one rank")
+    target = torch.device("npu", torch.npu.current_device())
+    params = tuple(model.parameters())
+    if any(p.device.type == "cpu" for p in params):
+        # Single-rank fully_shard skips multi-rank placement. Move the loaded
+        # module before optimizer construction, preserving tied weights.
+        if model.to(target) is not model:
+            raise RuntimeError("FSDP module identity changed during NPU placement")
+    moved = tuple(model.parameters())
+    if len(moved) != len(params) or any(p.device != target for p in moved):
+        raise RuntimeError("FSDP parameters did not reach the requested NPU")
+    print("JITTOR_VERL_SINGLE_NPU_PARAMETERS", len(moved), str(target), flush=True)
+    return model
+
+
 def _make_builder(original, policy=POLICY):
     @wraps(original)
     def build_with_resident_reference(self, module):
         config = self.engine_config
         if getattr(config, "strategy", None) != "fsdp2" or not getattr(config, "forward_only", False):
-            return original(self, module)
+            return _single_npu_residency(original(self, module), config, policy)
         _require_runtime(policy)
         if policy == CUDA_POLICY:
             _require_cuda_mesh_rank(self)
@@ -191,7 +215,7 @@ def _make_builder(original, policy=POLICY):
         print("JITTOR_VERL_REFERENCE_RESIDENT_OK "
               "backend=" + self._jittor_verl_resident_reference_backend +
               " policy=" + policy + " forward_only=true offload_policy=none", flush=True)
-        return result
+        return _single_npu_residency(result, config, policy)
 
     build_with_resident_reference._jittor_verl_resident_reference_policy = policy
     build_with_resident_reference._jittor_verl_original = original

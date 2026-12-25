@@ -247,6 +247,14 @@ class TestJaggedLossMask(unittest.TestCase):
                         self.assertEqual((values.data, str(values.device), mask.offsets().data), before)
                         self.assertFalse(hasattr(mask, 'sum'))
 
+    def test_acl_integer_target_is_an_npu_device(self):
+        from unittest.mock import patch
+        values = Dense([1, 0, 1, 1], 'int64', 'cpu', self.events)
+        with patch.dict(os.environ, JT_BACKEND='acl'):
+            result = self.adapter._loss_mask_sum(Nested(values), self.torch, self.target)
+        self.assertEqual((result.item(), str(result.device)), (3, 'npu:0'))
+        self.assertEqual(str(values.device), 'cpu')
+
     def test_metadata_device_mismatch_and_exact_lengths_do_not_move_mask(self):
         mask = Nested(Dense([1, 0, 1, 1], events=self.events), lengths=[2, 2])
         mask.offsets().device = Device('cuda:0')

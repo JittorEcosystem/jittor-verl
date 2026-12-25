@@ -32,10 +32,11 @@ PINS = {
     TRAINER: 'f6c18e2056f6ae2f3fa5436ab24a97ff2c90f8d4bc59bf4f82cb20f80a77baf9',
 }
 _SPECS = {
-    LOSSES: ((None, 'ppo_loss', (None,)),),
+    LOSSES: ((None, 'ppo_loss', (None,)), (None, 'value_loss', (None,))),
     ENGINE: (('FSDPEngineWithLMHead', 'prepare_model_inputs', None),
              ('FSDPEngineWithLMHead', 'prepare_model_outputs', None),
-             ('FSDPEngineWithLMHead', 'forward_step', None)),
+             ('FSDPEngineWithLMHead', 'forward_step', None),
+             ('FSDPEngineWithValueHead', 'prepare_model_outputs', None)),
     PADDING: ((None, 'build_attention_mask_from_nested', (None,)),
               (None, 'no_padding_2_padding', None),
               (None, 'response_from_nested', None),
@@ -305,6 +306,11 @@ def _prepare(original, source, filename, owner_name, name):
             'response_ids.offsets().diff()': 'torch.diff(response_ids.offsets())',
             'prompt_lens.eq(0)': 'torch.eq(prompt_lens, 0)',
         })
+    elif name == 'value_loss':
+        _rewrite_calls(function, {
+            'data.select("values", "returns", "response_mask").to_padded_tensor()':
+                '_jittor_pad_data(data.select("values", "returns", "response_mask"), torch)',
+        })
     elif name == 'ppo_loss':
         _rewrite_calls(function, {
             'data.select(*fields).to_padded_tensor()': '_jittor_pad_data(data.select(*fields), torch)',
@@ -324,6 +330,14 @@ def _prepare(original, source, filename, owner_name, name):
         })
     elif name in ('_compute_old_log_prob', '_compute_advantage'):
         _rewrite_calls(function, {'data.to_padded_tensor()': '_jittor_pad_data(data, torch)'})
+    elif owner_name == 'FSDPEngineWithValueHead' and name == 'prepare_model_outputs':
+        # The padded critic packs scalar values, using the same valid prefixes as the actor.
+        _rewrite_calls(function, {
+            'cu_seqlens.diff()': 'torch.diff(cu_seqlens)',
+            'torch.nested.narrow(values, 1, starts, seq_lengths, layout=torch.jagged)':
+                '_jittor_pack_rows(values, starts, seq_lengths, torch)',
+            'torch.cat([t for t in values.unbind()])': 'torch.cat(values)',
+        })
     else:
         outer = next(node for node in function.body if isinstance(node, ast.If)
                      and isinstance(node.test, ast.Name) and node.test.id == 'use_remove_padding')
@@ -338,11 +352,15 @@ def _prepare(original, source, filename, owner_name, name):
                 '_jittor_pack_rows(' + field + ', starts, seq_lengths, torch)')
             mapping['torch.cat([t for t in ' + field + '.unbind()])'] = 'torch.cat(' + field + ')'
         _rewrite_calls(branch, mapping)
+    add_inputs = None
+    if name == '_compute_advantage' and os.environ.get('JITTOR_VERL_GDPO_V1_INPUTS') == '1':
+        from .gdpo_v1_inputs import add_inputs, attach_inputs
+        attach_inputs(function)
     function.returns = None
     for argument in list(function.args.posonlyargs) + function.args.args + function.args.kwonlyargs:
         argument.annotation = None
-    if owner_name is not None or name == 'ppo_loss':
-        factory = ast.parse('def _make(_jittor_pad_field, _jittor_pack_rows, _jittor_pad_data, _jittor_detach_report):\n    pass\n')
+    if owner_name is not None or name in ('ppo_loss', 'value_loss'):
+        factory = ast.parse('def _make(_jittor_pad_field, _jittor_pack_rows, _jittor_pad_data, _jittor_detach_report, _jittor_verl_add_gdpo_inputs):\n    pass\n')
         factory.body[0].body = [function, ast.Return(ast.Name(id=name, ctx=ast.Load()))]
         tree = factory
     else:
@@ -350,7 +368,7 @@ def _prepare(original, source, filename, owner_name, name):
     ast.fix_missing_locations(tree)
     namespace = {}
     exec(compile(tree, filename, 'exec', dont_inherit=True), original.__globals__, namespace)
-    result = namespace['_make'](_padded_field, _packed_rows, _padded_tensordict, _detached_report) if owner_name is not None or name == 'ppo_loss' else namespace[name]
+    result = namespace['_make'](_padded_field, _packed_rows, _padded_tensordict, _detached_report, add_inputs) if owner_name is not None or name in ('ppo_loss', 'value_loss') else namespace[name]
     update_wrapper(result, original)
     result.__defaults__, result.__kwdefaults__ = original.__defaults__, original.__kwdefaults__
     return result
@@ -373,7 +391,7 @@ def patch_module(module):
     for owner_name, name, defaults in _SPECS[module.__name__]:
         owner = getattr(module, owner_name, None) if owner_name else module
         current = vars(owner).get(name) if isinstance(owner, (type, types.ModuleType)) else None
-        previous = records.get(name)
+        previous = records.get((owner_name, name))
         if previous is not None:
             original, replacement, contract, closure = previous
             if current is replacement:
@@ -392,13 +410,13 @@ def patch_module(module):
                 or _code_contract(current.__code__) != _code_contract(
                     _original_code(source, str(filename), owner_name, name))):
             raise UnsupportedAdapterVersion('original private engine field runtime or owner changed')
-        plans.append((owner, name, current, _prepare(current, source, str(filename), owner_name, name)))
+        plans.append((owner_name, owner, name, current, _prepare(current, source, str(filename), owner_name, name)))
     # All source/runtime/AST checks and clones finish before the first installation.
-    for owner, name, original, replacement in plans:
+    for owner_name, owner, name, original, replacement in plans:
         replace(owner, name, replacement, original)
         if owner is module:
             replace_bound_aliases('verl', name, original, replacement)
-        records[name] = (original, replacement, _code_contract(replacement.__code__),
+        records[owner_name, name] = (original, replacement, _code_contract(replacement.__code__),
                          tuple(cell.cell_contents for cell in (replacement.__closure__ or ())))
     return bool(plans)
 

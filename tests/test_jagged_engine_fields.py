@@ -239,6 +239,9 @@ class TestJaggedEngineFields(unittest.TestCase):
                 replacement = getattr(getattr(self.modules[name], owner), fn) if owner else getattr(self.modules[name], fn)
                 self.assertIs(replacement.__wrapped__, original)
                 self.assertEqual(replacement.__defaults__, original.__defaults__)
+        critic = self.modules[self.adapter.ENGINE].FSDPEngineWithValueHead.prepare_model_outputs
+        self.assertIn('_jittor_pack_rows', critic.__code__.co_freevars)
+        self.assertNotIn('narrow', critic.__code__.co_names)
         padding = self.modules[self.adapter.PADDING].build_attention_mask_from_nested
         self.assertIs(self.modules[self.adapter.ENGINE].build_attention_mask_from_nested, padding)
         self.assertFalse(hasattr(Nested, 'diff')); self.assertFalse(hasattr(Nested, 'narrow'))
@@ -371,6 +374,7 @@ class TestJaggedEngineFields(unittest.TestCase):
         original = module.ppo_loss
         worker = types.ModuleType('verl.workers.engine_workers')
         worker.ppo_loss = original
+        worker.value_loss = module.value_loss
         sys.modules[worker.__name__] = worker
         os.environ[self.adapter.FLAG] = '1'
         self.adapter.patch_module(self.modules[self.adapter.PADDING])
@@ -378,6 +382,9 @@ class TestJaggedEngineFields(unittest.TestCase):
         self.assertTrue(self.adapter.patch_module(module))
         replacement = module.ppo_loss
         self.assertIs(worker.ppo_loss, replacement)
+        self.assertIs(worker.value_loss, module.value_loss)
+        self.assertIn('_jittor_pad_data', module.value_loss.__code__.co_freevars)
+        self.assertNotIn('to_padded_tensor', module.value_loss.__code__.co_names)
         self.assertIs(replacement.__wrapped__, original)
         self.assertIs(replacement.__globals__, vars(module))
         self.assertEqual(replacement.__defaults__, (None,))
